@@ -1,0 +1,166 @@
+package com.healthmonitor.worker
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.healthmonitor.MainActivity
+import com.healthmonitor.R
+import com.healthmonitor.data.local.AppDatabase
+import kotlinx.coroutines.flow.first
+
+class ReminderWorker(
+    context: Context,
+    params: WorkerParameters
+) : CoroutineWorker(context, params) {
+
+    companion object {
+        const val CHANNEL_ID = "health_monitor_reminders"
+        const val NOTIFICATION_ID = 1001
+        const val EXTRA_TYPE = "notification_type"
+        const val TYPE_MEDICATION = "medication"
+        const val TYPE_BP = "blood_pressure"
+        const val TYPE_SUGAR = "blood_sugar"
+        const val TYPE_LOW_STOCK = "low_stock"
+    }
+
+    override suspend fun doWork(): Result {
+        val database = AppDatabase.getDatabase(applicationContext)
+        val settings = database.settingsDao().getSettingsSync()
+        
+        // Get notification sound
+        val soundUri = settings?.notificationSoundUri ?: "default"
+        val notificationSound = getNotificationSound(soundUri)
+        
+        // Get notification type from input data
+        val notificationType = inputData.getString(EXTRA_TYPE) ?: TYPE_MEDICATION
+        val medicationName = inputData.getString("medication_name") ?: ""
+        
+        android.util.Log.d("ReminderWorker", "Running reminder worker... Type: $notificationType")
+        
+        try {
+            when (notificationType) {
+                TYPE_MEDICATION -> {
+                    sendNotification(
+                        title = "Time to take $medicationName",
+                        message = "It's time to take your medication",
+                        soundUri = notificationSound
+                    )
+                }
+                TYPE_BP -> {
+                    sendNotification(
+                        title = "Blood Pressure Measurement",
+                        message = "It's time to measure your blood pressure",
+                        soundUri = notificationSound
+                    )
+                }
+                TYPE_SUGAR -> {
+                    sendNotification(
+                        title = "Blood Sugar Measurement",
+                        message = "It's time to measure your blood sugar",
+                        soundUri = notificationSound
+                    )
+                }
+                TYPE_LOW_STOCK -> {
+                    val lowStockMeds = database.medicationDao().getLowStockMedications().first()
+                    if (lowStockMeds.isNotEmpty()) {
+                        val medNames = lowStockMeds.joinToString(", ") { it.name }
+                        sendNotification(
+                            title = applicationContext.getString(R.string.home_low_stock_alert),
+                            message = "Low stock: $medNames",
+                            soundUri = notificationSound
+                        )
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ReminderWorker", "Error: ${e.message}")
+            e.printStackTrace()
+        }
+        
+        return Result.success()
+    }
+
+    private fun getNotificationSound(soundUri: String): Uri? {
+        return when {
+            soundUri == "default" -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            soundUri == "silent" -> null
+            soundUri.startsWith("content://") -> {
+                try {
+                    Uri.parse(soundUri)
+                } catch (e: Exception) {
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                }
+            }
+            else -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        }
+    }
+
+    private fun sendNotification(title: String, message: String, soundUri: Uri?) {
+        createNotificationChannel()
+
+        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
+
+        // Add sound if not silent
+        soundUri?.let { uri ->
+            notificationBuilder.setSound(uri)
+        }
+
+        val notification = notificationBuilder.build()
+
+        val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        // Check notification permission for Android 13+
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                applicationContext,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+            android.util.Log.d("ReminderWorker", "Notification sent: $title")
+        } else {
+            android.util.Log.e("ReminderWorker", "Notification permission not granted!")
+        }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Health Monitor Reminders",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Notifications for medication and health reminders"
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0, 250, 250, 250)
+            }
+
+            val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+}

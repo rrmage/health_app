@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">健康监测</string>
+    
+    <!-- Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_blood_pressure">血压</string>
+    <string name="nav_blood_sugar">血糖</string>
+    <string name="nav_medications">药物</string>
+    <string name="nav_today">今天</string>
+    <string name="nav_settings">设置</string>
+    
+    <!-- Home Screen -->
+    <string name="home_quick_stats">快速统计</string>
+    <string name="home_last_bp">上次测量</string>
+    <string name="home_pulse">脉搏</string>
+    <string name="home_medications">药物</string>
+    <string name="home_low_stock">库存不足</string>
+    <string name="home_quick_actions">快速操作</string>
+    <string name="home_add_bp">测量血压</string>
+    <string name="home_manage_meds">管理药物</string>
+    <string name="home_no_measurements">暂无测量记录</string>
+    <string name="home_low_stock_alert">库存不足提醒</string>
+    <string name="home_purchase_needed">需要购买</string>
+    
+    <!-- Blood Pressure Screen -->
+    <string name="bp_title">测量历史</string>
+    <string name="bp_add">添加血压</string>
+    <string name="bp_systolic">收缩压（高压）</string>
+    <string name="bp_diastolic">舒张压（低压）</string>
+    <string name="bp_pulse">脉搏</string>
+    <string name="bp_note">备注（可选）</string>
+    <string name="bp_note_hint">例如：早晨、运动后</string>
+    <string name="bp_measurement_time">测量时间</string>
+    <string name="bp_delete">删除</string>
+    <string name="bp_delete_old">删除旧记录</string>
+    <string name="bp_delete_confirm">确定要删除此测量记录吗？</string>
+    <string name="bp_delete_days">删除早于以下天数的所有测量：</string>
+    <string name="bp_days">天</string>
+    <string name="bp_cannot_undo">此操作无法撤销！</string>
+    <string name="bp_no_data">暂无测量记录</string>
+    
+    <!-- Medications Screen -->
+    <string name="med_title">药物</string>
+    <string name="med_add">添加药物</string>
+    <string name="med_edit">编辑</string>
+    <string name="med_name">药物名称</string>
+    <string name="med_name_hint">例如：阿司匹林</string>
+    <string name="med_dosage">剂量</string>
+    <string name="med_dosage_hint">例如：10mg，2 滴，1 片</string>
+    <string name="med_times_per_day">每日次数</string>
+    <string name="med_stock">库存管理</string>
+    <string name="med_current_stock">当前库存</string>
+    <string name="med_low_threshold">低库存阈值</string>
+    <string name="med_alert_below">低于此值时提醒</string>
+    <string name="med_purchase_interval">购买间隔（天）</string>
+    <string name="med_reminder_when">多少天后提醒购买</string>
+    <string name="med_reminders">提醒</string>
+    <string name="med_enable_reminders">启用提醒</string>
+    <string name="med_reminder_time">时间 %1$d</string>
+    <string name="med_in_stock">库存</string>
+    <string name="med_remaining">剩余</string>
+    <string name="med_purchase_in">购买于</string>
+    <string name="med_time_to_buy">该购买了！</string>
+    <string name="med_no_data">未添加药物</string>
+    
+    <!-- Settings Screen -->
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_system">系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_background">背景</string>
+    <string name="settings_choose_background">选择背景</string>
+    <string name="settings_select_background">选择背景</string>
+    <string name="settings_language">Language / Язык / Мова</string>
+    <string name="settings_select_language">选择语言</string>
+    <string name="settings_bp_reminders">血压提醒</string>
+    <string name="settings_enable_bp">启用血压提醒</string>
+    <string name="settings_measurements_per_day">每日测量次数</string>
+    <string name="settings_how_many">每天测量多少次</string>
+    <string name="settings_set_times">设置提醒时间 (%1$d)：</string>
+    <string name="settings_med_alerts">药物提醒</string>
+    <string name="settings_low_stock">低库存提醒</string>
+    <string name="settings_purchase">购买提醒</string>
+    <string name="settings_alerts_info">在购买间隔结束前 5 天提醒</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_version">健康监测 v1.0</string>
+    <string name="settings_description">监测血压，管理药物</string>
+    <string name="settings_save">保存</string>
+    <string name="settings_cancel">取消</string>
+    
+    <!-- Blood Sugar Screen -->
+    <string name="bs_title">血糖历史</string>
+    <string name="bs_add">添加血糖</string>
+    <string name="bs_glucose_level">血糖水平</string>
+    <string name="bs_glucose_hint">例如，5.5</string>
+    <string name="bs_glucose_unit">mmol/L</string>
+    <string name="bs_normal_range">正常范围 4.0-7.0</string>
+    <string name="bs_measurement_type">测量类型</string>
+    <string name="bs_fasting">空腹</string>
+    <string name="bs_before_meal">餐前</string>
+    <string name="bs_after_meal">餐后</string>
+    <string name="bs_random">随机</string>
+    <string name="bs_note">备注（可选）</string>
+    <string name="bs_note_hint">例如：早晨、早餐前</string>
+    <string name="bs_no_data">暂无测量记录</string>
+    
+    <!-- Common -->
+    <string name="common_back">返回</string>
+    <string name="common_save">保存</string>
+    <string name="common_delete">删除</string>
+    <string name="common_edit">编辑</string>
+    <string name="common_add">添加</string>
+    <string name="common_remove">删除</string>
+    <string name="common_selected">已选择</string>
+</resources>

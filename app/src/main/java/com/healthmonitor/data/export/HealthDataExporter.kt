@@ -1,0 +1,106 @@
+package com.healthmonitor.data.export
+
+import com.healthmonitor.data.model.BloodPressureMeasurement
+import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.Medication
+import com.healthmonitor.data.model.MedicationIntake
+import com.healthmonitor.data.model.UricAcidMeasurement
+import org.kxml2.io.KXmlSerializer
+import java.io.Writer
+import java.text.SimpleDateFormat
+import java.util.*
+
+class HealthDataExporter {
+
+    fun export(
+        bloodPressure: List<BloodPressureMeasurement>,
+        bloodSugar: List<BloodSugarMeasurement>,
+        medications: List<Medication>,
+        uricAcid: List<UricAcidMeasurement>,
+        intakes: List<MedicationIntake>,
+        writer: Writer
+    ) {
+        val xml = KXmlSerializer()
+        xml.setOutput(writer)
+        xml.startDocument("UTF-8", true)
+        xml.startTag(null, "HealthData")
+        xml.attribute(null, "version", "1.1")
+        xml.attribute(null, "exportDate", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()))
+
+        // Blood Pressure
+        xml.startTag(null, "BloodPressureMeasurements")
+        bloodPressure.forEach { bp ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "Systolic").text(bp.systolic.toString()).endTag(null, "Systolic")
+            xml.startTag(null, "Diastolic").text(bp.diastolic.toString()).endTag(null, "Diastolic")
+            xml.startTag(null, "Pulse").text(bp.pulse.toString()).endTag(null, "Pulse")
+            xml.startTag(null, "Timestamp").text(bp.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(bp.note).endTag(null, "Note")
+            xml.startTag(null, "MedicationNote").text(bp.medicationNote).endTag(null, "MedicationNote")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "BloodPressureMeasurements")
+
+        // Blood Sugar
+        xml.startTag(null, "BloodSugarMeasurements")
+        bloodSugar.forEach { bs ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "GlucoseLevel").text(bs.glucoseLevel.toString()).endTag(null, "GlucoseLevel")
+            xml.startTag(null, "MeasurementType").text(bs.measurementType).endTag(null, "MeasurementType")
+            xml.startTag(null, "Timestamp").text(bs.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(bs.note).endTag(null, "Note")
+            xml.startTag(null, "MedicationNote").text(bs.medicationNote).endTag(null, "MedicationNote")
+            xml.startTag(null, "FoodNote").text(bs.foodNote).endTag(null, "FoodNote")
+            xml.startTag(null, "BreadUnits").text(bs.breadUnits.toString()).endTag(null, "BreadUnits")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "BloodSugarMeasurements")
+
+        // Medications
+        xml.startTag(null, "Medications")
+        medications.forEach { med ->
+            xml.startTag(null, "Medication")
+            xml.startTag(null, "Name").text(med.name).endTag(null, "Name")
+            xml.startTag(null, "Dosage").text(med.dosage).endTag(null, "Dosage")
+            xml.startTag(null, "TimesPerDay").text(med.timesPerDay.toString()).endTag(null, "TimesPerDay")
+            xml.startTag(null, "StockQuantity").text(med.stockQuantity.toString()).endTag(null, "StockQuantity")
+            xml.startTag(null, "MinStockThreshold").text(med.minStockThreshold.toString()).endTag(null, "MinStockThreshold")
+            xml.startTag(null, "LastPurchaseDate").text(med.lastPurchaseDate.toString()).endTag(null, "LastPurchaseDate")
+            xml.startTag(null, "PurchaseIntervalDays").text(med.purchaseIntervalDays.toString()).endTag(null, "PurchaseIntervalDays")
+            xml.startTag(null, "ReminderEnabled").text(med.reminderEnabled.toString()).endTag(null, "ReminderEnabled")
+            xml.startTag(null, "ReminderTimes").text(med.reminderTimes.joinToString("|")).endTag(null, "ReminderTimes")
+            xml.endTag(null, "Medication")
+        }
+        xml.endTag(null, "Medications")
+
+        // Uric Acid
+        xml.startTag(null, "UricAcidMeasurements")
+        uricAcid.forEach { ua ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "UricAcidLevel").text(ua.uricAcidLevel.toString()).endTag(null, "UricAcidLevel")
+            xml.startTag(null, "Timestamp").text(ua.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(ua.note).endTag(null, "Note")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "UricAcidMeasurements")
+
+        // Medication Intakes
+        xml.startTag(null, "MedicationIntakes")
+        intakes.forEach { intake ->
+            xml.startTag(null, "Intake")
+            xml.startTag(null, "MedicationId").text(intake.medicationId.toString()).endTag(null, "MedicationId")
+            xml.startTag(null, "MedicationName").text(intake.medicationName).endTag(null, "MedicationName")
+            xml.startTag(null, "Dosage").text(intake.dosage).endTag(null, "Dosage")
+            xml.startTag(null, "ScheduledTime").text(intake.scheduledTime.toString()).endTag(null, "ScheduledTime")
+            xml.startTag(null, "TakenTime").text(intake.takenTime?.toString() ?: "null").endTag(null, "TakenTime")
+            xml.startTag(null, "IsTaken").text(intake.isTaken.toString()).endTag(null, "IsTaken")
+            xml.startTag(null, "Note").text(intake.note).endTag(null, "Note")
+            xml.endTag(null, "Intake")
+        }
+        xml.endTag(null, "MedicationIntakes")
+
+        xml.endTag(null, "HealthData")
+        xml.endDocument()
+        xml.flush()
+    }
+}

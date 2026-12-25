@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Монітор Здоров\'я</string>
+    
+    <!-- Navigation -->
+    <string name="nav_home">Головна</string>
+    <string name="nav_blood_pressure">Тиск</string>
+    <string name="nav_blood_sugar">Цукор</string>
+    <string name="nav_medications">Ліки</string>
+    <string name="nav_today">Сьогодні</string>
+    <string name="nav_settings">Налаштування</string>
+    
+    <!-- Home Screen -->
+    <string name="home_quick_stats">Швидка статистика</string>
+    <string name="home_last_bp">Останнє вимірювання</string>
+    <string name="home_pulse">Пульс</string>
+    <string name="home_medications">Ліки</string>
+    <string name="home_low_stock">мало</string>
+    <string name="home_quick_actions">Швидкі дії</string>
+    <string name="home_add_bp">Виміряти</string>
+    <string name="home_manage_meds">Ліки</string>
+    <string name="home_no_measurements">Поки немає вимірювань</string>
+    <string name="home_low_stock_alert">Закінчуються ліки</string>
+    <string name="home_purchase_needed">Час купити</string>
+    
+    <!-- Blood Pressure Screen -->
+    <string name="bp_title">Історія вимірювань</string>
+    <string name="bp_add">Додати вимірювання</string>
+    <string name="bp_systolic">Верхнє (систолічне)</string>
+    <string name="bp_diastolic">Нижнє (діастолічне)</string>
+    <string name="bp_pulse">Пульс</string>
+    <string name="bp_note">Нотатка (необов\'язково)</string>
+    <string name="bp_note_hint">Наприклад, Ранок, Після тренування</string>
+    <string name="bp_measurement_time">Час вимірювання</string>
+    <string name="bp_delete">Видалити</string>
+    <string name="bp_delete_old">Видалити старі записи</string>
+    <string name="bp_delete_confirm">Ви впевнені, що хочете видалити це вимірювання?</string>
+    <string name="bp_delete_days">Видалити всі вимірювання старіше:</string>
+    <string name="bp_days">Днів</string>
+    <string name="bp_cannot_undo">Цю дію не можна скасувати!</string>
+    <string name="bp_no_data">Поки немає вимірювань</string>
+    
+    <!-- Medications Screen -->
+    <string name="med_title">Ліки</string>
+    <string name="med_add">Додати ліки</string>
+    <string name="med_edit">Редагувати</string>
+    <string name="med_name">Назва ліків</string>
+    <string name="med_name_hint">Наприклад, Аспірин, Лізіноприл</string>
+    <string name="med_dosage">Дозування</string>
+    <string name="med_dosage_hint">Наприклад, 10мг, 2 краплі, 1 таблетка</string>
+    <string name="med_times_per_day">Разів на день</string>
+    <string name="med_stock">Управління запасом</string>
+    <string name="med_current_stock">Поточний запас</string>
+    <string name="med_low_threshold">Поріг малого запасу</string>
+    <string name="med_alert_below">Повідомляти, коли менше</string>
+    <string name="med_purchase_interval">Інтервал покупки (днів)</string>
+    <string name="med_reminder_when">Нагадувати, коли мине днів</string>
+    <string name="med_reminders">Нагадування</string>
+    <string name="med_enable_reminders">Увімкнути нагадування</string>
+    <string name="med_reminder_time">Час %1$d</string>
+    <string name="med_in_stock">В наявності</string>
+    <string name="med_remaining">залишилось</string>
+    <string name="med_purchase_in">Купити через</string>
+    <string name="med_time_to_buy">Час купити!</string>
+    <string name="med_no_data">Ліки не додані</string>
+    
+    <!-- Settings Screen -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_appearance">Зовнішній вигляд</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системна</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_dark">Темна</string>
+    <string name="settings_background">Фон</string>
+    <string name="settings_choose_background">Вибрати фон</string>
+    <string name="settings_select_background">Виберіть фон</string>
+    <string name="settings_language">Language / Язык / Мова</string>
+    <string name="settings_select_language">Виберіть мову</string>
+    <string name="settings_notification_sound">Звук сповіщення</string>
+    <string name="settings_select_sound">Вибрати звук</string>
+    <string name="sound_default">Стандартний будильник</string>
+    <string name="sound_silent">Без звуку</string>
+    <string name="settings_bp_reminders">Нагадування про тиск</string>
+    <string name="settings_enable_bp">Увімкнути нагадування</string>
+    <string name="settings_measurements_per_day">Вимірювань на день</string>
+    <string name="settings_how_many">Скільки разів на день вимірювати</string>
+    <string name="settings_set_times">Встановити час (%1$d):</string>
+    <string name="settings_med_alerts">Повідомлення про ліки</string>
+    <string name="settings_low_stock">Повідомляти про малий запас</string>
+    <string name="settings_purchase">Нагадування про покупку</string>
+    <string name="settings_alerts_info">Повідомляти за 5 днів до кінця інтервалу</string>
+    <string name="settings_about">Про додаток</string>
+    <string name="settings_version">Монітор Здоров\'я v1.0</string>
+    <string name="settings_description">Контроль тиску та облік ліків</string>
+    <string name="settings_save">Зберегти</string>
+    <string name="settings_cancel">Скасувати</string>
+    
+    <!-- Blood Sugar Screen -->
+    <string name="bs_title">Цукор в крові</string>
+    <string name="bs_add">Додати цукор</string>
+    <string name="bs_glucose_level">Рівень глюкози</string>
+    <string name="bs_glucose_hint">Наприклад, 5.5</string>
+    <string name="bs_glucose_unit">ммоль/л</string>
+    <string name="bs_normal_range">Норма 4.0-7.0</string>
+    <string name="bs_measurement_type">Тип вимірювання</string>
+    <string name="bs_fasting">Натщесерце</string>
+    <string name="bs_before_meal">Перед їжею</string>
+    <string name="bs_after_meal">Після їжі</string>
+    <string name="bs_random">Випадкове</string>
+    <string name="bs_note">Нотатка (необов\'язково)</string>
+    <string name="bs_note_hint">Наприклад, Ранок, Перед сніданком</string>
+    <string name="bs_no_data">Поки немає вимірювань</string>
+    
+    <!-- Common -->
+    <string name="common_back">Назад</string>
+    <string name="common_save">Зберегти</string>
+    <string name="common_delete">Видалити</string>
+    <string name="common_edit">Редагувати</string>
+    <string name="common_add">Додати</string>
+    <string name="common_remove">Видалити</string>
+    <string name="common_selected">Вибрано</string>
+</resources>

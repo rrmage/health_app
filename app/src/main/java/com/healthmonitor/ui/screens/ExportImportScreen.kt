@@ -1,0 +1,278 @@
+package com.healthmonitor.ui.screens
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.healthmonitor.R
+import com.healthmonitor.data.export.HealthDataExporter
+import com.healthmonitor.data.export.HealthDataImporter
+import com.healthmonitor.data.export.ValidationResult
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.io.*
+import java.text.SimpleDateFormat
+import java.util.*
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExportImportScreen(
+    onBackClick: () -> Unit,
+    database: com.healthmonitor.data.local.AppDatabase
+) {
+    val context = LocalContext.current
+    var exportResult by remember { mutableStateOf<String?>(null) }
+    var importResult by remember { mutableStateOf<String?>(null) }
+    var validationResult by remember { mutableStateOf<ValidationResult?>(null) }
+    var showImportConfirm by remember { mutableStateOf(false) }
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Export launcher
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/xml")
+    ) { uri ->
+        uri?.let {
+            try {
+                val bpList = runBlocking { database.bloodPressureDao().getAllMeasurements().first() }
+                val sugarList = runBlocking { database.bloodSugarDao().getAllMeasurements().first() }
+                val medsList = runBlocking { database.medicationDao().getAllMedications().first() }
+                val uaList = runBlocking { database.uricAcidDao().getAllMeasurements().first() }
+                val intakesList = runBlocking { database.medicationIntakeDao().getAllIntakesSync() }
+
+                context.contentResolver.openOutputStream(it)?.use { outputStream ->
+                    val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
+                    HealthDataExporter().export(bpList, sugarList, medsList, uaList, intakesList, writer)
+                    writer.close()
+                }
+                exportResult = "Export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml"
+            } catch (e: Exception) {
+                exportResult = "Export failed: ${e.message}"
+            }
+        }
+    }
+
+    // Import launcher
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            try {
+                // First validate
+                context.contentResolver.openInputStream(it)?.use { inputStream ->
+                    val reader = InputStreamReader(inputStream, Charsets.UTF_8)
+                    val result = HealthDataImporter().validate(reader)
+                    validationResult = result
+                    reader.close()
+                }
+
+                if (validationResult?.isValid == true) {
+                    pendingImportUri = uri
+                    showImportConfirm = true
+                } else {
+                    importResult = "Validation failed:\n${validationResult?.errors?.joinToString("\n")}"
+                }
+            } catch (e: Exception) {
+                importResult = "Import failed: ${e.message}"
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Export/Import Data") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            // Export Section
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.CloudUpload, contentDescription = null)
+                        Text("Export Data", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        "Export all blood pressure, blood sugar, and medication data to an XML file.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = {
+                            val fileName = "HealthMonitor_${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml"
+                            exportLauncher.launch(fileName)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Export to XML")
+                    }
+                    if (exportResult != null) {
+                        Text(
+                            exportResult!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (exportResult!!.contains("success")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
+            // Import Section
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.CloudDownload, contentDescription = null)
+                        Text("Import Data", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        "Import data from an XML file. This will add new records without deleting existing data.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "⚠️ Data will be validated before import. Invalid records will be skipped or corrected.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Button(
+                        onClick = { importLauncher.launch("text/xml") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Import from XML")
+                    }
+                    if (importResult != null && !showImportConfirm) {
+                        Text(
+                            importResult!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (importResult!!.contains("success")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
+            // Validation Results
+            if (validationResult != null && showImportConfirm) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text("Validation Results", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
+
+                        if (validationResult?.warnings?.isNotEmpty() == true) {
+                            Text(
+                                "Warnings:",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            validationResult?.warnings?.forEach { warning ->
+                                Text("• $warning", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        Text(
+                            "Do you want to proceed with the import?",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                        ) {
+                            TextButton(onClick = {
+                                showImportConfirm = false
+                                validationResult = null
+                                pendingImportUri = null
+                            }) {
+                                Text("Cancel")
+                            }
+                            Button(onClick = {
+                                pendingImportUri?.let { uri ->
+                                    try {
+                                        context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                                            val reader = InputStreamReader(inputStream, Charsets.UTF_8)
+                                            val importData = HealthDataImporter().import(reader)
+
+                                            // Insert into database
+                                            runBlocking {
+                                                importData.bloodPressure.forEach { database.bloodPressureDao().insert(it) }
+                                                importData.bloodSugar.forEach { database.bloodSugarDao().insert(it) }
+                                                importData.medications.forEach { database.medicationDao().insert(it) }
+                                                importData.uricAcid.forEach { database.uricAcidDao().insert(it) }
+                                                importData.intakes.forEach { database.medicationIntakeDao().insert(it) }
+                                            }
+
+                                            reader.close()
+
+                                            importResult = "Import successful! ${importData.bloodPressure.size} BP, ${importData.bloodSugar.size} sugar, ${importData.medications.size} meds, ${importData.uricAcid.size} uric acid, ${importData.intakes.size} intakes added."
+                                        }
+                                    } catch (e: Exception) {
+                                        importResult = "Import failed: ${e.message}"
+                                    }
+                                }
+                                showImportConfirm = false
+                                validationResult = null
+                                pendingImportUri = null
+                            }) {
+                                Text("Confirm Import")
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Info Section
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Help, contentDescription = null)
+                        Text("About Export/Import", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        "• Export creates an XML file with all your health data\n" +
+                        "• Import adds data from XML without deleting existing records\n" +
+                        "• All data is validated before import\n" +
+                        "• Invalid values are automatically corrected or skipped\n" +
+                        "• Keep backup files in a safe location",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}

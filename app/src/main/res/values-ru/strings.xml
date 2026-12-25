@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Монитор Здоровья</string>
+    
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_blood_pressure">Давление</string>
+    <string name="nav_blood_sugar">Сахар</string>
+    <string name="nav_medications">Лекарства</string>
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_settings">Настройки</string>
+    
+    <!-- Home Screen -->
+    <string name="home_quick_stats">Быстрая статистика</string>
+    <string name="home_last_bp">Последнее измерение</string>
+    <string name="home_pulse">Пульс</string>
+    <string name="home_medications">Лекарства</string>
+    <string name="home_low_stock">мало</string>
+    <string name="home_quick_actions">Быстрые действия</string>
+    <string name="home_add_bp">Измерить</string>
+    <string name="home_manage_meds">Лекарства</string>
+    <string name="home_no_measurements">Пока нет измерений</string>
+    <string name="home_low_stock_alert">Заканчиваются лекарства</string>
+    <string name="home_purchase_needed">Пора купить</string>
+    
+    <!-- Blood Pressure Screen -->
+    <string name="bp_title">История измерений</string>
+    <string name="bp_add">Добавить измерение</string>
+    <string name="bp_systolic">Верхнее (систолическое)</string>
+    <string name="bp_diastolic">Нижнее (диастолическое)</string>
+    <string name="bp_pulse">Пульс</string>
+    <string name="bp_note">Заметка (необязательно)</string>
+    <string name="bp_note_hint">Например, Утро, После тренировки</string>
+    <string name="bp_measurement_time">Время измерения</string>
+    <string name="bp_delete">Удалить</string>
+    <string name="bp_delete_old">Удалить старые записи</string>
+    <string name="bp_delete_confirm">Вы уверены, что хотите удалить это измерение?</string>
+    <string name="bp_delete_days">Удалить все измерения старше:</string>
+    <string name="bp_days">Дней</string>
+    <string name="bp_cannot_undo">Это действие нельзя отменить!</string>
+    <string name="bp_no_data">Пока нет измерений</string>
+    
+    <!-- Medications Screen -->
+    <string name="med_title">Лекарства</string>
+    <string name="med_add">Добавить лекарство</string>
+    <string name="med_edit">Редактировать</string>
+    <string name="med_name">Название лекарства</string>
+    <string name="med_name_hint">Например, Аспирин, Лизиноприл</string>
+    <string name="med_dosage">Дозировка</string>
+    <string name="med_dosage_hint">Например, 10мг, 2 капли, 1 таблетка</string>
+    <string name="med_times_per_day">Раз в день</string>
+    <string name="med_stock">Управление запасом</string>
+    <string name="med_current_stock">Текущий запас</string>
+    <string name="med_low_threshold">Порог малого запаса</string>
+    <string name="med_alert_below">Уведомлять, когда меньше</string>
+    <string name="med_purchase_interval">Интервал покупки (дней)</string>
+    <string name="med_reminder_when">Напоминать, когда пройдёт дней</string>
+    <string name="med_reminders">Напоминания</string>
+    <string name="med_enable_reminders">Включить напоминания</string>
+    <string name="med_reminder_time">Время %1$d</string>
+    <string name="med_in_stock">В наличии</string>
+    <string name="med_remaining">осталось</string>
+    <string name="med_purchase_in">Купить через</string>
+    <string name="med_time_to_buy">Пора купить!</string>
+    <string name="med_no_data">Лекарства не добавлены</string>
+    
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_appearance">Внешний вид</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_background">Фон</string>
+    <string name="settings_choose_background">Выбрать фон</string>
+    <string name="settings_select_background">Выберите фон</string>
+    <string name="settings_language">Language / Язык / Мова</string>
+    <string name="settings_select_language">Выберите язык</string>
+    <string name="settings_notification_sound">Звук уведомления</string>
+    <string name="settings_select_sound">Выбрать звук</string>
+    <string name="sound_default">Стандартный будильник</string>
+    <string name="sound_silent">Без звука</string>
+    <string name="settings_bp_reminders">Напоминания о давлении</string>
+    <string name="settings_enable_bp">Включить напоминания</string>
+    <string name="settings_measurements_per_day">Измерений в день</string>
+    <string name="settings_how_many">Сколько раз в день измерять</string>
+    <string name="settings_set_times">Установить время (%1$d):</string>
+    <string name="settings_med_alerts">Уведомления о лекарствах</string>
+    <string name="settings_low_stock">Уведомлять о малом запасе</string>
+    <string name="settings_purchase">Напоминания о покупке</string>
+    <string name="settings_alerts_info">Уведомлять за 5 дней до конца интервала</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Монитор Здоровья v1.0</string>
+    <string name="settings_description">Контроль давления и учёт лекарств</string>
+    <string name="settings_save">Сохранить</string>
+    <string name="settings_cancel">Отмена</string>
+    
+    <!-- Blood Sugar Screen -->
+    <string name="bs_title">Сахар в крови</string>
+    <string name="bs_add">Добавить сахар</string>
+    <string name="bs_glucose_level">Уровень глюкозы</string>
+    <string name="bs_glucose_hint">Например, 5.5</string>
+    <string name="bs_glucose_unit">ммоль/л</string>
+    <string name="bs_normal_range">Норма 4.0-7.0</string>
+    <string name="bs_measurement_type">Тип измерения</string>
+    <string name="bs_fasting">Натощак</string>
+    <string name="bs_before_meal">Перед едой</string>
+    <string name="bs_after_meal">После еды</string>
+    <string name="bs_random">Случайное</string>
+    <string name="bs_note">Заметка (необязательно)</string>
+    <string name="bs_note_hint">Например, Утро, Перед завтраком</string>
+    <string name="bs_no_data">Пока нет измерений</string>
+    
+    <!-- Common -->
+    <string name="common_back">Назад</string>
+    <string name="common_save">Сохранить</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_edit">Редактировать</string>
+    <string name="common_add">Добавить</string>
+    <string name="common_remove">Удалить</string>
+    <string name="common_selected">Выбрано</string>
+</resources>

@@ -2,15 +2,18 @@ package com.healthmonitor.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.MedicationDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.Medication
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MedicationsViewModel(
-    private val medicationDao: MedicationDao
+@HiltViewModel
+class MedicationsViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     sealed class UiState {
@@ -29,7 +32,7 @@ class MedicationsViewModel(
     private fun loadMedications() {
         viewModelScope.launch {
             try {
-                medicationDao.getAllMedications().collect { medications ->
+                repository.getAllMedications().collect { medications ->
                     _uiState.value = UiState.Success(medications)
                 }
             } catch (e: Exception) {
@@ -40,7 +43,7 @@ class MedicationsViewModel(
 
     fun deleteMedication(medication: Medication) {
         viewModelScope.launch {
-            medicationDao.delete(medication)
+            repository.deleteMedication(medication)
         }
     }
 }

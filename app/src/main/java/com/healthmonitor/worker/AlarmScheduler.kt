@@ -181,6 +181,38 @@ object AlarmScheduler {
     }
 
     /**
+     * Schedule low stock check notification (one-time, runs immediately)
+     */
+    fun scheduleLowStockCheck(context: Context) {
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = "LOW_STOCK_CHECK"
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            2004,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                System.currentTimeMillis(),
+                pendingIntent
+            )
+        } else {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                System.currentTimeMillis(),
+                pendingIntent
+            )
+        }
+
+        android.util.Log.d("AlarmScheduler", "Scheduled low stock check")
+    }
+
+    /**
      * Cancel all alarms
      */
     fun cancelAllAlarms(context: Context) {
@@ -207,6 +239,9 @@ object AlarmScheduler {
         // Cancel BP and Sugar alarms
         cancelBloodPressureAlarm(context)
         cancelBloodSugarAlarm(context)
+
+        // Cancel low stock check alarm
+        cancelAlarm(context, 2004, "LOW_STOCK_CHECK")
     }
 
     private fun cancelAlarm(context: Context, alarmId: Int, action: String) {

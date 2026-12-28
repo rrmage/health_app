@@ -17,6 +17,32 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+/**
+ * Adds a column to a table only if it does not already exist, making migrations
+ * idempotent and safe against repeated application.
+ */
+private fun SupportSQLiteDatabase.addColumnIfNotExists(
+    table: String,
+    column: String,
+    definition: String
+) {
+    val cursor = query("PRAGMA table_info($table)") ?: return
+    var exists = false
+    try {
+        while (cursor.moveToNext()) {
+            if (cursor.getString(1) == column) {
+                exists = true
+                break
+            }
+        }
+    } finally {
+        cursor.close()
+    }
+    if (!exists) {
+        execSQL("ALTER TABLE $table ADD COLUMN $column $definition")
+    }
+}
+
 val MIGRATION_10_11 = object : Migration(10, 11) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("""
@@ -57,29 +83,29 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
 
 val MIGRATION_7_8 = object : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        // Add sugar reminder columns to settings
-        db.execSQL("ALTER TABLE settings ADD COLUMN sugarReminderEnabled INTEGER NOT NULL DEFAULT 1")
-        db.execSQL("ALTER TABLE settings ADD COLUMN sugarReminderTimes TEXT NOT NULL DEFAULT '08:00'")
-        db.execSQL("ALTER TABLE settings ADD COLUMN sugarMeasurementsPerDay INTEGER NOT NULL DEFAULT 1")
+        // Add sugar reminder columns to settings (idempotent)
+        db.addColumnIfNotExists("settings", "sugarReminderEnabled", "INTEGER NOT NULL DEFAULT 1")
+        db.addColumnIfNotExists("settings", "sugarReminderTimes", "TEXT NOT NULL DEFAULT '08:00'")
+        db.addColumnIfNotExists("settings", "sugarMeasurementsPerDay", "INTEGER NOT NULL DEFAULT 1")
     }
 }
 
 val MIGRATION_6_7 = object : Migration(6, 7) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        // Add new columns to blood_pressure_measurements
-        db.execSQL("ALTER TABLE blood_pressure_measurements ADD COLUMN medicationNote TEXT NOT NULL DEFAULT ''")
+        // Add new columns to blood_pressure_measurements (idempotent)
+        db.addColumnIfNotExists("blood_pressure_measurements", "medicationNote", "TEXT NOT NULL DEFAULT ''")
 
-        // Add new columns to blood_sugar_measurements
-        db.execSQL("ALTER TABLE blood_sugar_measurements ADD COLUMN medicationNote TEXT NOT NULL DEFAULT ''")
-        db.execSQL("ALTER TABLE blood_sugar_measurements ADD COLUMN foodNote TEXT NOT NULL DEFAULT ''")
-        db.execSQL("ALTER TABLE blood_sugar_measurements ADD COLUMN breadUnits REAL NOT NULL DEFAULT 0.0")
+        // Add new columns to blood_sugar_measurements (idempotent)
+        db.addColumnIfNotExists("blood_sugar_measurements", "medicationNote", "TEXT NOT NULL DEFAULT ''")
+        db.addColumnIfNotExists("blood_sugar_measurements", "foodNote", "TEXT NOT NULL DEFAULT ''")
+        db.addColumnIfNotExists("blood_sugar_measurements", "breadUnits", "REAL NOT NULL DEFAULT 0.0")
     }
 }
 
 val MIGRATION_5_6 = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        // Add notificationSoundUri column to settings
-        db.execSQL("ALTER TABLE settings ADD COLUMN notificationSoundUri TEXT NOT NULL DEFAULT 'default'")
+        // Add notificationSoundUri column to settings (idempotent)
+        db.addColumnIfNotExists("settings", "notificationSoundUri", "TEXT NOT NULL DEFAULT 'default'")
     }
 }
 

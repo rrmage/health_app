@@ -2,17 +2,18 @@ package com.healthmonitor.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.MedicationDao
-import com.healthmonitor.data.local.MedicationIntakeDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.MedicationIntake
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class TodayViewModel(
-    private val medicationDao: MedicationDao,
-    private val intakeDao: MedicationIntakeDao
+@HiltViewModel
+class TodayViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     sealed class UiState {
@@ -31,7 +32,7 @@ class TodayViewModel(
     private fun loadTodayIntakes() {
         viewModelScope.launch {
             try {
-                intakeDao.getTodayIntakes().collect { intakes ->
+                repository.getTodayMedicationIntakes().collect { intakes ->
                     _uiState.value = UiState.Success(intakes)
                 }
             } catch (e: Exception) {
@@ -47,21 +48,21 @@ class TodayViewModel(
                     isTaken = !intake.isTaken,
                     takenTime = if (!intake.isTaken) System.currentTimeMillis() else null
                 )
-                intakeDao.update(updatedIntake)
+                repository.updateMedicationIntake(updatedIntake)
 
                 // Decrease medication stock when marked as taken
                 if (updatedIntake.isTaken) {
-                    val medication = medicationDao.getMedicationById(intake.medicationId)
+                    val medication = repository.getMedicationById(intake.medicationId)
                     medication?.let {
                         val updatedMed = it.copy(stockQuantity = (it.stockQuantity - 1).coerceAtLeast(0))
-                        medicationDao.update(updatedMed)
+                        repository.updateMedication(updatedMed)
                     }
                 } else {
                     // Increase stock if unchecked (undo)
-                    val medication = medicationDao.getMedicationById(intake.medicationId)
+                    val medication = repository.getMedicationById(intake.medicationId)
                     medication?.let {
                         val updatedMed = it.copy(stockQuantity = it.stockQuantity + 1)
-                        medicationDao.update(updatedMed)
+                        repository.updateMedication(updatedMed)
                     }
                 }
             } catch (e: Exception) {

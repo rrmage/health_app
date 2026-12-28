@@ -53,9 +53,8 @@ fun AddBloodPressureScreen(
                                 medicationNote,
                                 selectedDateTime.timeInMillis
                             )
-                            onSaveClick()
                         },
-                        enabled = systolic.isNotEmpty() && diastolic.isNotEmpty() && pulse.isNotEmpty()
+                        enabled = systolic.isNotBlank() && diastolic.isNotBlank() && pulse.isNotBlank()
                     ) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
                 }
             )
@@ -83,12 +82,12 @@ fun AddBloodPressureScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                    Text("Tap to change", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
+                    Text(stringResource(R.string.common_tap_to_change), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                 }
             }
             
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.bp_note)) }, placeholder = { Text(stringResource(R.string.bp_note_hint)) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
-            OutlinedTextField(value = medicationNote, onValueChange = { medicationNote = it }, label = { Text("Medication Taken (optional)") }, placeholder = { Text("e.g., Took Lisinopril 10mg") }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
+            OutlinedTextField(value = medicationNote, onValueChange = { medicationNote = it }, label = { Text(stringResource(R.string.bp_add_medication_taken)) }, placeholder = { Text(stringResource(R.string.bp_add_medication_taken_hint)) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
             
             if (uiState is AddBloodPressureViewModel.UiState.Error) {
                 Text((uiState as AddBloodPressureViewModel.UiState.Error).message, color = MaterialTheme.colorScheme.error)

@@ -15,7 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodSugarMeasurement
-import java.text.SimpleDateFormat
+import com.healthmonitor.ui.components.PullToRefreshContainer
+import com.healthmonitor.ui.utils.DateUtils
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +47,8 @@ fun BloodSugarHistoryScreen(
                 Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
             is BloodSugarHistoryViewModel.UiState.Success -> {
-                if (state.measurements.isEmpty()) {
+                val isRefreshing = state.isRefreshing
+                if (state.measurements.isEmpty() && !isRefreshing) {
                     Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.Bloodtype, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -55,9 +57,18 @@ fun BloodSugarHistoryScreen(
                         }
                     }
                 } else {
-                    LazyColumn(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.measurements, key = { it.id }) { measurement ->
-                            BloodSugarCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
+                    PullToRefreshContainer(
+                        isRefreshing = isRefreshing,
+                        onRefresh = { viewModel.refresh() }
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier.padding(paddingValues).fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(state.measurements, key = { it.id }) { measurement ->
+                                BloodSugarCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
+                            }
                         }
                     }
                 }
@@ -117,7 +128,7 @@ fun BloodSugarCard(measurement: BloodSugarMeasurement, onDeleteClick: () -> Unit
                 if (measurement.note.isNotBlank()) {
                     Text(measurement.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()).format(Date(measurement.timestamp)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(DateUtils.formatShortDateTime(measurement.timestamp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onDeleteClick) { Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error) }
         }

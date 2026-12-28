@@ -16,7 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.ui.components.DateTimePickerDialog
-import java.text.SimpleDateFormat
+import com.healthmonitor.ui.components.PullToRefreshContainer
+import com.healthmonitor.ui.utils.DateUtils
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,7 +79,7 @@ fun MedicationIntakeHistoryScreen(
                                 Text(stringResource(R.string.common_start), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = startDateTime?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(it.time) } ?: stringResource(R.string.common_select_date),
+                                    text = startDateTime?.let { DateUtils.formatShortDateTime(it.timeInMillis) } ?: stringResource(R.string.common_select_date),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
@@ -95,7 +96,7 @@ fun MedicationIntakeHistoryScreen(
                                 Text(stringResource(R.string.common_end), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = endDateTime?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(it.time) } ?: stringResource(R.string.common_select_date),
+                                    text = endDateTime?.let { DateUtils.formatShortDateTime(it.timeInMillis) } ?: stringResource(R.string.common_select_date),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
@@ -141,7 +142,8 @@ fun MedicationIntakeHistoryScreen(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 }
                 is MedicationIntakeHistoryViewModel.UiState.Success -> {
-                    if (state.intakes.isEmpty()) {
+                    val isRefreshing = state.isRefreshing
+                    if (state.intakes.isEmpty() && !isRefreshing) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -150,17 +152,22 @@ fun MedicationIntakeHistoryScreen(
                             }
                         }
                     } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        PullToRefreshContainer(
+                            isRefreshing = isRefreshing,
+                            onRefresh = { viewModel.refresh() }
                         ) {
-                            items(state.intakes, key = { it.id }) { intake ->
-                                MedicationIntakeCard(
-                                    intake = intake,
-                                    onToggleTaken = { viewModel.toggleIntake(intake) },
-                                    onDeleteClick = { selectedIntake = intake; showDeleteDialog = true }
-                                )
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(state.intakes, key = { it.id }) { intake ->
+                                    MedicationIntakeCard(
+                                        intake = intake,
+                                        onToggleTaken = { viewModel.toggleIntake(intake) },
+                                        onDeleteClick = { selectedIntake = intake; showDeleteDialog = true }
+                                    )
+                                }
                             }
                         }
                     }
@@ -232,14 +239,14 @@ fun MedicationIntakeCard(
                 Spacer(Modifier.height(4.dp))
                 
                 Text(
-                    text = "${stringResource(R.string.med_scheduled)}: ${SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()).format(Date(intake.scheduledTime))}",
+                    text = "${stringResource(R.string.med_scheduled)}: ${DateUtils.formatShortDateTime(intake.scheduledTime)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 
                 if (intake.isTaken && intake.takenTime != null) {
                     Text(
-                        text = "${stringResource(R.string.med_taken)}: ${SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()).format(Date(intake.takenTime))}",
+                        text = "${stringResource(R.string.med_taken)}: ${DateUtils.formatShortDateTime(intake.takenTime)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )

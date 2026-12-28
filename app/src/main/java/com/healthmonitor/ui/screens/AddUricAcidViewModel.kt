@@ -2,15 +2,20 @@ package com.healthmonitor.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.UricAcidDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.ui.utils.ValidationResult
+import com.healthmonitor.ui.utils.Validator
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AddUricAcidViewModel(
-    private val uricAcidDao: UricAcidDao
+@HiltViewModel
+class AddUricAcidViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     sealed class UiState {
@@ -21,9 +26,15 @@ class AddUricAcidViewModel(
     private val _uiState = MutableStateFlow<UiState>(UiState.Success)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    /** Validates input before saving. Returns the first error, or Success if all valid. */
+    fun validate(uricAcidLevel: Double): ValidationResult {
+        return Validator.doubleRange(uricAcidLevel, 0.1, 2000.0, "Uric acid level")
+    }
+
     fun saveMeasurement(uricAcidLevel: Double, note: String, timestamp: Long) {
-        if (uricAcidLevel <= 0 || uricAcidLevel > 2000.0) {
-            _uiState.value = UiState.Error("Please enter a valid uric acid level")
+        val validation = validate(uricAcidLevel)
+        if (!validation.isValid) {
+            _uiState.value = UiState.Error(validation.errorMessage)
             return
         }
 
@@ -34,7 +45,7 @@ class AddUricAcidViewModel(
                     timestamp = timestamp,
                     note = note
                 )
-                uricAcidDao.insert(measurement)
+                repository.insertUricAcidMeasurement(measurement)
                 _uiState.value = UiState.Success
             } catch (e: Exception) {
                 _uiState.value = UiState.Error("Failed to save: ${e.message}")

@@ -49,6 +49,7 @@
                 <action android:name="MEDICATION_ALARM" />
                 <action android:name="BP_ALARM" />
                 <action android:name="SUGAR_ALARM" />
+                <action android:name="LOW_STOCK_CHECK" />
             </intent-filter>
         </receiver>
 

@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.healthmonitor.MainActivity
 import com.healthmonitor.R
 import com.healthmonitor.data.local.AppDatabase
+import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.model.MedicationIntake
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +64,9 @@ class AlarmReceiver : BroadcastReceiver() {
             "SUGAR_ALARM" -> {
                 sendBloodSugarNotification(context)
             }
+            "LOW_STOCK_CHECK" -> {
+                sendLowStockNotification(context)
+            }
         }
     }
 
@@ -97,6 +101,31 @@ class AlarmReceiver : BroadcastReceiver() {
             "It's time to measure your blood sugar",
             2003
         )
+    }
+
+    private fun sendLowStockNotification(context: Context) {
+        createNotificationChannel(context, MEDICATION_CHANNEL_ID, "Medication Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val database = AppDatabase.getDatabase(context)
+                val medicationDao: MedicationDao = database.medicationDao()
+                val lowStockMeds = medicationDao.getLowStockMedications().first()
+
+                if (lowStockMeds.isNotEmpty()) {
+                    val medNames = lowStockMeds.joinToString(", ") { it.name }
+                    sendNotification(
+                        context,
+                        MEDICATION_CHANNEL_ID,
+                        "Low Stock Alert",
+                        "Low stock: $medNames",
+                        2005
+                    )
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("AlarmReceiver", "Failed to check low stock: ${e.message}")
+            }
+        }
     }
 
     private fun sendNotification(context: Context, channelId: String, title: String, message: String, notificationId: Int) {

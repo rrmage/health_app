@@ -2,15 +2,20 @@ package com.healthmonitor.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.BloodPressureDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.BloodPressureMeasurement
+import com.healthmonitor.ui.utils.ValidationResult
+import com.healthmonitor.ui.utils.Validator
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AddBloodPressureViewModel(
-    private val bloodPressureDao: BloodPressureDao
+@HiltViewModel
+class AddBloodPressureViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     sealed class UiState {
@@ -21,13 +26,19 @@ class AddBloodPressureViewModel(
     private val _uiState = MutableStateFlow<UiState>(UiState.Success)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    /** Validates input before saving. Returns the first error, or Success if all valid. */
+    fun validate(systolic: Int, diastolic: Int, pulse: Int): ValidationResult {
+        return Validator.combine(
+            Validator.intRange(systolic, 1, 250, "Systolic"),
+            Validator.intRange(diastolic, 1, 150, "Diastolic"),
+            Validator.intRange(pulse, 1, 200, "Pulse")
+        )
+    }
+
     fun saveMeasurement(systolic: Int, diastolic: Int, pulse: Int, note: String, medicationNote: String, timestamp: Long) {
-        if (systolic <= 0 || diastolic <= 0 || pulse <= 0) {
-            _uiState.value = UiState.Error("Please enter valid values")
-            return
-        }
-        if (systolic > 250 || diastolic > 150 || pulse > 200) {
-            _uiState.value = UiState.Error("Please enter realistic values")
+        val validation = validate(systolic, diastolic, pulse)
+        if (!validation.isValid) {
+            _uiState.value = UiState.Error(validation.errorMessage)
             return
         }
 
@@ -41,7 +52,7 @@ class AddBloodPressureViewModel(
                     note = note,
                     medicationNote = medicationNote
                 )
-                bloodPressureDao.insert(measurement)
+                repository.insertBloodPressureMeasurement(measurement)
                 _uiState.value = UiState.Success
             } catch (e: Exception) {
                 _uiState.value = UiState.Error("Failed to save: ${e.message}")

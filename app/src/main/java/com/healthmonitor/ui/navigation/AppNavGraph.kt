@@ -1,33 +1,24 @@
 package com.healthmonitor.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.healthmonitor.data.local.AppDatabase
 import com.healthmonitor.ui.screens.*
 
 @Composable
 fun AppNavGraph(
-    navController: NavHostController,
-    database: AppDatabase
+    navController: NavHostController
 ) {
     NavHost(
         navController = navController,
         startDestination = "home"
     ) {
         composable("home") {
-            val viewModel: HomeViewModel = viewModel(
-                factory = HomeViewModelFactory(
-                    bloodPressureDao = database.bloodPressureDao(),
-                    medicationDao = database.medicationDao(),
-                    bloodSugarDao = database.bloodSugarDao(),
-                    uricAcidDao = database.uricAcidDao()
-                )
-            )
+            val viewModel: HomeViewModel = hiltViewModel()
             HomeScreen(
                 onNavigateToToday = { navController.navigate("today") },
                 onNavigateToBloodPressure = { navController.navigate("blood_pressure") },
@@ -40,12 +31,7 @@ fun AppNavGraph(
         }
 
         composable("today") {
-            val viewModel: TodayViewModel = viewModel(
-                factory = TodayViewModelFactory(
-                    medicationDao = database.medicationDao(),
-                    intakeDao = database.medicationIntakeDao()
-                )
-            )
+            val viewModel: TodayViewModel = hiltViewModel()
             TodayScreen(
                 onBackClick = { navController.popBackStack() },
                 onHistoryClick = { navController.navigate("medication_intake_history") },
@@ -54,9 +40,7 @@ fun AppNavGraph(
         }
 
         composable("blood_pressure") {
-            val viewModel: BloodPressureHistoryViewModel = viewModel(
-                factory = BloodPressureHistoryViewModelFactory(bloodPressureDao = database.bloodPressureDao())
-            )
+            val viewModel: BloodPressureHistoryViewModel = hiltViewModel()
             BloodPressureHistoryScreen(
                 onAddClick = { navController.navigate("add_blood_pressure") },
                 onBackClick = { navController.popBackStack() },
@@ -65,9 +49,7 @@ fun AppNavGraph(
         }
 
         composable("add_blood_pressure") {
-            val viewModel: AddBloodPressureViewModel = viewModel(
-                factory = AddBloodPressureViewModelFactory(bloodPressureDao = database.bloodPressureDao())
-            )
+            val viewModel: AddBloodPressureViewModel = hiltViewModel()
             AddBloodPressureScreen(
                 onSaveClick = { navController.popBackStack("blood_pressure", false) },
                 onBackClick = { navController.popBackStack() },
@@ -76,9 +58,7 @@ fun AppNavGraph(
         }
 
         composable("blood_sugar") {
-            val viewModel: BloodSugarHistoryViewModel = viewModel(
-                factory = BloodSugarHistoryViewModelFactory(bloodSugarDao = database.bloodSugarDao())
-            )
+            val viewModel: BloodSugarHistoryViewModel = hiltViewModel()
             BloodSugarHistoryScreen(
                 onAddClick = { navController.navigate("add_blood_sugar") },
                 onBackClick = { navController.popBackStack() },
@@ -87,9 +67,7 @@ fun AppNavGraph(
         }
 
         composable("add_blood_sugar") {
-            val viewModel: AddBloodSugarViewModel = viewModel(
-                factory = AddBloodSugarViewModelFactory(bloodSugarDao = database.bloodSugarDao())
-            )
+            val viewModel: AddBloodSugarViewModel = hiltViewModel()
             AddBloodSugarScreen(
                 onSaveClick = { navController.popBackStack("blood_sugar", false) },
                 onBackClick = { navController.popBackStack() },
@@ -98,9 +76,7 @@ fun AppNavGraph(
         }
 
         composable("medications") {
-            val viewModel: MedicationsViewModel = viewModel(
-                factory = MedicationsViewModelFactory(medicationDao = database.medicationDao())
-            )
+            val viewModel: MedicationsViewModel = hiltViewModel()
             MedicationsScreen(
                 onAddClick = { navController.navigate("add_medication") },
                 onBackClick = { navController.popBackStack() },
@@ -110,9 +86,7 @@ fun AppNavGraph(
         }
 
         composable("add_medication") {
-            val viewModel: AddEditMedicationViewModel = viewModel(
-                factory = AddEditMedicationViewModelFactory(medicationDao = database.medicationDao())
-            )
+            val viewModel: AddEditMedicationViewModel = hiltViewModel()
             viewModel.context = navController.context
             AddEditMedicationScreen(
                 medicationId = null,
@@ -127,9 +101,7 @@ fun AppNavGraph(
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
             val medicationId = backStackEntry.arguments?.getLong("id")
-            val viewModel: AddEditMedicationViewModel = viewModel(
-                factory = AddEditMedicationViewModelFactory(medicationDao = database.medicationDao())
-            )
+            val viewModel: AddEditMedicationViewModel = hiltViewModel()
             viewModel.context = navController.context
             AddEditMedicationScreen(
                 medicationId = medicationId,
@@ -140,9 +112,7 @@ fun AppNavGraph(
         }
 
         composable("settings") {
-            val viewModel: SettingsViewModel = viewModel(
-                factory = SettingsViewModelFactory(settingsDao = database.settingsDao())
-            )
+            val viewModel: SettingsViewModel = hiltViewModel()
             SettingsScreen(
                 onBackClick = { navController.popBackStack() },
                 onNavigateToExportImport = { navController.navigate("export_import") },
@@ -151,16 +121,15 @@ fun AppNavGraph(
         }
 
         composable("export_import") {
+            val viewModel: ExportImportViewModel = hiltViewModel()
             ExportImportScreen(
                 onBackClick = { navController.popBackStack() },
-                database = database
+                database = viewModel.database
             )
         }
 
         composable("uric_acid") {
-            val viewModel: UricAcidHistoryViewModel = viewModel(
-                factory = UricAcidHistoryViewModelFactory(uricAcidDao = database.uricAcidDao())
-            )
+            val viewModel: UricAcidHistoryViewModel = hiltViewModel()
             UricAcidHistoryScreen(
                 onAddClick = { navController.navigate("add_uric_acid") },
                 onBackClick = { navController.popBackStack() },
@@ -169,9 +138,7 @@ fun AppNavGraph(
         }
 
         composable("add_uric_acid") {
-            val viewModel: AddUricAcidViewModel = viewModel(
-                factory = AddUricAcidViewModelFactory(uricAcidDao = database.uricAcidDao())
-            )
+            val viewModel: AddUricAcidViewModel = hiltViewModel()
             AddUricAcidScreen(
                 onSaveClick = { navController.popBackStack("uric_acid", false) },
                 onBackClick = { navController.popBackStack() },
@@ -180,9 +147,7 @@ fun AppNavGraph(
         }
 
         composable("medication_intake_history") {
-            val viewModel: MedicationIntakeHistoryViewModel = viewModel(
-                factory = MedicationIntakeHistoryViewModelFactory(medicationIntakeDao = database.medicationIntakeDao())
-            )
+            val viewModel: MedicationIntakeHistoryViewModel = hiltViewModel()
             MedicationIntakeHistoryScreen(
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel

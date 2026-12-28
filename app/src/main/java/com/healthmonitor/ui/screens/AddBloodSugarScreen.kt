@@ -101,13 +101,13 @@ fun AddBloodSugarScreen(
             }
 
             Divider()
-            Text("Medications & Food", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.bs_add_medications_food), style = MaterialTheme.typography.titleMedium)
             
             OutlinedTextField(
                 value = medicationNote,
                 onValueChange = { medicationNote = it },
-                label = { Text("Tablets/Insulin Taken (optional)") },
-                placeholder = { Text("e.g., Metformin 500mg, Insulin 10U") },
+                label = { Text(stringResource(R.string.bs_add_tablets_insulin)) },
+                placeholder = { Text(stringResource(R.string.bs_add_tablets_insulin_hint)) },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 2
             )
@@ -115,8 +115,8 @@ fun AddBloodSugarScreen(
             OutlinedTextField(
                 value = foodNote,
                 onValueChange = { foodNote = it },
-                label = { Text("Food Eaten (optional)") },
-                placeholder = { Text("e.g., Breakfast: bread, eggs, coffee") },
+                label = { Text(stringResource(R.string.bs_add_food_eaten)) },
+                placeholder = { Text(stringResource(R.string.bs_add_food_eaten_hint)) },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 2
             )
@@ -124,12 +124,12 @@ fun AddBloodSugarScreen(
             OutlinedTextField(
                 value = breadUnits,
                 onValueChange = { breadUnits = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text("Bread Units (optional)") },
-                placeholder = { Text("e.g., 2.5") },
+                label = { Text(stringResource(R.string.bs_add_bread_units)) },
+                placeholder = { Text(stringResource(R.string.bs_add_bread_units_hint)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                supportingText = { Text("Carbohydrate units") }
+                supportingText = { Text(stringResource(R.string.bs_add_carbohydrate_units)) }
             )
 
             Card(
@@ -139,14 +139,14 @@ fun AddBloodSugarScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text("Measurement Time", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(stringResource(R.string.bp_measurement_time), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     Text(
                         SimpleDateFormat("MMMM dd, yyyy HH:mm", Locale.getDefault()).format(Date(selectedDateTime.timeInMillis)),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                    Text("Tap to change", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
+                    Text(stringResource(R.string.common_tap_to_change), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                 }
             }
 

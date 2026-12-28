@@ -2,46 +2,78 @@ package com.healthmonitor.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.BloodSugarDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
-class BloodSugarHistoryViewModel(
-    private val bloodSugarDao: BloodSugarDao
+@HiltViewModel
+class BloodSugarHistoryViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     sealed class UiState {
         object Loading : UiState()
-        data class Success(val measurements: List<BloodSugarMeasurement>) : UiState()
+        data class Success(val measurements: List<BloodSugarMeasurement>, val isRefreshing: Boolean = false) : UiState()
         data class Error(val message: String) : UiState()
     }
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    private var loadJob: kotlinx.coroutines.Job? = null
+
     init {
         loadAllMeasurements()
     }
 
     private fun loadAllMeasurements() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch(CoroutineStart.LAZY) {
             try {
-                bloodSugarDao.getAllMeasurements().collect { measurements ->
-                    _uiState.value = UiState.Success(measurements)
+                repository.getAllBloodSugarMeasurements().collect { measurements ->
+                    if (isActive) {
+                        val current = _uiState.value
+                        val refreshing = current is UiState.Success && current.isRefreshing
+                        _uiState.value = UiState.Success(measurements, isRefreshing = refreshing)
+                    }
                 }
             } catch (e: Exception) {
-                _uiState.value = UiState.Error("Failed to load measurements: ${e.message}")
+                if (isActive) {
+                    _uiState.value = UiState.Error("Failed to load measurements: ${e.message}")
+                }
             }
+        }
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            val current = _uiState.value
+            val alreadyRefreshing = current is UiState.Success && current.isRefreshing
+            if (alreadyRefreshing) return@launch
+
+            _uiState.value = UiState.Success(
+                measurements = if (current is UiState.Success) current.measurements else emptyList(),
+                isRefreshing = true
+            )
+
+            kotlinx.coroutines.delay(TimeUnit.MILLISECONDS, 400)
+
+            loadAllMeasurements()
         }
     }
 
     fun searchByDateRange(startDate: Long, endDate: Long) {
         viewModelScope.launch {
             try {
-                val measurements = bloodSugarDao.getMeasurementsByDateRangeSync(startDate, endDate)
+                val measurements = repository.getBloodSugarMeasurementsByDateRange(startDate, endDate)
                 _uiState.value = UiState.Success(measurements)
             } catch (e: Exception) {
                 _uiState.value = UiState.Error("Search failed: ${e.message}")
@@ -51,13 +83,13 @@ class BloodSugarHistoryViewModel(
 
     fun deleteMeasurement(measurement: BloodSugarMeasurement) {
         viewModelScope.launch {
-            bloodSugarDao.delete(measurement)
+            repository.deleteBloodSugarMeasurement(measurement)
         }
     }
 
     fun deleteBeforeDate(beforeDate: Long) {
         viewModelScope.launch {
-            bloodSugarDao.deleteBeforeDate(beforeDate)
+            repository.deleteBloodSugarBeforeDate(beforeDate)
         }
     }
 }

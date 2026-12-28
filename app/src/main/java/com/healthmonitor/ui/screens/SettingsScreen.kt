@@ -34,66 +34,49 @@ import com.healthmonitor.ui.theme.BackgroundOptions
 import com.healthmonitor.ui.theme.LanguageOptions
 import com.healthmonitor.ui.theme.ThemeMode
 import com.healthmonitor.ui.theme.getBackgroundBrush
-import com.healthmonitor.worker.NotificationScheduler
+import com.healthmonitor.worker.AlarmScheduler
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onBackClick: () -> Unit,
     onNavigateToExportImport: () -> Unit,
-    viewModel: SettingsViewModel
+    viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
-    var bpReminderEnabled by remember { mutableStateOf(true) }
-    var bpMeasurementsPerDay by remember { mutableStateOf("1") }
-    var bpReminderTimes by remember { mutableStateOf(listOf("08:00")) }
-    var lowStockAlertEnabled by remember { mutableStateOf(true) }
-    var purchaseReminderEnabled by remember { mutableStateOf(true) }
-    var themeMode by remember { mutableStateOf(ThemeMode.SYSTEM) }
-    var backgroundMode by remember { mutableStateOf("GRADIENT_BLUE_PURPLE") }
-    var languageCode by remember { mutableStateOf("system") }
-    var notificationSoundUri by remember { mutableStateOf("default") }
-    var sugarReminderEnabled by remember { mutableStateOf(true) }
-    var sugarMeasurementsPerDay by remember { mutableStateOf("1") }
-    var sugarReminderTimes by remember { mutableStateOf(listOf("08:00")) }
+
+    var bpReminderEnabled by viewModel.bpReminderEnabled
+    var bpReminderTimes by viewModel.bpReminderTimes
+    var bpMeasurementsPerDay by viewModel.bpMeasurementsPerDay
+    var lowStockAlertEnabled by viewModel.lowStockAlertEnabled
+    var purchaseReminderEnabled by viewModel.purchaseReminderEnabled
+    var themeMode by viewModel.themeMode
+    var backgroundMode by viewModel.backgroundMode
+    var languageCode by viewModel.languageCode
+    var notificationSoundUri by viewModel.notificationSoundUri
+    var sugarReminderEnabled by viewModel.sugarReminderEnabled
+    var sugarMeasurementsPerDay by viewModel.sugarMeasurementsPerDay
+    var sugarReminderTimes by viewModel.sugarReminderTimes
     var showBackgroundDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showSoundDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(uiState) {
-        if (uiState is SettingsViewModel.UiState.Loaded) {
-            val s = (uiState as SettingsViewModel.UiState.Loaded).settings
-            bpReminderEnabled = s.bpReminderEnabled
-            bpMeasurementsPerDay = s.bpMeasurementsPerDay.toString()
-            bpReminderTimes = if (s.bpReminderTimes.isNotEmpty()) s.bpReminderTimes else listOf("08:00")
-            lowStockAlertEnabled = s.lowStockAlertEnabled
-            purchaseReminderEnabled = s.purchaseReminderEnabled
-            themeMode = try { com.healthmonitor.ui.theme.ThemeMode.valueOf(s.themeMode) } catch (e: Exception) { com.healthmonitor.ui.theme.ThemeMode.SYSTEM }
-            backgroundMode = s.backgroundMode
-            languageCode = s.languageCode  // Save as-is (could be "system")
-            notificationSoundUri = s.notificationSoundUri
-            sugarReminderEnabled = s.sugarReminderEnabled
-            sugarMeasurementsPerDay = s.sugarMeasurementsPerDay.toString()
-            sugarReminderTimes = if (s.sugarReminderTimes.isNotEmpty()) s.sugarReminderTimes else listOf("08:00")
-        }
-    }
-
     LaunchedEffect(bpMeasurementsPerDay.toIntOrNull() ?: 1) {
         val count = bpMeasurementsPerDay.toIntOrNull() ?: 1
         if (bpReminderTimes.size < count) {
-            bpReminderTimes = bpReminderTimes + List(count - bpReminderTimes.size) { "08:00" }
+            viewModel.updateBpReminderTimes(bpReminderTimes + List(count - bpReminderTimes.size) { "08:00" })
         } else if (bpReminderTimes.size > count) {
-            bpReminderTimes = bpReminderTimes.take(count)
+            viewModel.updateBpReminderTimes(bpReminderTimes.take(count))
         }
     }
 
     LaunchedEffect(sugarMeasurementsPerDay.toIntOrNull() ?: 1) {
         val count = sugarMeasurementsPerDay.toIntOrNull() ?: 1
         if (sugarReminderTimes.size < count) {
-            sugarReminderTimes = sugarReminderTimes + List(count - sugarReminderTimes.size) { "08:00" }
+            viewModel.updateSugarReminderTimes(sugarReminderTimes + List(count - sugarReminderTimes.size) { "08:00" })
         } else if (sugarReminderTimes.size > count) {
-            sugarReminderTimes = sugarReminderTimes.take(count)
+            viewModel.updateSugarReminderTimes(sugarReminderTimes.take(count))
         }
     }
 
@@ -104,15 +87,7 @@ fun SettingsScreen(
                 navigationIcon = { IconButton(onClick = onBackClick) { Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } },
                 actions = {
                     IconButton(onClick = {
-                        viewModel.saveSettings(
-                            context,
-                            bpReminderEnabled, bpReminderTimes,
-                            bpMeasurementsPerDay.toIntOrNull() ?: 1,
-                            lowStockAlertEnabled, purchaseReminderEnabled,
-                            themeMode.name, backgroundMode, languageCode, notificationSoundUri,
-                            sugarReminderEnabled, sugarReminderTimes,
-                            sugarMeasurementsPerDay.toIntOrNull() ?: 1
-                        )
+                        viewModel.saveSettings(context)
                     }) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
                 }
             )
@@ -123,7 +98,7 @@ fun SettingsScreen(
                 .padding(paddingValues)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 80.dp), // Padding for bottom navigation
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // Appearance Section
@@ -131,9 +106,24 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = themeMode == ThemeMode.SYSTEM, onClick = { themeMode = ThemeMode.SYSTEM }, label = { Text(stringResource(R.string.settings_theme_system)) }, modifier = Modifier.weight(1f))
-                    FilterChip(selected = themeMode == ThemeMode.LIGHT, onClick = { themeMode = ThemeMode.LIGHT }, label = { Text(stringResource(R.string.settings_theme_light)) }, modifier = Modifier.weight(1f))
-                    FilterChip(selected = themeMode == ThemeMode.DARK, onClick = { themeMode = ThemeMode.DARK }, label = { Text(stringResource(R.string.settings_theme_dark)) }, modifier = Modifier.weight(1f))
+                    FilterChip(
+                        selected = themeMode == ThemeMode.SYSTEM,
+                        onClick = { viewModel.updateThemeMode(ThemeMode.SYSTEM) },
+                        label = { Text(stringResource(R.string.settings_theme_system)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = themeMode == ThemeMode.LIGHT,
+                        onClick = { viewModel.updateThemeMode(ThemeMode.LIGHT) },
+                        label = { Text(stringResource(R.string.settings_theme_light)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterChip(
+                        selected = themeMode == ThemeMode.DARK,
+                        onClick = { viewModel.updateThemeMode(ThemeMode.DARK) },
+                        label = { Text(stringResource(R.string.settings_theme_dark)) },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.settings_background), style = MaterialTheme.typography.bodyLarge)
@@ -161,17 +151,46 @@ fun SettingsScreen(
             // BP Reminders Section
             SettingsSection(stringResource(R.string.settings_bp_reminders)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.settings_enable_bp)); Switch(checked = bpReminderEnabled, onCheckedChange = { bpReminderEnabled = it })
+                    Text(stringResource(R.string.settings_enable_bp)); Switch(
+                        checked = bpReminderEnabled,
+                        onCheckedChange = { checked -> viewModel.updateBpReminderEnabled(checked) }
+                    )
                 }
                 if (bpReminderEnabled) {
                     Spacer(Modifier.height(16.dp))
-                    OutlinedTextField(value = bpMeasurementsPerDay, onValueChange = { bpMeasurementsPerDay = it.filter { c -> c.isDigit() } }, label = { Text(stringResource(R.string.settings_measurements_per_day)) }, placeholder = { Text("1") }, supportingText = { Text(stringResource(R.string.settings_how_many)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(
+                        value = bpMeasurementsPerDay,
+                        onValueChange = { viewModel.updateBpMeasurementsPerDay(it.filter { c -> c.isDigit() }) },
+                        label = { Text(stringResource(R.string.settings_measurements_per_day)) },
+                        placeholder = { Text("1") },
+                        supportingText = { Text(stringResource(R.string.settings_how_many)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.settings_set_times, bpReminderTimes.size), style = MaterialTheme.typography.bodyMedium)
                     bpReminderTimes.forEachIndexed { index, time ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(value = time, onValueChange = { newValue -> bpReminderTimes = bpReminderTimes.toMutableList().apply { set(index, newValue) } }, label = { Text(stringResource(R.string.med_reminder_time, index + 1)) }, placeholder = { Text("08:00") }, modifier = Modifier.weight(1f), singleLine = true)
-                            if (bpReminderTimes.size > 1) { IconButton(onClick = { bpReminderTimes = bpReminderTimes.toMutableList().apply { removeAt(index) } }) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_remove)) } }
+                            OutlinedTextField(
+                                value = time,
+                                onValueChange = { newValue ->
+                                    val newList = bpReminderTimes.toMutableList().apply { set(index, newValue) }
+                                    viewModel.updateBpReminderTimes(newList)
+                                },
+                                label = { Text(stringResource(R.string.med_reminder_time, index + 1)) },
+                                placeholder = { Text("08:00") },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true
+                            )
+                            if (bpReminderTimes.size > 1) {
+                                IconButton(
+                                    onClick = {
+                                        val newList = bpReminderTimes.toMutableList().apply { removeAt(index) }
+                                        viewModel.updateBpReminderTimes(newList)
+                                    }
+                                ) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_remove)) }
+                            }
                         }
                     }
                 }
@@ -185,19 +204,48 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_alerts_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // Sugar Reminders Section
-            SettingsSection("Blood Sugar Reminders") {
+            SettingsSection(stringResource(R.string.settings_blood_sugar_reminders)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Enable Sugar Reminders"); Switch(checked = sugarReminderEnabled, onCheckedChange = { sugarReminderEnabled = it })
+                    Text(stringResource(R.string.settings_enable_sugar_reminders)); Switch(
+                        checked = sugarReminderEnabled,
+                        onCheckedChange = { checked -> viewModel.updateSugarReminderEnabled(checked) }
+                    )
                 }
                 if (sugarReminderEnabled) {
                     Spacer(Modifier.height(16.dp))
-                    OutlinedTextField(value = sugarMeasurementsPerDay, onValueChange = { sugarMeasurementsPerDay = it.filter { c -> c.isDigit() } }, label = { Text("Measurements per Day") }, placeholder = { Text("1") }, supportingText = { Text("How many times per day") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(
+                        value = sugarMeasurementsPerDay,
+                        onValueChange = { viewModel.updateSugarMeasurementsPerDay(it.filter { c -> c.isDigit() }) },
+                        label = { Text(stringResource(R.string.settings_sugar_measurements_per_day)) },
+                        placeholder = { Text("1") },
+                        supportingText = { Text(stringResource(R.string.settings_sugar_how_many)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
                     Spacer(Modifier.height(16.dp))
-                    Text("Set reminder times (${sugarReminderTimes.size}):", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.settings_sugar_set_times, sugarReminderTimes.size), style = MaterialTheme.typography.bodyMedium)
                     sugarReminderTimes.forEachIndexed { index, time ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(value = time, onValueChange = { newValue -> sugarReminderTimes = sugarReminderTimes.toMutableList().apply { set(index, newValue) } }, label = { Text("Time ${index + 1}") }, placeholder = { Text("08:00") }, modifier = Modifier.weight(1f), singleLine = true)
-                            if (sugarReminderTimes.size > 1) { IconButton(onClick = { sugarReminderTimes = sugarReminderTimes.toMutableList().apply { removeAt(index) } }) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_remove)) } }
+                            OutlinedTextField(
+                                value = time,
+                                onValueChange = { newValue ->
+                                    val newList = sugarReminderTimes.toMutableList().apply { set(index, newValue) }
+                                    viewModel.updateSugarReminderTimes(newList)
+                                },
+                                label = { Text(stringResource(R.string.settings_sugar_time, index + 1)) },
+                                placeholder = { Text("08:00") },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true
+                            )
+                            if (sugarReminderTimes.size > 1) {
+                                IconButton(
+                                    onClick = {
+                                        val newList = sugarReminderTimes.toMutableList().apply { removeAt(index) }
+                                        viewModel.updateSugarReminderTimes(newList)
+                                    }
+                                ) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_remove)) }
+                            }
                         }
                     }
                 }
@@ -214,33 +262,31 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Export/Import Data")
+                    Text(stringResource(R.string.settings_export_import))
                 }
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
                         // Test notification - schedule immediate BP reminder
-                        val data = androidx.work.Data.Builder()
-                            .putString(com.healthmonitor.worker.ReminderWorker.EXTRA_TYPE, com.healthmonitor.worker.ReminderWorker.TYPE_BP)
-                            .build()
-                        val workRequest = androidx.work.OneTimeWorkRequestBuilder<com.healthmonitor.worker.ReminderWorker>()
-                            .setInputData(data)
-                            .build()
-                        androidx.work.WorkManager.getInstance(context).enqueue(workRequest)
+                        com.healthmonitor.worker.AlarmScheduler.scheduleBloodPressureAlarm(
+                            context,
+                            java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()),
+                            alarmId = 9001
+                        )
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Test BP Notification")
+                    Text(stringResource(R.string.settings_test_bp_notification))
                 }
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
                         // Test low stock notification
-                        NotificationScheduler.scheduleLowStockCheck(context)
+                        com.healthmonitor.worker.AlarmScheduler.scheduleLowStockCheck(context)
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Test Low Stock Notification")
+                    Text(stringResource(R.string.settings_test_low_stock_notification))
                 }
             }
         }
@@ -309,7 +355,7 @@ fun LanguageSelectionDialog(
     Dialog(onDismissRequest = onDismiss) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Select Language", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.settings_select_language), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(16.dp))
                 LanguageOptions.forEach { lang ->
                     Row(

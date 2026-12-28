@@ -49,9 +49,9 @@ data class LanguageOption(
 val LanguageOptions = listOf(
     LanguageOption("system", "System", "Системний"),
     LanguageOption("en", "English", "English"),
-    LanguageOption("uk", "Ukrainian", "Українська"),
     LanguageOption("zh", "Chinese", "中文"),
     LanguageOption("ko", "Korean", "한국어"),
+    LanguageOption("uk", "Ukrainian", "Українська"),
     LanguageOption("ru", "Russian", "Русский")
 )
 

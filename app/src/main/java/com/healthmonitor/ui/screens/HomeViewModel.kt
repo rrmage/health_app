@@ -2,24 +2,21 @@ package com.healthmonitor.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.BloodPressureDao
-import com.healthmonitor.data.local.BloodSugarDao
-import com.healthmonitor.data.local.MedicationDao
-import com.healthmonitor.data.local.UricAcidDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class HomeViewModel(
-    private val bloodPressureDao: BloodPressureDao,
-    private val medicationDao: MedicationDao,
-    private val bloodSugarDao: BloodSugarDao,
-    private val uricAcidDao: UricAcidDao
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     data class UiState(
@@ -40,35 +37,35 @@ class HomeViewModel(
     private fun loadData() {
         viewModelScope.launch {
             launch {
-                bloodPressureDao.getAllMeasurements().collect { measurements ->
+                repository.getAllBloodPressureMeasurements().collect { measurements ->
                     _uiState.value = _uiState.value.copy(
                         lastMeasurement = measurements.firstOrNull()
                     )
                 }
             }
             launch {
-                bloodSugarDao.getAllMeasurements().collect { measurements ->
+                repository.getAllBloodSugarMeasurements().collect { measurements ->
                     _uiState.value = _uiState.value.copy(
                         lastSugarMeasurement = measurements.firstOrNull()
                     )
                 }
             }
             launch {
-                uricAcidDao.getAllMeasurements().collect { measurements ->
+                repository.getAllUricAcidMeasurements().collect { measurements ->
                     _uiState.value = _uiState.value.copy(
                         lastUricAcidMeasurement = measurements.firstOrNull()
                     )
                 }
             }
             launch {
-                medicationDao.getLowStockMedications().collect { meds ->
+                repository.getLowStockMedications().collect { meds ->
                     _uiState.value = _uiState.value.copy(
                         lowStockMedications = meds
                     )
                 }
             }
             launch {
-                medicationDao.getMedicationsNeedingPurchase().collect { meds ->
+                repository.getMedicationsNeedingPurchase().collect { meds ->
                     _uiState.value = _uiState.value.copy(
                         purchaseNeededMedications = meds
                     )

@@ -32,6 +32,33 @@ fun DateTimePickerDialog(
                 Divider()
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Day")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { calendar.add(Calendar.DAY_OF_MONTH, -1) }) { Text("-") }
+                            Text("${calendar.get(Calendar.DAY_OF_MONTH)}")
+                            IconButton(onClick = { calendar.add(Calendar.DAY_OF_MONTH, 1) }) { Text("+") }
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Month")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { calendar.add(Calendar.MONTH, -1) }) { Text("-") }
+                            Text("${calendar.get(Calendar.MONTH) + 1}")
+                            IconButton(onClick = { calendar.add(Calendar.MONTH, 1) }) { Text("+") }
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Year")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { calendar.add(Calendar.YEAR, -1) }) { Text("-") }
+                            Text("${calendar.get(Calendar.YEAR)}")
+                            IconButton(onClick = { calendar.add(Calendar.YEAR, 1) }) { Text("+") }
+                        }
+                    }
+                }
+                Divider()
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Hour")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { calendar.add(Calendar.HOUR_OF_DAY, -1) }) { Text("-") }

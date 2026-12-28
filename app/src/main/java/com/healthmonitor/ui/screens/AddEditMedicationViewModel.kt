@@ -3,16 +3,21 @@ package com.healthmonitor.ui.screens
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.healthmonitor.data.local.MedicationDao
+import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.Medication
+import com.healthmonitor.ui.utils.ValidationResult
+import com.healthmonitor.ui.utils.Validator
 import com.healthmonitor.worker.AlarmScheduler
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AddEditMedicationViewModel(
-    private val medicationDao: MedicationDao
+@HiltViewModel
+class AddEditMedicationViewModel @Inject constructor(
+    private val repository: HealthRepository
 ) : ViewModel() {
 
     sealed class UiState {
@@ -30,7 +35,7 @@ class AddEditMedicationViewModel(
     fun loadMedication(id: Long) {
         viewModelScope.launch {
             try {
-                val medication = medicationDao.getMedicationById(id)
+                val medication = repository.getMedicationById(id)
                 if (medication != null) {
                     _uiState.value = UiState.Loaded(medication)
                 }
@@ -38,6 +43,25 @@ class AddEditMedicationViewModel(
                 _uiState.value = UiState.Error("Failed to load medication: ${e.message}")
             }
         }
+    }
+
+    /** Validates medication input before saving. Returns the first error, or Success if all valid. */
+    fun validate(
+        name: String,
+        dosage: String,
+        timesPerDay: Int,
+        stockQuantity: Int,
+        minStockThreshold: Int,
+        purchaseIntervalDays: Int
+    ): ValidationResult {
+        return Validator.combine(
+            Validator.notBlank(name, "Name"),
+            Validator.notBlank(dosage, "Dosage"),
+            Validator.intRange(timesPerDay, 1, 24, "Times per day"),
+            Validator.intRange(stockQuantity, 0, 10000, "Stock quantity"),
+            Validator.intRange(minStockThreshold, 0, 10000, "Minimum stock threshold"),
+            Validator.intRange(purchaseIntervalDays, 1, 365, "Purchase interval days")
+        )
     }
 
     fun saveMedication(
@@ -51,6 +75,12 @@ class AddEditMedicationViewModel(
         reminderTimes: List<String>,
         reminderEnabled: Boolean
     ) {
+        val validation = validate(name, dosage, timesPerDay, stockQuantity, minStockThreshold, purchaseIntervalDays)
+        if (!validation.isValid) {
+            _uiState.value = UiState.Error(validation.errorMessage)
+            return
+        }
+
         viewModelScope.launch {
             try {
                 val medication = Medication(
@@ -61,13 +91,13 @@ class AddEditMedicationViewModel(
                     stockQuantity = stockQuantity,
                     minStockThreshold = minStockThreshold,
                     lastPurchaseDate = if (id == 0L) System.currentTimeMillis() else {
-                        medicationDao.getMedicationById(id)?.lastPurchaseDate ?: System.currentTimeMillis()
+                        repository.getMedicationById(id)?.lastPurchaseDate ?: System.currentTimeMillis()
                     },
                     purchaseIntervalDays = purchaseIntervalDays,
                     reminderEnabled = reminderEnabled,
                     reminderTimes = if (reminderEnabled) reminderTimes else emptyList()
                 )
-                medicationDao.insert(medication)
+                repository.insertMedication(medication)
 
                 // Schedule alarm immediately after saving
                 context?.let { ctx ->

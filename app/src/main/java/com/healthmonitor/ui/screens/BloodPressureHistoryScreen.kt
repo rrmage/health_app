@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodPressureMeasurement
+import com.healthmonitor.ui.components.PullToRefreshContainer
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -28,6 +29,10 @@ fun BloodPressureHistoryScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedMeasurement by remember { mutableStateOf<BloodPressureMeasurement?>(null) }
+    var startDateTime by remember { mutableStateOf<Calendar?>(null) }
+    var endDateTime by remember { mutableStateOf<Calendar?>(null) }
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -41,13 +46,99 @@ fun BloodPressureHistoryScreen(
         },
         floatingActionButton = { FloatingActionButton(onClick = onAddClick) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.common_add)) } }
     ) { paddingValues ->
-        when (val state = uiState) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Search Filters Card
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(stringResource(R.string.bp_search_by_date_time), style = MaterialTheme.typography.titleMedium)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { showStartPicker = true },
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                Text(stringResource(R.string.common_start), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = startDateTime?.let { com.healthmonitor.ui.utils.DateUtils.formatShortDateTime(it.timeInMillis) } ?: stringResource(R.string.common_select_date),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { showEndPicker = true },
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                Text(stringResource(R.string.common_end), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = endDateTime?.let { com.healthmonitor.ui.utils.DateUtils.formatShortDateTime(it.timeInMillis) } ?: stringResource(R.string.common_select_date),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                val start = startDateTime?.timeInMillis ?: 0L
+                                val end = endDateTime?.timeInMillis ?: Long.MAX_VALUE
+                                viewModel.searchByDateRange(start, end)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.common_search))
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                startDateTime = null
+                                endDateTime = null
+                                viewModel.searchByDateRange(0, Long.MAX_VALUE)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.common_reset))
+                        }
+                    }
+                }
+            }
+
+            // Results List
+            when (val state = uiState) {
             is BloodPressureHistoryViewModel.UiState.Loading -> {
-                Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
             is BloodPressureHistoryViewModel.UiState.Success -> {
-                if (state.measurements.isEmpty()) {
-                    Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
+                val isRefreshing = state.isRefreshing
+                if (state.measurements.isEmpty() && !isRefreshing) {
+                    Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.MonitorHeart, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(16.dp))
@@ -55,18 +146,28 @@ fun BloodPressureHistoryScreen(
                         }
                     }
                 } else {
-                    LazyColumn(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.measurements, key = { it.id }) { measurement ->
-                            BloodPressureCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
+                    PullToRefreshContainer(
+                        isRefreshing = isRefreshing,
+                        onRefresh = { viewModel.refresh() }
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier.padding(paddingValues).fillMaxWeight(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(state.measurements, key = { it.id }) { measurement ->
+                                BloodPressureCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
+                            }
                         }
                     }
                 }
             }
             is BloodPressureHistoryViewModel.UiState.Error -> {
-                Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) { Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error) }
+                Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) { Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error) }
             }
         }
     }
+}
 
     if (showDeleteDialog && selectedMeasurement != null) {
         AlertDialog(
@@ -103,7 +204,10 @@ fun BloodPressureCard(measurement: BloodPressureMeasurement, onDeleteClick: () -
                 }
                 Text("${stringResource(R.string.bp_pulse)}: ${measurement.pulse} bpm", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (measurement.note.isNotBlank()) { Text(measurement.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                Text(SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()).format(Date(measurement.timestamp)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (measurement.medicationNote.isNotBlank()) {
+                    Text("Medication: ${measurement.medicationNote}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(com.healthmonitor.ui.utils.DateUtils.formatShortDateTime(measurement.timestamp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onDeleteClick) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = MaterialTheme.colorScheme.error) }
         }

@@ -21,6 +21,11 @@ data class ImportData(
     val bloodPressure: List<BloodPressureMeasurement>,
     val bloodSugar: List<BloodSugarMeasurement>,
     val medications: List<Medication>,
+    /**
+     * Original IDs from the exported XML, parallel to [medications].
+     * Needed to re-map [MedicationIntake.medicationId] after Room re-assigns IDs.
+     */
+    val medicationOriginalIds: List<Long>,
     val uricAcid: List<UricAcidMeasurement>,
     val intakes: List<MedicationIntake>
 )
@@ -42,12 +47,13 @@ class HealthDataImporter {
         val bloodPressure = mutableListOf<BloodPressureMeasurement>()
         val bloodSugar = mutableListOf<BloodSugarMeasurement>()
         val medications = mutableListOf<Medication>()
+        val medicationOriginalIds = mutableListOf<Long>()
         val uricAcid = mutableListOf<UricAcidMeasurement>()
         val intakes = mutableListOf<MedicationIntake>()
 
-        readHealthData(parser, bloodPressure, bloodSugar, medications, uricAcid, intakes)
+        readHealthData(parser, bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes)
 
-        return ImportData(bloodPressure, bloodSugar, medications, uricAcid, intakes)
+        return ImportData(bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes)
     }
 
     fun validate(reader: Reader): ValidationResult {
@@ -101,6 +107,7 @@ class HealthDataImporter {
         bloodPressure: MutableList<BloodPressureMeasurement>,
         bloodSugar: MutableList<BloodSugarMeasurement>,
         medications: MutableList<Medication>,
+        medicationOriginalIds: MutableList<Long>,
         uricAcid: MutableList<UricAcidMeasurement>,
         intakes: MutableList<MedicationIntake>
     ) {
@@ -112,7 +119,7 @@ class HealthDataImporter {
             when (parser.name) {
                 "BloodPressureMeasurements" -> readBloodPressure(parser, bloodPressure)
                 "BloodSugarMeasurements" -> readBloodSugar(parser, bloodSugar)
-                "Medications" -> readMedications(parser, medications)
+                "Medications" -> readMedications(parser, medications, medicationOriginalIds)
                 "UricAcidMeasurements" -> readUricAcid(parser, uricAcid)
                 "MedicationIntakes" -> readIntakes(parser, intakes)
                 else -> skip(parser)
@@ -261,12 +268,18 @@ class HealthDataImporter {
         )
     }
 
-    private fun readMedications(parser: XmlPullParser, list: MutableList<Medication>) {
+    private fun readMedications(
+        parser: XmlPullParser,
+        list: MutableList<Medication>,
+        originalIds: MutableList<Long>
+    ) {
         parser.require(XmlPullParser.START_TAG, null, "Medications")
 
         while (parser.next() != XmlPullParser.END_DOCUMENT) {
             if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Medication") {
-                list.add(readMedication(parser))
+                val med = readMedication(parser)
+                list.add(med)
+                originalIds.add(med.id)
             } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "Medications") {
                 break
             }
@@ -278,6 +291,7 @@ class HealthDataImporter {
     private fun readMedication(parser: XmlPullParser): Medication {
         parser.require(XmlPullParser.START_TAG, null, "Medication")
 
+        var id = 0L
         var name = ""
         var dosage = ""
         var timesPerDay = 1
@@ -291,6 +305,7 @@ class HealthDataImporter {
         while (parser.next() != XmlPullParser.END_DOCUMENT) {
             if (parser.eventType == XmlPullParser.START_TAG) {
                 when (parser.name) {
+                    "Id" -> id = readLongTag(parser)
                     "Name" -> name = readStringTag(parser)
                     "Dosage" -> dosage = readStringTag(parser)
                     "TimesPerDay" -> timesPerDay = readIntTag(parser)
@@ -324,6 +339,7 @@ class HealthDataImporter {
         }
 
         return Medication(
+            id = id,
             name = name,
             dosage = dosage,
             timesPerDay = timesPerDay,

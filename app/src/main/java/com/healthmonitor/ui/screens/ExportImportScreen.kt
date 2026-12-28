@@ -22,8 +22,10 @@ import com.healthmonitor.R
 import com.healthmonitor.data.export.HealthDataExporter
 import com.healthmonitor.data.export.HealthDataImporter
 import com.healthmonitor.data.export.ValidationResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -41,26 +43,32 @@ fun ExportImportScreen(
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
 
+    val scope = rememberCoroutineScope()
+
     // Export launcher
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/xml")
     ) { uri ->
         uri?.let {
-            try {
-                val bpList = runBlocking { database.bloodPressureDao().getAllMeasurements().first() }
-                val sugarList = runBlocking { database.bloodSugarDao().getAllMeasurements().first() }
-                val medsList = runBlocking { database.medicationDao().getAllMedications().first() }
-                val uaList = runBlocking { database.uricAcidDao().getAllMeasurements().first() }
-                val intakesList = runBlocking { database.medicationIntakeDao().getAllIntakesSync() }
+            scope.launch {
+                try {
+                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
+                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
+                    val medsList = database.medicationDao().getAllMedications().first()
+                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+                    val intakesList = database.medicationIntakeDao().getAllIntakesSync()
 
-                context.contentResolver.openOutputStream(it)?.use { outputStream ->
-                    val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
-                    HealthDataExporter().export(bpList, sugarList, medsList, uaList, intakesList, writer)
-                    writer.close()
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(it)?.use { outputStream ->
+                            val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
+                            HealthDataExporter().export(bpList, sugarList, medsList, uaList, intakesList, writer)
+                            writer.close()
+                        }
+                    }
+                    exportResult = "Export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml"
+                } catch (e: Exception) {
+                    exportResult = "Export failed: ${e.message}"
                 }
-                exportResult = "Export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml"
-            } catch (e: Exception) {
-                exportResult = "Export failed: ${e.message}"
             }
         }
     }
@@ -228,12 +236,25 @@ fun ExportImportScreen(
                                             val importData = HealthDataImporter().import(reader)
 
                                             // Insert into database
-                                            runBlocking {
+                                            withContext(Dispatchers.IO) {
+                                                // Insert medications first, capturing new auto-generated IDs
+                                                val idMap = mutableMapOf<Long, Long>()
+                                                for ((index, med) in importData.medications.withIndex()) {
+                                                    val medToInsert = med.copy(id = 0) // let Room auto-generate
+                                                    val newId = database.medicationDao().insert(medToInsert)
+                                                    idMap[importData.medicationOriginalIds[index]] = newId
+                                                }
+
+                                                // Insert other measurements
                                                 importData.bloodPressure.forEach { database.bloodPressureDao().insert(it) }
                                                 importData.bloodSugar.forEach { database.bloodSugarDao().insert(it) }
-                                                importData.medications.forEach { database.medicationDao().insert(it) }
                                                 importData.uricAcid.forEach { database.uricAcidDao().insert(it) }
-                                                importData.intakes.forEach { database.medicationIntakeDao().insert(it) }
+
+                                                // Re-map medication IDs in intakes before inserting
+                                                importData.intakes.forEach { intake ->
+                                                    val newMedId = idMap[intake.medicationId] ?: intake.medicationId
+                                                    database.medicationIntakeDao().insert(intake.copy(medicationId = newMedId))
+                                                }
                                             }
 
                                             reader.close()

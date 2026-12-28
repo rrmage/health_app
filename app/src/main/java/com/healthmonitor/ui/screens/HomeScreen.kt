@@ -17,8 +17,8 @@ import androidx.compose.foundation.Image
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.Medication
-import java.text.SimpleDateFormat
-import java.util.*
+import com.healthmonitor.ui.utils.DateUtils
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,8 +32,6 @@ fun HomeScreen(
     viewModel: HomeViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val dateFormat = SimpleDateFormat("EEEE, MMMM dd, yyyy", Locale.getDefault())
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -41,7 +39,7 @@ fun HomeScreen(
                     Column {
                         Text(stringResource(R.string.app_name))
                         Text(
-                            text = dateFormat.format(Date()),
+                            text = DateUtils.formatDateHeader(System.currentTimeMillis()),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -64,17 +62,17 @@ fun HomeScreen(
                 NavigationBarItem(
                     selected = false, onClick = onNavigateToBloodPressure,
                     icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
-                    label = { Text("BP") }
+                    label = { Text(stringResource(R.string.home_label_bp)) }
                 )
                 NavigationBarItem(
                     selected = false, onClick = onNavigateToBloodSugar,
                     icon = { Icon(Icons.Default.Bloodtype, contentDescription = null) },
-                    label = { Text("Sugar") }
+                    label = { Text(stringResource(R.string.home_label_sugar)) }
                 )
                 NavigationBarItem(
                     selected = false, onClick = onNavigateToMedications,
                     icon = { Icon(Icons.Default.Medication, contentDescription = null) },
-                    label = { Text("Meds") }
+                    label = { Text(stringResource(R.string.home_label_meds)) }
                 )
                 NavigationBarItem(
                     selected = false, onClick = onNavigateToSettings,
@@ -133,7 +131,7 @@ fun QuickStatsCard(
                         Text("${lastMeasurement.systolic}/${lastMeasurement.diastolic} mmHg", style = MaterialTheme.typography.headlineSmall)
                         Text("${stringResource(R.string.home_pulse)}: ${lastMeasurement.pulse} bpm", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Text(SimpleDateFormat("MMM dd", Locale.getDefault()).format(Date(lastMeasurement.timestamp)))
+                    Text(DateUtils.formatShortDate(lastMeasurement.timestamp))
                 }
             } else {
                 Text(stringResource(R.string.home_no_measurements), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -155,7 +153,7 @@ fun QuickStatsCard(
                         }
                         Text(typeLabel, style = MaterialTheme.typography.bodyMedium)
                     }
-                    Text(SimpleDateFormat("MMM dd", Locale.getDefault()).format(Date(lastSugarMeasurement.timestamp)))
+                    Text(DateUtils.formatShortDate(lastSugarMeasurement.timestamp))
                 }
             }
 
@@ -169,7 +167,7 @@ fun QuickStatsCard(
                         val unit = if (level > 20.0) "µmol/L" else "mg/dL"
                         Text("$level $unit", style = MaterialTheme.typography.headlineSmall)
                     }
-                    Text(SimpleDateFormat("MMM dd", Locale.getDefault()).format(Date(lastUricAcidMeasurement.timestamp)))
+                    Text(DateUtils.formatShortDate(lastUricAcidMeasurement.timestamp))
                 }
             }
             

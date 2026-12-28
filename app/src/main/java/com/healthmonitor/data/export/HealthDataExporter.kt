@@ -60,6 +60,7 @@ class HealthDataExporter {
         xml.startTag(null, "Medications")
         medications.forEach { med ->
             xml.startTag(null, "Medication")
+            xml.startTag(null, "Id").text(med.id.toString()).endTag(null, "Id")
             xml.startTag(null, "Name").text(med.name).endTag(null, "Name")
             xml.startTag(null, "Dosage").text(med.dosage).endTag(null, "Dosage")
             xml.startTag(null, "TimesPerDay").text(med.timesPerDay.toString()).endTag(null, "TimesPerDay")

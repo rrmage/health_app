@@ -150,7 +150,7 @@ class HealthDataImporterTest {
         val intakes = listOf(
             com.healthmonitor.data.model.MedicationIntake(
                 medicationId = 42L, medicationName = "TestMed", dosage = "10mg",
-                scheduledTime = 5000L, isTaken = false
+                scheduledTime = 5000L, takenTime = null, isTaken = false
             )
         )
 

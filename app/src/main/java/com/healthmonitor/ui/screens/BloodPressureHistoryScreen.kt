@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodPressureMeasurement
+import com.healthmonitor.ui.components.BloodPressureStatsCard
 import com.healthmonitor.ui.components.PullToRefreshContainer
 import java.text.SimpleDateFormat
 import java.util.*
@@ -155,6 +156,9 @@ fun BloodPressureHistoryScreen(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            item(key = "bp_stats_card") {
+                                BloodPressureStatsCard(measurements = state.measurements)
+                            }
                             items(state.measurements, key = { it.id }) { measurement ->
                                 BloodPressureCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
                             }

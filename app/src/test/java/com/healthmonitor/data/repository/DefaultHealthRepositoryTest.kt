@@ -22,7 +22,8 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 
 class DefaultHealthRepositoryTest {
 
@@ -58,7 +59,7 @@ class DefaultHealthRepositoryTest {
         val measurements = listOf(
             BloodPressureMeasurement(systolic = 120, diastolic = 80, pulse = 72, timestamp = 1000L)
         )
-        whenever(bloodPressureDao.getAllMeasurements()).thenReturn(flow { emitAll(measurements) })
+        whenever(bloodPressureDao.getAllMeasurements()).thenReturn(flowOf(measurements))
 
         var collected: List<BloodPressureMeasurement>? = null
         runBlocking {
@@ -85,7 +86,7 @@ class DefaultHealthRepositoryTest {
             Medication(name = "Aspirin", dosage = "100mg", timesPerDay = 1, stockQuantity = 30,
                 minStockThreshold = 5, lastPurchaseDate = 1000L, purchaseIntervalDays = 30)
         )
-        whenever(medicationDao.getAllMedications()).thenReturn(flow { emitAll(medications) })
+        whenever(medicationDao.getAllMedications()).thenReturn(flowOf(medications))
 
         var collected: List<Medication>? = null
         runBlocking {
@@ -122,7 +123,7 @@ class DefaultHealthRepositoryTest {
             Medication(name = "Low Med", dosage = "5mg", timesPerDay = 1, stockQuantity = 1,
                 minStockThreshold = 5, lastPurchaseDate = 1000L, purchaseIntervalDays = 30)
         )
-        whenever(medicationDao.getLowStockMedications()).thenReturn(flow { emitAll(lowStock) })
+        whenever(medicationDao.getLowStockMedications()).thenReturn(flowOf(lowStock))
 
         var collected: List<Medication>? = null
         runBlocking {
@@ -136,7 +137,7 @@ class DefaultHealthRepositoryTest {
     @Test
     fun `getSettings returns dao flow`() = runTest {
         val settings = AppSettings(id = 0, themeMode = "DARK")
-        whenever(settingsDao.getSettings()).thenReturn(flow { emitAll(listOf(settings)) })
+        whenever(settingsDao.getSettings()).thenReturn(flowOf(settings))
 
         var collected: AppSettings? = null
         runBlocking {
@@ -179,7 +180,7 @@ class DefaultHealthRepositoryTest {
             Medication(name = "Buy Med", dosage = "10mg", timesPerDay = 1, stockQuantity = 0,
                 minStockThreshold = 5, lastPurchaseDate = 1000L, purchaseIntervalDays = 1)
         )
-        whenever(medicationDao.getMedicationsNeedingPurchase()).thenReturn(flow { emitAll(needingPurchase) })
+        whenever(medicationDao.getMedicationsNeedingPurchase()).thenReturn(flowOf(needingPurchase))
 
         var collected: List<Medication>? = null
         runBlocking {
@@ -194,9 +195,9 @@ class DefaultHealthRepositoryTest {
     fun `getTodayMedicationIntakes returns dao flow`() = runTest {
         val intakes = listOf(
             MedicationIntake(medicationId = 1L, medicationName = "Med", dosage = "10mg",
-                scheduledTime = 1000L, isTaken = false)
+                scheduledTime = 1000L, takenTime = null, isTaken = false)
         )
-        whenever(medicationIntakeDao.getTodayIntakes()).thenReturn(flow { emitAll(intakes) })
+        whenever(medicationIntakeDao.getTodayIntakes()).thenReturn(flowOf(intakes))
 
         var collected: List<MedicationIntake>? = null
         runBlocking {
@@ -211,9 +212,9 @@ class DefaultHealthRepositoryTest {
     fun `getPendingIntakes returns dao flow`() = runTest {
         val pending = listOf(
             MedicationIntake(medicationId = 1L, medicationName = "Med", dosage = "10mg",
-                scheduledTime = 1000L, isTaken = false)
+                scheduledTime = 1000L, takenTime = null, isTaken = false)
         )
-        whenever(medicationIntakeDao.getPendingIntakes(1L)).thenReturn(flow { emitAll(pending) })
+        whenever(medicationIntakeDao.getPendingIntakes(1L)).thenReturn(flowOf(pending))
 
         var collected: List<MedicationIntake>? = null
         runBlocking {
@@ -245,7 +246,7 @@ class DefaultHealthRepositoryTest {
     fun `getAllMedicationIntakesSync returns list`() = runTest {
         val intakes = listOf(
             MedicationIntake(medicationId = 1L, medicationName = "Med", dosage = "10mg",
-                scheduledTime = 1000L, isTaken = true)
+                scheduledTime = 1000L, takenTime = 1500L, isTaken = true)
         )
         whenever(medicationIntakeDao.getAllIntakesSync()).thenReturn(intakes)
 

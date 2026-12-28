@@ -1,6 +1,6 @@
 package com.healthmonitor.data.export
 
-import android.util.Xml
+import org.kxml2.io.KXmlParser
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
@@ -39,7 +39,7 @@ class HealthDataImporter {
         errors.clear()
         warnings.clear()
 
-        val parser = Xml.newPullParser()
+        val parser = KXmlParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         parser.setInput(reader)
         parser.nextTag()
@@ -61,7 +61,7 @@ class HealthDataImporter {
         warnings.clear()
 
         try {
-            val parser = Xml.newPullParser()
+            val parser = KXmlParser()
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
             parser.setInput(reader)
             parser.nextTag()
@@ -80,18 +80,19 @@ class HealthDataImporter {
             }
 
             // Validate structure
-            parser.nextTag()
-            while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+            while (parser.next() != XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == XmlPullParser.END_TAG && parser.name == "HealthData") {
+                    break
+                }
+                if (parser.eventType != XmlPullParser.START_TAG) continue
+
                 when (parser.name) {
                     "BloodPressureMeasurements" -> validateBloodPressure(parser)
                     "BloodSugarMeasurements" -> validateBloodSugar(parser)
                     "Medications" -> validateMedications(parser)
                     "UricAcidMeasurements" -> validateUricAcid(parser)
                     "MedicationIntakes" -> validateIntakes(parser)
-                    else -> parser.next()
-                }
-                if (parser.eventType == XmlPullParser.END_TAG && parser.name == "HealthData") {
-                    break
+                    else -> skip(parser)
                 }
             }
 
@@ -114,6 +115,9 @@ class HealthDataImporter {
         parser.require(XmlPullParser.START_TAG, null, "HealthData")
 
         while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.END_TAG && parser.name == "HealthData") {
+                break
+            }
             if (parser.eventType != XmlPullParser.START_TAG) continue
 
             when (parser.name) {
@@ -123,10 +127,6 @@ class HealthDataImporter {
                 "UricAcidMeasurements" -> readUricAcid(parser, uricAcid)
                 "MedicationIntakes" -> readIntakes(parser, intakes)
                 else -> skip(parser)
-            }
-
-            if (parser.eventType == XmlPullParser.END_TAG && parser.name == "HealthData") {
-                break
             }
         }
 

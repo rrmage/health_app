@@ -19,8 +19,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
+import com.healthmonitor.data.export.HealthDataDeduplicator
 import com.healthmonitor.data.export.HealthDataExporter
 import com.healthmonitor.data.export.HealthDataImporter
+import com.healthmonitor.data.export.HealthReportGenerator
 import com.healthmonitor.data.export.ValidationResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +71,33 @@ fun ExportImportScreen(
                     exportResult = "Export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml"
                 } catch (e: Exception) {
                     exportResult = "Export failed: ${e.message}"
+                }
+            }
+        }
+    }
+
+    // Export CSV report launcher (for doctor / spreadsheet)
+    val csvExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        uri?.let {
+            scope.launch {
+                try {
+                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
+                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
+                    val medsList = database.medicationDao().getAllMedications().first()
+                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(it)?.use { outputStream ->
+                            val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
+                            HealthReportGenerator.exportCsv(bpList, sugarList, uaList, medsList, writer)
+                            writer.flush()
+                        }
+                    }
+                    exportResult = "CSV report export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.csv"
+                } catch (e: Exception) {
+                    exportResult = "CSV export failed: ${e.message}"
                 }
             }
         }
@@ -141,6 +170,17 @@ fun ExportImportScreen(
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.export_button))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val fileName = "HealthMonitor_Report_${SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())}.csv"
+                            csvExportLauncher.launch(fileName)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Export CSV Report")
                     }
                     if (exportResult != null) {
                         Text(
@@ -241,29 +281,39 @@ fun ExportImportScreen(
                                                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                                                     val reader = InputStreamReader(inputStream, Charsets.UTF_8)
                                                     val importData = HealthDataImporter().import(reader)
+                                                    reader.close()
 
-                                                    // Insert medications first, capturing new auto-generated IDs
-                                                    val idMap = mutableMapOf<Long, Long>()
-                                                    for ((index, med) in importData.medications.withIndex()) {
-                                                        val medToInsert = med.copy(id = 0) // let Room auto-generate
-                                                        val newId = database.medicationDao().insert(medToInsert)
-                                                        idMap[importData.medicationOriginalIds[index]] = newId
+                                                    val existingBp = database.bloodPressureDao().getAllMeasurements().first()
+                                                    val existingSugar = database.bloodSugarDao().getAllMeasurements().first()
+                                                    val existingMeds = database.medicationDao().getAllMedications().first()
+                                                    val existingUa = database.uricAcidDao().getAllMeasurements().first()
+                                                    val existingIntakes = database.medicationIntakeDao().getAllIntakesSync()
+
+                                                    val dedup = HealthDataDeduplicator.deduplicate(
+                                                        importData = importData,
+                                                        existingBp = existingBp,
+                                                        existingSugar = existingSugar,
+                                                        existingMeds = existingMeds,
+                                                        existingUricAcid = existingUa,
+                                                        existingIntakes = existingIntakes
+                                                    )
+
+                                                    val idMap = dedup.existingMedicationIdMap.toMutableMap()
+                                                    for ((origId, med) in dedup.newMedications) {
+                                                        val newId = database.medicationDao().insert(med.copy(id = 0))
+                                                        idMap[origId] = newId
                                                     }
 
-                                                    // Insert other measurements
-                                                    importData.bloodPressure.forEach { database.bloodPressureDao().insert(it) }
-                                                    importData.bloodSugar.forEach { database.bloodSugarDao().insert(it) }
-                                                    importData.uricAcid.forEach { database.uricAcidDao().insert(it) }
+                                                    dedup.newBloodPressure.forEach { database.bloodPressureDao().insert(it) }
+                                                    dedup.newBloodSugar.forEach { database.bloodSugarDao().insert(it) }
+                                                    dedup.newUricAcid.forEach { database.uricAcidDao().insert(it) }
 
-                                                    // Re-map medication IDs in intakes before inserting
-                                                    importData.intakes.forEach { intake ->
+                                                    dedup.newIntakes.forEach { intake ->
                                                         val newMedId = idMap[intake.medicationId] ?: intake.medicationId
                                                         database.medicationIntakeDao().insert(intake.copy(medicationId = newMedId))
                                                     }
 
-                                                    reader.close()
-
-                                                    "Import successful! ${importData.bloodPressure.size} BP, ${importData.bloodSugar.size} sugar, ${importData.medications.size} meds, ${importData.uricAcid.size} uric acid, ${importData.intakes.size} intakes added."
+                                                    "Import successful! ${dedup.newBloodPressure.size} BP, ${dedup.newBloodSugar.size} sugar, ${dedup.newMedications.size} meds, ${dedup.newUricAcid.size} uric acid, ${dedup.newIntakes.size} intakes added (${dedup.skippedCount} duplicates skipped)."
                                                 }
                                             }
                                             if (resultMessage != null) {

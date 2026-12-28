@@ -1,25 +1,43 @@
 package com.healthmonitor.ui.screens
 
+import android.content.Context
 import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.AppSettings
 import com.healthmonitor.ui.theme.ThemeMode
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
 
+    private val testDispatcher = StandardTestDispatcher()
     private lateinit var repository: HealthRepository
     private lateinit var viewModel: SettingsViewModel
 
     @Before
     fun setUp() {
+        Dispatchers.setMain(testDispatcher)
         repository = mock()
+        whenever(repository.getSettings()).thenReturn(flowOf(null))
         viewModel = SettingsViewModel(repository)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -39,7 +57,9 @@ class SettingsViewModelTest {
             sugarReminderTimes = listOf("12:00"),
             sugarMeasurementsPerDay = 1
         )
-        whenever(repository.getSettings()).thenReturn(flow { emitAll(listOf(settings)) })
+        whenever(repository.getSettings()).thenReturn(flowOf(settings))
+        viewModel = SettingsViewModel(repository)
+        testDispatcher.scheduler.advanceUntilIdle()
 
         viewModel.uiState.first()
 
@@ -77,26 +97,32 @@ class SettingsViewModelTest {
         val existing = AppSettings(id = 0, themeMode = "LIGHT")
         whenever(repository.getSettingsSync()).thenReturn(existing)
 
+        val mockContext: Context = mock()
         viewModel.updateThemeMode(ThemeMode.DARK)
         viewModel.updateBackgroundMode("SOLID_PURPLE")
-        viewModel.saveSettings(androidx.core.app.ComponentActivity())
+        viewModel.saveSettings(mockContext)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        val captured = org.mockito.kotlin.argCaptor<AppSettings>()
+        val captured = argumentCaptor<AppSettings>()
         org.mockito.kotlin.verify(repository).updateSettings(captured.capture())
-        assertEquals(ThemeMode.DARK.name, captured.value.themeMode)
-        assertEquals("SOLID_PURPLE", captured.value.backgroundMode)
+        assertEquals(ThemeMode.DARK.name, captured.firstValue.themeMode)
+        assertEquals("SOLID_PURPLE", captured.firstValue.backgroundMode)
     }
 
     @Test
     fun `saveSettings calls repository insert when no settings exist`() = runTest {
         whenever(repository.getSettingsSync()).thenReturn(null)
 
+        val mockContext: Context = mock()
+        testDispatcher.scheduler.advanceUntilIdle()
+        org.mockito.kotlin.clearInvocations(repository)
         viewModel.updateThemeMode(ThemeMode.SYSTEM)
-        viewModel.saveSettings(androidx.core.app.ComponentActivity())
+        viewModel.saveSettings(mockContext)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        val captured = org.mockito.kotlin.argCaptor<AppSettings>()
+        val captured = argumentCaptor<AppSettings>()
         org.mockito.kotlin.verify(repository).insertSettings(captured.capture())
-        assertEquals(ThemeMode.SYSTEM.name, captured.value.themeMode)
+        assertEquals(ThemeMode.SYSTEM.name, captured.firstValue.themeMode)
     }
 
     @Test
@@ -105,7 +131,9 @@ class SettingsViewModelTest {
         viewModel.updateBpMeasurementsPerDay("abc")
         viewModel.updateSugarMeasurementsPerDay("xyz")
 
+        val mockContext: Context = mock()
         // Should not throw even with invalid string values
-        viewModel.saveSettings(androidx.core.app.ComponentActivity())
+        viewModel.saveSettings(mockContext)
+        testDispatcher.scheduler.advanceUntilIdle()
     }
 }

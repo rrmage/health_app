@@ -1,26 +1,32 @@
-# План улучшений Health Monitor
+# План улучшений и развития Health Monitor
 
-Документ составлен по итогам сборки, запуска на эмуляторе и анализа кода проекта.
+Последнее обновление: 2026-12-28.
 
-## 1. Локализация (i18n)
-- **Синхронизация переводов**: в `app/src/main/res/values/strings.xml` добавлены недостающие ключи (`ua_*`, `common_*`, `bp_search_by_date_time`, `med_*`), но в проекте есть дополнительные локали (`values-ru`, `values-uk`, `values-ko`, `values-zh`). Необходимо добавить переводы этих ключей во все языковые ресурсы.
-- **Вынос захардкоженных строк**: в `ExportImportScreen.kt` тексты кнопок, диалогов и сообщений результата (`"Cancel"`, `"Confirm Import"`, `"About Export/Import"`, `"Export successful!"`, `"Import successful!"` и т.д.) заданы строками в коде — их нужно перенести в `strings.xml`.
+## ✅ Выполнено
+- **Окружение и сборка**: установлен JDK 17 и Android SDK (`D:\AndroidSdk`), создан AVD `health_pixel`, устранены ошибки компиляции Kotlin и недостающие ресурсы в `strings.xml`.
+- **Локализация**: синхронизированы ключи `ua_*`, `common_*`, `bp_search_by_date_time`, `med_*`, `export_import_*` во всех локалях (`values`, `values-ru`, `values-uk`, `values-ko`, `values-zh`); вынесены захардкоженные строки из `ExportImportScreen.kt`.
+- **Pull-to-Refresh и ViewModel**: исправлено направление жеста (`dragAmount > 0`) в `PullToRefreshContainer.kt`, исправлен сброс `isRefreshing = false` во всех 4 history ViewModel.
+- **Предупреждения и устаревшие API**: заменено `ExistingPeriodicWorkPolicy.REPLACE` → `UPDATE` в `NotificationScheduler.kt`, убран лишний `?: return` в `AppDatabase.kt`, удалены неиспользуемые переменные в `MainActivity.kt` и `SettingsScreen.kt`.
+- **Документация**: обновлён `README.md` (требования JDK 17 / SDK, команды сборки, заметка по `-gpu angle_indirect`).
+- **Unit-тесты и XML-импорт**:
+  - `HealthDataImporter.kt`: переход на `KXmlParser`, исправлен баг цикла в `readHealthData` / `validate` (пропускался `</HealthData>`).
+  - Починены и проходят все 58 unit-тестов (`HealthDataImporterTest`, `DefaultHealthRepositoryTest`, `SettingsViewModelTest`, `HomeViewModelTest` + новые тесты).
+- **Защита от дублей при импорте XML**: добавлен `HealthDataDeduplicator.kt` (+ тест) и интегрирован в `ExportImportScreen.kt`.
+- **Экспорт CSV-отчёта для врача**: добавлен `HealthReportGenerator.kt` (+ тест) и кнопка `Export CSV Report` в `ExportImportScreen.kt`.
+- **График и статистика давления**: добавлен `BloodPressureStatsCard.kt` (Compose `Canvas`, среднее АД, % нормы, min/max, пульс, утро/вечер) в `BloodPressureHistoryScreen.kt`.
 
-## 2. Pull-to-Refresh и списки истории
-- **Направление жеста и скролл**: в `PullToRefreshContainer.kt` текущая реализация на `detectVerticalDragGestures` реагирует на отрицательный `dragAmount` (тяга вверх вместо тяги вниз) и может конфликтовать со скроллом `LazyColumn`. Рекомендуется перейти на стандартный `PullToRefreshBox` из Material 3 (при обновлении Compose BOM) или использовать `nestedScroll`.
-- **Сброс индикатора обновления**: в `BloodPressureHistoryViewModel`, `BloodSugarHistoryViewModel`, `MedicationIntakeHistoryViewModel` и `UricAcidHistoryViewModel` метод `refresh()` перезапускает подписку на Room `Flow`. Если список не изменился или обновление завершилось быстро, нужно гарантированно сбрасывать `isRefreshing = false`.
+## 🔜 Ближайшие задачи (небольшой объём — 1–2 сессии)
+1. **Графики и статистика для сахара и мочевой кислоты** (по аналогии с `BloodPressureStatsCard.kt`, с фильтром периода: неделя / месяц / всё время).
+2. **Локализация новых строк** в `BloodPressureStatsCard.kt` и кнопки `Export CSV Report` / сообщений CSV и дублей в `ExportImportScreen.kt`.
+3. **Экспорт PDF-отчёта для врача** через встроенный `android.graphics.pdf.PdfDocument` + кнопка «Поделиться» (`Intent.ACTION_SEND` + `FileProvider`).
+4. **Интерактивные уведомления** («Принято» — списание со склада + запись в историю, «Отложить на 15 мин»).
 
-## 3. Устранение предупреждений сборки и устаревших API
-По результатам `gradlew assembleDebug`:
-- `Theme.kt`: заменить устаревшие `Locale(String)`, `updateConfiguration(...)` и `statusBarColor` на `AppCompatDelegate.setApplicationLocales` / `LocaleManager` (Android 13+) и `enableEdgeToEdge()`.
-- `NotificationScheduler.kt`: заменить устаревшую политику `ExistingPeriodicWorkPolicy.REPLACE` на `ExistingPeriodicWorkPolicy.UPDATE`.
-- `AppDatabase.kt`: убрать лишний оператор `?:` на non-null `Cursor` (строка 29).
-- Почистить неиспользуемые переменные и параметры в `MainActivity.kt` (`notificationSoundUri`), `AddBloodPressureScreen.kt` (`onSaveClick`), `SettingsScreen.kt` (`uiState`), `PullToRefreshContainer.kt` (`change`).
-
-## 4. Надёжность и потоки выполнения
-- **Обновление UI-состояния на Main**: в `ExportImportScreen.kt` присваивание `importResult` происходит внутри блока `withContext(Dispatchers.IO)` — лучше возвращать результат из `withContext` и обновлять Compose-состояние на главном потоке.
-- **Запрос разрешения на уведомления**: в `MainActivity.kt` запрос `POST_NOTIFICATIONS` запускается сразу в `onCreate`. Для лучшего UX стоит показывать краткое пояснение (`shouldShowRequestPermissionRationale`) или запрашивать разрешение при включении напоминаний.
-
-## 5. Документация, структура и тестирование
-- **README и структура репозитория**: в корне одновременно находятся Android-приложение (`app/`, `gradlew.bat`) и веб-прототип (`package.json`, `vite.config.ts`). Стоит обновить `README.md`: указать требования (JDK 17, `compileSdk = 36`, `targetSdk = 34`), команды запуска для обеих частей и подсказку про `-gpu angle_indirect` для эмулятора на Intel Iris Xe.
-- **Тесты**: добавить unit-тесты для `HealthDataExporter` / `HealthDataImporter` (проверка экспорта/импорта XML и маппинга ID) и ViewModel-тесты для экранов истории и настроек.
+## 🗂 Средние и крупные задачи (отдельными этапами)
+5. **Улучшение UX ввода**: быстрые шаблоны («Утро / Натощак / После еды»), автоподстановка последней дозировки.
+6. **Гибкие графики приёма лекарств**: «через день», «по дням недели», «курс на N дней».
+7. **Автобэкап XML** в выбранную папку (SAF / Google Drive) через WorkManager.
+8. **Блокировка входа**: PIN-код / биометрия (`BiometricPrompt`).
+9. **Виджет на рабочий стол** (Glance / AppWidgetProvider): последние показания и быстрые кнопки.
+10. **Новые метрики**: вес / ИМТ, температура, SpO₂, холестерин.
+11. **Миграции API**: `Theme.kt` (уйти от `Locale(String)`, `updateConfiguration`, `statusBarColor` на `enableEdgeToEdge()` / `LocaleManager`), переход на `PullToRefreshBox` из Material 3.
+12. **Синхронизация с Health Connect**.

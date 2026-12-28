@@ -1,27 +1,39 @@
 package com.healthmonitor.ui.screens
 
-import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
-import kotlinx.coroutines.flow.flow
+import com.healthmonitor.data.repository.HealthRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
+    private val testDispatcher = StandardTestDispatcher()
     private lateinit var repository: HealthRepository
-    private lateinit var viewModel: HomeViewModel
 
     @Before
     fun setUp() {
+        Dispatchers.setMain(testDispatcher)
         repository = mock()
-        viewModel = HomeViewModel(repository)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -38,13 +50,14 @@ class HomeViewModelTest {
                 minStockThreshold = 5, lastPurchaseDate = 1000L, purchaseIntervalDays = 1)
         )
 
-        whenever(repository.getAllBloodPressureMeasurements()).thenReturn(flow { emitAll(listOf(bp)) })
-        whenever(repository.getAllBloodSugarMeasurements()).thenReturn(flow { emitAll(listOf(sugar)) })
-        whenever(repository.getAllUricAcidMeasurements()).thenReturn(flow { emitAll(listOf(uricAcid)) })
-        whenever(repository.getLowStockMedications()).thenReturn(flow { emitAll(lowStock) })
-        whenever(repository.getMedicationsNeedingPurchase()).thenReturn(flow { emitAll(purchaseNeeded) })
+        whenever(repository.getAllBloodPressureMeasurements()).thenReturn(flowOf(listOf(bp)))
+        whenever(repository.getAllBloodSugarMeasurements()).thenReturn(flowOf(listOf(sugar)))
+        whenever(repository.getAllUricAcidMeasurements()).thenReturn(flowOf(listOf(uricAcid)))
+        whenever(repository.getLowStockMedications()).thenReturn(flowOf(lowStock))
+        whenever(repository.getMedicationsNeedingPurchase()).thenReturn(flowOf(purchaseNeeded))
 
-        viewModel.uiState.first()
+        val viewModel = HomeViewModel(repository)
+        testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(bp, viewModel.uiState.value.lastMeasurement)
         assertEquals(sugar, viewModel.uiState.value.lastSugarMeasurement)

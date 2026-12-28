@@ -119,4 +119,39 @@
     <string name="common_add">Добавить</string>
     <string name="common_remove">Удалить</string>
     <string name="common_selected">Выбрано</string>
+    <!-- Uric Acid & Common -->
+    <string name="ua_add">Добавить мочевую кислоту</string>
+    <string name="ua_level">Уровень мочевой кислоты</string>
+    <string name="ua_hint">напр., 350</string>
+    <string name="ua_normal_range">Норма: 200–420 мкмоль/л</string>
+    <string name="ua_note">Заметка (необязательно)</string>
+    <string name="ua_note_hint">напр., Утро, Натощак</string>
+    <string name="common_time">Время</string>
+    <string name="common_start">Начало</string>
+    <string name="common_end">Конец</string>
+    <string name="common_select_date">Выберите дату</string>
+    <string name="common_search">Поиск</string>
+    <string name="common_reset">Сброс</string>
+    <string name="bp_search_by_date_time">Поиск по дате и времени</string>
+    <string name="med_search_by_date_time">Поиск по дате и времени</string>
+    <string name="med_history_empty">Нет записей о приёме лекарств</string>
+    <string name="med_scheduled">Запланировано</string>
+    <string name="med_taken">Принято</string>
+    <string name="med_not_taken">Не принято</string>
+
+    <!-- Export/Import Screen -->
+    <string name="export_import_title">Экспорт / Импорт данных</string>
+    <string name="export_section_title">Экспорт данных</string>
+    <string name="export_section_desc">Экспортировать все данные о давлении, сахаре и лекарствах в XML-файл.</string>
+    <string name="export_button">Экспорт в XML</string>
+    <string name="import_section_title">Импорт данных</string>
+    <string name="import_section_desc">Импортировать данные из XML-файла. Новые записи добавятся без удаления существующих.</string>
+    <string name="import_validation_warning">Перед импортом данные будут проверены. Некорректные записи будут пропущены или исправлены.</string>
+    <string name="import_button">Импорт из XML</string>
+    <string name="import_validation_results">Результаты проверки</string>
+    <string name="import_warnings">Предупреждения:</string>
+    <string name="import_confirm_prompt">Продолжить импорт?</string>
+    <string name="import_confirm_button">Подтвердить импорт</string>
+    <string name="export_import_about_title">Об экспорте и импорте</string>
+    <string name="export_import_about_body">• Экспорт создаёт XML-файл со всеми вашими данными\n• Импорт добавляет записи из XML без удаления текущих\n• Все данные проверяются перед импортом\n• Некорректные значения исправляются или пропускаются\n• Храните резервные копии в надёжном месте</string>
 </resources>

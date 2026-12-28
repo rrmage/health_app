@@ -103,10 +103,10 @@ fun ExportImportScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Export/Import Data") },
+                title = { Text(stringResource(R.string.export_import_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -124,10 +124,10 @@ fun ExportImportScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.CloudUpload, contentDescription = null)
-                        Text("Export Data", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.export_section_title), style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        "Export all blood pressure, blood sugar, and medication data to an XML file.",
+                        stringResource(R.string.export_section_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -140,7 +140,7 @@ fun ExportImportScreen(
                     ) {
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Export to XML")
+                        Text(stringResource(R.string.export_button))
                     }
                     if (exportResult != null) {
                         Text(
@@ -157,15 +157,15 @@ fun ExportImportScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.CloudDownload, contentDescription = null)
-                        Text("Import Data", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.import_section_title), style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        "Import data from an XML file. This will add new records without deleting existing data.",
+                        stringResource(R.string.import_section_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "⚠️ Data will be validated before import. Invalid records will be skipped or corrected.",
+                        "⚠️ ${stringResource(R.string.import_validation_warning)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -175,7 +175,7 @@ fun ExportImportScreen(
                     ) {
                         Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Import from XML")
+                        Text(stringResource(R.string.import_button))
                     }
                     if (importResult != null && !showImportConfirm) {
                         Text(
@@ -196,12 +196,12 @@ fun ExportImportScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                            Text("Validation Results", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(stringResource(R.string.import_validation_results), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
 
                         if (validationResult?.warnings?.isNotEmpty() == true) {
                             Text(
-                                "Warnings:",
+                                stringResource(R.string.import_warnings),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
@@ -213,7 +213,7 @@ fun ExportImportScreen(
                         Spacer(Modifier.height(8.dp))
 
                         Text(
-                            "Do you want to proceed with the import?",
+                            stringResource(R.string.import_confirm_prompt),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -227,7 +227,7 @@ fun ExportImportScreen(
                                 validationResult = null
                                 pendingImportUri = null
                             }) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.settings_cancel))
                             }
                             Button(onClick = {
                                 val uriToImport = pendingImportUri
@@ -237,7 +237,7 @@ fun ExportImportScreen(
                                 uriToImport?.let { uri ->
                                     scope.launch {
                                         try {
-                                            withContext(Dispatchers.IO) {
+                                            val resultMessage = withContext(Dispatchers.IO) {
                                                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                                                     val reader = InputStreamReader(inputStream, Charsets.UTF_8)
                                                     val importData = HealthDataImporter().import(reader)
@@ -263,8 +263,11 @@ fun ExportImportScreen(
 
                                                     reader.close()
 
-                                                    importResult = "Import successful! ${importData.bloodPressure.size} BP, ${importData.bloodSugar.size} sugar, ${importData.medications.size} meds, ${importData.uricAcid.size} uric acid, ${importData.intakes.size} intakes added."
+                                                    "Import successful! ${importData.bloodPressure.size} BP, ${importData.bloodSugar.size} sugar, ${importData.medications.size} meds, ${importData.uricAcid.size} uric acid, ${importData.intakes.size} intakes added."
                                                 }
+                                            }
+                                            if (resultMessage != null) {
+                                                importResult = resultMessage
                                             }
                                         } catch (e: Exception) {
                                             importResult = "Import failed: ${e.message}"
@@ -272,7 +275,7 @@ fun ExportImportScreen(
                                     }
                                 }
                             }) {
-                                Text("Confirm Import")
+                                Text(stringResource(R.string.import_confirm_button))
                             }
                         }
                     }
@@ -284,14 +287,10 @@ fun ExportImportScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.Help, contentDescription = null)
-                        Text("About Export/Import", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.export_import_about_title), style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        "• Export creates an XML file with all your health data\n" +
-                        "• Import adds data from XML without deleting existing records\n" +
-                        "• All data is validated before import\n" +
-                        "• Invalid values are automatically corrected or skipped\n" +
-                        "• Keep backup files in a safe location",
+                        stringResource(R.string.export_import_about_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

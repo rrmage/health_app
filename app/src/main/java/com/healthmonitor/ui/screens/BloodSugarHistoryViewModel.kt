@@ -38,9 +38,7 @@ class BloodSugarHistoryViewModel @Inject constructor(
             try {
                 repository.getAllBloodSugarMeasurements().collect { measurements ->
                     if (isActive) {
-                        val current = _uiState.value
-                        val refreshing = current is UiState.Success && current.isRefreshing
-                        _uiState.value = UiState.Success(measurements, isRefreshing = refreshing)
+                        _uiState.value = UiState.Success(measurements, isRefreshing = false)
                     }
                 }
             } catch (e: Exception) {

@@ -57,7 +57,6 @@ class MainActivity : ComponentActivity() {
             val themeMode by appSettingsViewModel.themeMode.collectAsState()
             val backgroundMode by appSettingsViewModel.backgroundMode.collectAsState()
             val languageCode by appSettingsViewModel.languageCode.collectAsState()
-            val notificationSoundUri by appSettingsViewModel.notificationSoundUri.collectAsState()
 
             HealthMonitorTheme(
                 themeMode = themeMode,

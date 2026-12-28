@@ -64,6 +64,12 @@
     <string name="common_start">Start</string>
     <string name="common_tap_to_change">Tap to change</string>
     <string name="common_time">Time</string>
+    <string name="export_button">Export to XML</string>
+    <string name="export_import_about_body">• Export creates an XML file with all your health data\n• Import adds data from XML without deleting existing records\n• All data is validated before import\n• Invalid values are automatically corrected or skipped\n• Keep backup files in a safe location</string>
+    <string name="export_import_about_title">About Export/Import</string>
+    <string name="export_import_title">Export/Import Data</string>
+    <string name="export_section_desc">Export all blood pressure, blood sugar, and medication data to an XML file.</string>
+    <string name="export_section_title">Export Data</string>
     <string name="home_add_bp">Add BP</string>
     <string name="home_label_bp">BP</string>
     <string name="home_label_meds">Meds</string>
@@ -78,6 +84,14 @@
     <string name="home_purchase_needed">Purchase Needed</string>
     <string name="home_quick_actions">Quick Actions</string>
     <string name="home_quick_stats">Quick Stats</string>
+    <string name="import_button">Import from XML</string>
+    <string name="import_confirm_button">Confirm Import</string>
+    <string name="import_confirm_prompt">Do you want to proceed with the import?</string>
+    <string name="import_section_desc">Import data from an XML file. This will add new records without deleting existing data.</string>
+    <string name="import_section_title">Import Data</string>
+    <string name="import_validation_results">Validation Results</string>
+    <string name="import_validation_warning">Data will be validated before import. Invalid records will be skipped or corrected.</string>
+    <string name="import_warnings">Warnings:</string>
     <string name="med_add">Add Medication</string>
     <string name="med_alert_below">Alert when below this</string>
     <string name="med_current_stock">Current Stock</string>

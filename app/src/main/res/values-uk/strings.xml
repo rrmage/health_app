@@ -119,4 +119,39 @@
     <string name="common_add">Додати</string>
     <string name="common_remove">Видалити</string>
     <string name="common_selected">Вибрано</string>
+    <!-- Uric Acid & Common -->
+    <string name="ua_add">Додати сечову кислоту</string>
+    <string name="ua_level">Рівень сечової кислоти</string>
+    <string name="ua_hint">напр., 350</string>
+    <string name="ua_normal_range">Норма: 200–420 мкмоль/л</string>
+    <string name="ua_note">Примітка (необов\'язково)</string>
+    <string name="ua_note_hint">напр., Ранок, Натще</string>
+    <string name="common_time">Час</string>
+    <string name="common_start">Початок</string>
+    <string name="common_end">Кінець</string>
+    <string name="common_select_date">Оберіть дату</string>
+    <string name="common_search">Пошук</string>
+    <string name="common_reset">Скинути</string>
+    <string name="bp_search_by_date_time">Пошук за датою та часом</string>
+    <string name="med_search_by_date_time">Пошук за датою та часом</string>
+    <string name="med_history_empty">Немає записів про прийом ліків</string>
+    <string name="med_scheduled">Заплановано</string>
+    <string name="med_taken">Прийнято</string>
+    <string name="med_not_taken">Не прийнято</string>
+
+    <!-- Export/Import Screen -->
+    <string name="export_import_title">Експорт / Імпорт даних</string>
+    <string name="export_section_title">Експорт даних</string>
+    <string name="export_section_desc">Експортувати всі дані про тиск, цукор та ліки у XML-файл.</string>
+    <string name="export_button">Експорт у XML</string>
+    <string name="import_section_title">Імпорт даних</string>
+    <string name="import_section_desc">Імпортувати дані з XML-файлу. Нові записи додадуться без видалення наявних.</string>
+    <string name="import_validation_warning">Перед імпортом дані буде перевірено. Некоректні записи буде пропущено або виправлено.</string>
+    <string name="import_button">Імпорт з XML</string>
+    <string name="import_validation_results">Результати перевірки</string>
+    <string name="import_warnings">Попередження:</string>
+    <string name="import_confirm_prompt">Продовжити імпорт?</string>
+    <string name="import_confirm_button">Підтвердити імпорт</string>
+    <string name="export_import_about_title">Про експорт та імпорт</string>
+    <string name="export_import_about_body">• Експорт створює XML-файл з усіма вашими даними\n• Імпорт додає записи з XML без видалення поточних\n• Усі дані перевіряються перед імпортом\n• Некоректні значення виправляються або пропускаються\n• Зберігайте резервні копії у надійному місці</string>
 </resources>

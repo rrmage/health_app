@@ -55,12 +55,12 @@ fun PullToRefreshContainer(
             .fillMaxSize()
             .pointerInput(Unit) {
                 detectVerticalDragGestures(
-                    onVerticalDrag = { change, dragAmount ->
-                        if (!isRefreshing && dragAmount < 0) {
+                    onVerticalDrag = { _, dragAmount ->
+                        if (!isRefreshing && dragAmount > 0) {
                             dragStarted = true
-                            dragOffset = (dragOffset + dragAmount).coerceAtMost(0f)
+                            dragOffset = (dragOffset + dragAmount).coerceIn(0f, thresholdPx * 1.5f)
                             isPulling = true
-                        } else if (!isRefreshing && dragAmount > 0 && dragOffset < 0f) {
+                        } else if (!isRefreshing && dragAmount < 0 && dragOffset > 0f) {
                             // Bounce back when releasing during pull
                             dragOffset = (dragOffset + dragAmount).coerceAtLeast(0f)
                             if (dragOffset == 0f) {
@@ -70,7 +70,7 @@ fun PullToRefreshContainer(
                         }
                     },
                     onDragEnd = {
-                        if (dragStarted && dragOffset <= -thresholdPx && !isRefreshing) {
+                        if (dragStarted && dragOffset >= thresholdPx && !isRefreshing) {
                             onRefresh()
                         }
                         dragOffset = 0f
@@ -85,7 +85,7 @@ fun PullToRefreshContainer(
                 .offset { IntOffset(0, dragOffset.roundToInt()) }
         ) {
             // Refresh indicator shown while pulling or refreshing
-            if ((isPulling && dragOffset <= -thresholdPx / 2) || isRefreshing) {
+            if ((isPulling && dragOffset >= thresholdPx / 2) || isRefreshing) {
                 CircularProgressIndicator(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)

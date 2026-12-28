@@ -26,7 +26,7 @@ private fun SupportSQLiteDatabase.addColumnIfNotExists(
     column: String,
     definition: String
 ) {
-    val cursor = query("PRAGMA table_info($table)") ?: return
+    val cursor = query("PRAGMA table_info($table)")
     var exists = false
     try {
         while (cursor.moveToNext()) {

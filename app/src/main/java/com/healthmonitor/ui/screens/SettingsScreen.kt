@@ -45,7 +45,6 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
 
     val bpReminderEnabled = viewModel.bpReminderEnabled
     val bpReminderTimes = viewModel.bpReminderTimes

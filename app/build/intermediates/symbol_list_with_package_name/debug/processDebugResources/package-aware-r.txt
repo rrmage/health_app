@@ -321,6 +321,12 @@ string default_popup_window_title
 string dialog
 string dropdown_menu
 string expanded
+string export_button
+string export_import_about_body
+string export_import_about_title
+string export_import_title
+string export_section_desc
+string export_section_title
 string home_add_bp
 string home_label_bp
 string home_label_meds
@@ -335,6 +341,14 @@ string home_pulse
 string home_purchase_needed
 string home_quick_actions
 string home_quick_stats
+string import_button
+string import_confirm_button
+string import_confirm_prompt
+string import_section_desc
+string import_section_title
+string import_validation_results
+string import_validation_warning
+string import_warnings
 string in_progress
 string indeterminate
 string m3c_bottom_sheet_pane_title

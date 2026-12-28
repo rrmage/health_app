@@ -38,9 +38,7 @@ class MedicationIntakeHistoryViewModel @Inject constructor(
             try {
                 repository.getAllMedicationIntakes().collect { intakes ->
                     if (isActive) {
-                        val current = _uiState.value
-                        val refreshing = current is UiState.Success && current.isRefreshing
-                        _uiState.value = UiState.Success(intakes, isRefreshing = refreshing)
+                        _uiState.value = UiState.Success(intakes, isRefreshing = false)
                     }
                 }
             } catch (e: Exception) {

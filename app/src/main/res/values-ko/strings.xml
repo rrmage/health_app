@@ -115,4 +115,39 @@
     <string name="common_add">추가</string>
     <string name="common_remove">삭제</string>
     <string name="common_selected">선택됨</string>
+    <!-- Uric Acid & Common -->
+    <string name="ua_add">요산 추가</string>
+    <string name="ua_level">요산 수치</string>
+    <string name="ua_hint">예: 350</string>
+    <string name="ua_normal_range">정상 범위: 200-420 µmol/L</string>
+    <string name="ua_note">메모 (선택 사항)</string>
+    <string name="ua_note_hint">예: 아침, 공복</string>
+    <string name="common_time">시간</string>
+    <string name="common_start">시작</string>
+    <string name="common_end">종료</string>
+    <string name="common_select_date">날짜 선택</string>
+    <string name="common_search">검색</string>
+    <string name="common_reset">초기화</string>
+    <string name="bp_search_by_date_time">날짜 및 시간으로 검색</string>
+    <string name="med_search_by_date_time">날짜 및 시간으로 검색</string>
+    <string name="med_history_empty">복약 기록이 없습니다</string>
+    <string name="med_scheduled">예정됨</string>
+    <string name="med_taken">복용함</string>
+    <string name="med_not_taken">복용 안 함</string>
+
+    <!-- Export/Import Screen -->
+    <string name="export_import_title">데이터 내보내기/가져오기</string>
+    <string name="export_section_title">데이터 내보내기</string>
+    <string name="export_section_desc">혈압, 혈당 및 복약 데이터를 XML 파일로 내보냅니다.</string>
+    <string name="export_button">XML로 내보내기</string>
+    <string name="import_section_title">데이터 가져오기</string>
+    <string name="import_section_desc">XML 파일에서 데이터를 가져옵니다. 기존 데이터를 삭제하지 않고 새 기록을 추가합니다.</string>
+    <string name="import_validation_warning">가져오기 전에 데이터의 유효성을 검사합니다. 잘못된 기록은 건너뛰거나 수정됩니다.</string>
+    <string name="import_button">XML에서 가져오기</string>
+    <string name="import_validation_results">검사 결과</string>
+    <string name="import_warnings">경고:</string>
+    <string name="import_confirm_prompt">가져오기를 계속하시겠습니까?</string>
+    <string name="import_confirm_button">가져오기 확인</string>
+    <string name="export_import_about_title">내보내기/가져오기 안내</string>
+    <string name="export_import_about_body">• 내보내기는 모든 건강 데이터를 XML 파일로 저장합니다\n• 가져오기는 기존 기록을 삭제하지 않고 XML에서 데이터를 추가합니다\n• 가져오기 전에 모든 데이터의 유효성을 검사합니다\n• 잘못된 값은 자동으로 수정되거나 건너뜁니다\n• 백업 파일을 안전한 위치에 보관하세요</string>
 </resources>

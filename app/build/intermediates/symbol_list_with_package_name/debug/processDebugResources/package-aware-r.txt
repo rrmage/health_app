@@ -322,6 +322,7 @@ string dialog
 string dropdown_menu
 string expanded
 string export_button
+string export_csv_button
 string export_import_about_body
 string export_import_about_title
 string export_import_title
@@ -437,6 +438,12 @@ string settings_version
 string snackbar_dismiss
 string sound_default
 string sound_silent
+string stats_avg_value
+string stats_bp_avg
+string stats_bp_min_max_sys
+string stats_bp_pulse_am_pm
+string stats_min_max_value
+string stats_normal_percent
 string status_bar_notification_info_overflow
 string suggestions_available
 string switch_role

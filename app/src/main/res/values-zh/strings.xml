@@ -150,4 +150,11 @@
     <string name="import_confirm_button">确认导入</string>
     <string name="export_import_about_title">关于导出/导入</string>
     <string name="export_import_about_body">• 导出会创建一个包含您所有健康数据的 XML 文件\n• 导入会从 XML 添加数据而不删除现有记录\n• 导入前会验证所有数据\n• 无效值将自动修正或跳过\n• 请将备份文件保存在安全的位置</string>
+    <string name="export_csv_button">导出 CSV 报告</string>
+    <string name="stats_bp_avg">平均: %1$d/%2$d mmHg</string>
+    <string name="stats_normal_percent">正常: %1$d%%</string>
+    <string name="stats_bp_min_max_sys">最低/最高收缩压: %1$d–%2$d</string>
+    <string name="stats_bp_pulse_am_pm">脉搏: %1$d bpm • 上午: %2$d / 下午: %3$d</string>
+    <string name="stats_avg_value">平均: %1$s %2$s</string>
+    <string name="stats_min_max_value">最低/最高: %1$s–%2$s %3$s</string>
 </resources>

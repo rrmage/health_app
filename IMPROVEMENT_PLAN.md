@@ -13,11 +13,11 @@
   - Починены и проходят все 58 unit-тестов (`HealthDataImporterTest`, `DefaultHealthRepositoryTest`, `SettingsViewModelTest`, `HomeViewModelTest` + новые тесты).
 - **Защита от дублей при импорте XML**: добавлен `HealthDataDeduplicator.kt` (+ тест) и интегрирован в `ExportImportScreen.kt`.
 - **Экспорт CSV-отчёта для врача**: добавлен `HealthReportGenerator.kt` (+ тест) и кнопка `Export CSV Report` в `ExportImportScreen.kt`.
-- **График и статистика давления**: добавлен `BloodPressureStatsCard.kt` (Compose `Canvas`, среднее АД, % нормы, min/max, пульс, утро/вечер) в `BloodPressureHistoryScreen.kt`.
+- **График и статистика давления, сахара и мочевой кислоты**: добавлены `BloodPressureStatsCard.kt` и `MetricLineChartCard.kt` (Compose `Canvas`, среднее, % нормы, min/max, график последних 14 измерений), локализованы строки статистики и кнопка `Export CSV Report` во всех 5 локалях.
 
 ## 🔜 Ближайшие задачи (небольшой объём — 1–2 сессии)
-1. **Графики и статистика для сахара и мочевой кислоты** (по аналогии с `BloodPressureStatsCard.kt`, с фильтром периода: неделя / месяц / всё время).
-2. **Локализация новых строк** в `BloodPressureStatsCard.kt` и кнопки `Export CSV Report` / сообщений CSV и дублей в `ExportImportScreen.kt`.
+1. **Фильтр периода для графиков** (неделя / месяц / всё время).
+2. **Локализация сообщений результата** CSV-экспорта и пропущенных дублей в `ExportImportScreen.kt`.
 3. **Экспорт PDF-отчёта для врача** через встроенный `android.graphics.pdf.PdfDocument` + кнопка «Поделиться» (`Intent.ACTION_SEND` + `FileProvider`).
 4. **Интерактивные уведомления** («Принято» — списание со склада + запись в историю, «Отложить на 15 мин»).
 

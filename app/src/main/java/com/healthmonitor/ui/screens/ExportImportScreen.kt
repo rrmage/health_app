@@ -180,7 +180,7 @@ fun ExportImportScreen(
                     ) {
                         Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Export CSV Report")
+                        Text(stringResource(R.string.export_csv_button))
                     }
                     if (exportResult != null) {
                         Text(

@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.ui.components.MetricLineChartCard
+import com.healthmonitor.ui.components.MetricPoint
 import com.healthmonitor.ui.components.PullToRefreshContainer
 import com.healthmonitor.ui.utils.DateUtils
 import java.util.*
@@ -66,6 +68,14 @@ fun BloodSugarHistoryScreen(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            item(key = "bs_stats_card") {
+                                MetricLineChartCard(
+                                    points = state.measurements.map { MetricPoint(it.timestamp, it.glucoseLevel) },
+                                    unit = stringResource(R.string.bs_glucose_unit),
+                                    normalMin = 3.9,
+                                    normalMax = 7.8
+                                )
+                            }
                             items(state.measurements, key = { it.id }) { measurement ->
                                 BloodSugarCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
                             }

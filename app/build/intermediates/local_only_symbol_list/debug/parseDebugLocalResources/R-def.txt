@@ -72,6 +72,7 @@ string common_start
 string common_tap_to_change
 string common_time
 string export_button
+string export_csv_button
 string export_import_about_body
 string export_import_about_title
 string export_import_title
@@ -175,6 +176,12 @@ string settings_title
 string settings_version
 string sound_default
 string sound_silent
+string stats_avg_value
+string stats_bp_avg
+string stats_bp_min_max_sys
+string stats_bp_pulse_am_pm
+string stats_min_max_value
+string stats_normal_percent
 string ua_add
 string ua_hint
 string ua_history_title

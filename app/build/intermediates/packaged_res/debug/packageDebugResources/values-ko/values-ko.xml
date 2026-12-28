@@ -45,6 +45,7 @@
     <string name="common_start">시작</string>
     <string name="common_time">시간</string>
     <string name="export_button">XML로 내보내기</string>
+    <string name="export_csv_button">CSV 보고서 내보내기</string>
     <string name="export_import_about_body">• 내보내기는 모든 건강 데이터를 XML 파일로 저장합니다\n• 가져오기는 기존 기록을 삭제하지 않고 XML에서 데이터를 추가합니다\n• 가져오기 전에 모든 데이터의 유효성을 검사합니다\n• 잘못된 값은 자동으로 수정되거나 건너뜁니다\n• 백업 파일을 안전한 위치에 보관하세요</string>
     <string name="export_import_about_title">내보내기/가져오기 안내</string>
     <string name="export_import_title">데이터 내보내기/가져오기</string>
@@ -127,6 +128,12 @@
     <string name="settings_theme_system">시스템</string>
     <string name="settings_title">설정</string>
     <string name="settings_version">건강 모니터 v1.0</string>
+    <string name="stats_avg_value">평균: %1$s %2$s</string>
+    <string name="stats_bp_avg">평균: %1$d/%2$d mmHg</string>
+    <string name="stats_bp_min_max_sys">최소/최대 수축기: %1$d–%2$d</string>
+    <string name="stats_bp_pulse_am_pm">맥박: %1$d bpm • 오전: %2$d / 오후: %3$d</string>
+    <string name="stats_min_max_value">최소/최대: %1$s–%2$s %3$s</string>
+    <string name="stats_normal_percent">정상: %1$d%%</string>
     <string name="ua_add">요산 추가</string>
     <string name="ua_hint">예: 350</string>
     <string name="ua_level">요산 수치</string>

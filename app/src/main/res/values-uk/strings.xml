@@ -154,4 +154,11 @@
     <string name="import_confirm_button">Підтвердити імпорт</string>
     <string name="export_import_about_title">Про експорт та імпорт</string>
     <string name="export_import_about_body">• Експорт створює XML-файл з усіма вашими даними\n• Імпорт додає записи з XML без видалення поточних\n• Усі дані перевіряються перед імпортом\n• Некоректні значення виправляються або пропускаються\n• Зберігайте резервні копії у надійному місці</string>
+    <string name="export_csv_button">Експорт CSV-звіту</string>
+    <string name="stats_bp_avg">Середнє: %1$d/%2$d мм рт. ст.</string>
+    <string name="stats_normal_percent">Норма: %1$d%%</string>
+    <string name="stats_bp_min_max_sys">Мін/Макс сист.: %1$d–%2$d</string>
+    <string name="stats_bp_pulse_am_pm">Пульс: %1$d уд/хв • Ранок: %2$d / Вечір: %3$d</string>
+    <string name="stats_avg_value">Середнє: %1$s %2$s</string>
+    <string name="stats_min_max_value">Мін/Макс: %1$s–%2$s %3$s</string>
 </resources>

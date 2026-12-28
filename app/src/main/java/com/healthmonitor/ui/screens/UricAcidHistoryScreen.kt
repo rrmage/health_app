@@ -16,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.ui.components.MetricLineChartCard
+import com.healthmonitor.ui.components.MetricPoint
 import com.healthmonitor.ui.components.PullToRefreshContainer
 import com.healthmonitor.ui.utils.DateUtils
 import java.util.*
@@ -67,6 +69,16 @@ fun UricAcidHistoryScreen(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            item(key = "ua_stats_card") {
+                                val firstLevel = state.measurements.firstOrNull()?.uricAcidLevel ?: 0.0
+                                val isUmol = firstLevel > 20.0
+                                MetricLineChartCard(
+                                    points = state.measurements.map { MetricPoint(it.timestamp, it.uricAcidLevel) },
+                                    unit = if (isUmol) "µmol/L" else "mg/dL",
+                                    normalMin = if (isUmol) 200.0 else 3.4,
+                                    normalMax = if (isUmol) 420.0 else 7.0
+                                )
+                            }
                             items(state.measurements, key = { it.id }) { measurement ->
                                 UricAcidCard(measurement) { selectedMeasurement = measurement; showDeleteDialog = true }
                             }

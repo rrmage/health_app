@@ -45,6 +45,7 @@
     <string name="common_start">Начало</string>
     <string name="common_time">Время</string>
     <string name="export_button">Экспорт в XML</string>
+    <string name="export_csv_button">Экспорт CSV-отчёта</string>
     <string name="export_import_about_body">• Экспорт создаёт XML-файл со всеми вашими данными\n• Импорт добавляет записи из XML без удаления текущих\n• Все данные проверяются перед импортом\n• Некорректные значения исправляются или пропускаются\n• Храните резервные копии в надёжном месте</string>
     <string name="export_import_about_title">Об экспорте и импорте</string>
     <string name="export_import_title">Экспорт / Импорт данных</string>
@@ -131,6 +132,12 @@
     <string name="settings_version">Монитор Здоровья v1.0</string>
     <string name="sound_default">Стандартный будильник</string>
     <string name="sound_silent">Без звука</string>
+    <string name="stats_avg_value">Среднее: %1$s %2$s</string>
+    <string name="stats_bp_avg">Среднее: %1$d/%2$d мм рт. ст.</string>
+    <string name="stats_bp_min_max_sys">Мин/Макс сист.: %1$d–%2$d</string>
+    <string name="stats_bp_pulse_am_pm">Пульс: %1$d уд/м • Утро: %2$d / Вечер: %3$d</string>
+    <string name="stats_min_max_value">Мин/Макс: %1$s–%2$s %3$s</string>
+    <string name="stats_normal_percent">Норма: %1$d%%</string>
     <string name="ua_add">Добавить мочевую кислоту</string>
     <string name="ua_hint">напр., 350</string>
     <string name="ua_level">Уровень мочевой кислоты</string>

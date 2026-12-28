@@ -12,7 +12,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.healthmonitor.R
 import com.healthmonitor.data.export.HealthReportGenerator
 import com.healthmonitor.data.model.BloodPressureMeasurement
 
@@ -39,12 +41,12 @@ fun BloodPressureStatsCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Avg: ${stats.avgSystolic.toInt()}/${stats.avgDiastolic.toInt()} mmHg",
+                    text = stringResource(R.string.stats_bp_avg, stats.avgSystolic.toInt(), stats.avgDiastolic.toInt()),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Text(
-                    text = "Normal: ${stats.normalPercent}%",
+                    text = stringResource(R.string.stats_normal_percent, stats.normalPercent),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (stats.normalPercent >= 70) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error
                 )
@@ -55,12 +57,12 @@ fun BloodPressureStatsCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Min/Max Sys: ${stats.minSystolic}–${stats.maxSystolic}",
+                    text = stringResource(R.string.stats_bp_min_max_sys, stats.minSystolic, stats.maxSystolic),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Text(
-                    text = "Pulse: ${stats.avgPulse.toInt()} bpm • AM: ${stats.morningCount} / PM: ${stats.eveningCount}",
+                    text = stringResource(R.string.stats_bp_pulse_am_pm, stats.avgPulse.toInt(), stats.morningCount, stats.eveningCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )

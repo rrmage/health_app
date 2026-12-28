@@ -52,9 +52,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val appSettingsViewModel: AppSettingsViewModel = hiltViewModel()
-
         setContent {
+            val appSettingsViewModel: AppSettingsViewModel = hiltViewModel()
             val themeMode by appSettingsViewModel.themeMode.collectAsState()
             val backgroundMode by appSettingsViewModel.backgroundMode.collectAsState()
             val languageCode by appSettingsViewModel.languageCode.collectAsState()

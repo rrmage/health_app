@@ -14,6 +14,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
 class DefaultHealthRepository @Inject constructor(

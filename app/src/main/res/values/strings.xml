@@ -119,6 +119,7 @@
     <string name="common_selected">Selected</string>
     <string name="ua_history_title">Uric Acid History</string>
     <string name="ua_no_data">No uric acid measurements yet</string>
+    <string name="ua_last">Last Uric Acid</string>
     <string name="ua_quick_action">Uric Acid</string>
     <string name="med_history_title">Medication Intake History</string>
     <string name="med_history_no_data">No medication intake records</string>

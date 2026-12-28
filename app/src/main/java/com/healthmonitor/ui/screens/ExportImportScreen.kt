@@ -230,45 +230,47 @@ fun ExportImportScreen(
                                 Text("Cancel")
                             }
                             Button(onClick = {
-                                pendingImportUri?.let { uri ->
-                                    try {
-                                        context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                                            val reader = InputStreamReader(inputStream, Charsets.UTF_8)
-                                            val importData = HealthDataImporter().import(reader)
-
-                                            // Insert into database
-                                            withContext(Dispatchers.IO) {
-                                                // Insert medications first, capturing new auto-generated IDs
-                                                val idMap = mutableMapOf<Long, Long>()
-                                                for ((index, med) in importData.medications.withIndex()) {
-                                                    val medToInsert = med.copy(id = 0) // let Room auto-generate
-                                                    val newId = database.medicationDao().insert(medToInsert)
-                                                    idMap[importData.medicationOriginalIds[index]] = newId
-                                                }
-
-                                                // Insert other measurements
-                                                importData.bloodPressure.forEach { database.bloodPressureDao().insert(it) }
-                                                importData.bloodSugar.forEach { database.bloodSugarDao().insert(it) }
-                                                importData.uricAcid.forEach { database.uricAcidDao().insert(it) }
-
-                                                // Re-map medication IDs in intakes before inserting
-                                                importData.intakes.forEach { intake ->
-                                                    val newMedId = idMap[intake.medicationId] ?: intake.medicationId
-                                                    database.medicationIntakeDao().insert(intake.copy(medicationId = newMedId))
-                                                }
-                                            }
-
-                                            reader.close()
-
-                                            importResult = "Import successful! ${importData.bloodPressure.size} BP, ${importData.bloodSugar.size} sugar, ${importData.medications.size} meds, ${importData.uricAcid.size} uric acid, ${importData.intakes.size} intakes added."
-                                        }
-                                    } catch (e: Exception) {
-                                        importResult = "Import failed: ${e.message}"
-                                    }
-                                }
+                                val uriToImport = pendingImportUri
                                 showImportConfirm = false
                                 validationResult = null
                                 pendingImportUri = null
+                                uriToImport?.let { uri ->
+                                    scope.launch {
+                                        try {
+                                            withContext(Dispatchers.IO) {
+                                                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                                                    val reader = InputStreamReader(inputStream, Charsets.UTF_8)
+                                                    val importData = HealthDataImporter().import(reader)
+
+                                                    // Insert medications first, capturing new auto-generated IDs
+                                                    val idMap = mutableMapOf<Long, Long>()
+                                                    for ((index, med) in importData.medications.withIndex()) {
+                                                        val medToInsert = med.copy(id = 0) // let Room auto-generate
+                                                        val newId = database.medicationDao().insert(medToInsert)
+                                                        idMap[importData.medicationOriginalIds[index]] = newId
+                                                    }
+
+                                                    // Insert other measurements
+                                                    importData.bloodPressure.forEach { database.bloodPressureDao().insert(it) }
+                                                    importData.bloodSugar.forEach { database.bloodSugarDao().insert(it) }
+                                                    importData.uricAcid.forEach { database.uricAcidDao().insert(it) }
+
+                                                    // Re-map medication IDs in intakes before inserting
+                                                    importData.intakes.forEach { intake ->
+                                                        val newMedId = idMap[intake.medicationId] ?: intake.medicationId
+                                                        database.medicationIntakeDao().insert(intake.copy(medicationId = newMedId))
+                                                    }
+
+                                                    reader.close()
+
+                                                    importResult = "Import successful! ${importData.bloodPressure.size} BP, ${importData.bloodSugar.size} sugar, ${importData.medications.size} meds, ${importData.uricAcid.size} uric acid, ${importData.intakes.size} intakes added."
+                                                }
+                                            }
+                                        } catch (e: Exception) {
+                                            importResult = "Import failed: ${e.message}"
+                                        }
+                                    }
+                                }
                             }) {
                                 Text("Confirm Import")
                             }

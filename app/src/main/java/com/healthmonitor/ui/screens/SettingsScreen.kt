@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.healthmonitor.R
 import com.healthmonitor.ui.theme.BackgroundOptions
 import com.healthmonitor.ui.theme.LanguageOptions
@@ -46,18 +47,18 @@ fun SettingsScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
-    var bpReminderEnabled by viewModel.bpReminderEnabled
-    var bpReminderTimes by viewModel.bpReminderTimes
-    var bpMeasurementsPerDay by viewModel.bpMeasurementsPerDay
-    var lowStockAlertEnabled by viewModel.lowStockAlertEnabled
-    var purchaseReminderEnabled by viewModel.purchaseReminderEnabled
-    var themeMode by viewModel.themeMode
-    var backgroundMode by viewModel.backgroundMode
-    var languageCode by viewModel.languageCode
-    var notificationSoundUri by viewModel.notificationSoundUri
-    var sugarReminderEnabled by viewModel.sugarReminderEnabled
-    var sugarMeasurementsPerDay by viewModel.sugarMeasurementsPerDay
-    var sugarReminderTimes by viewModel.sugarReminderTimes
+    val bpReminderEnabled = viewModel.bpReminderEnabled
+    val bpReminderTimes = viewModel.bpReminderTimes
+    val bpMeasurementsPerDay = viewModel.bpMeasurementsPerDay
+    val lowStockAlertEnabled = viewModel.lowStockAlertEnabled
+    val purchaseReminderEnabled = viewModel.purchaseReminderEnabled
+    val themeMode = viewModel.themeMode
+    val backgroundMode = viewModel.backgroundMode
+    val languageCode = viewModel.languageCode
+    val notificationSoundUri = viewModel.notificationSoundUri
+    val sugarReminderEnabled = viewModel.sugarReminderEnabled
+    val sugarMeasurementsPerDay = viewModel.sugarMeasurementsPerDay
+    val sugarReminderTimes = viewModel.sugarReminderTimes
     var showBackgroundDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showSoundDialog by remember { mutableStateOf(false) }
@@ -197,9 +198,9 @@ fun SettingsScreen(
             }
             // Medication Alerts Section
             SettingsSection(stringResource(R.string.settings_med_alerts)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.settings_low_stock)); Switch(checked = lowStockAlertEnabled, onCheckedChange = { lowStockAlertEnabled = it }) }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.settings_low_stock)); Switch(checked = lowStockAlertEnabled, onCheckedChange = { viewModel.updateLowStockAlertEnabled(it) }) }
                 Spacer(Modifier.height(16.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.settings_purchase)); Switch(checked = purchaseReminderEnabled, onCheckedChange = { purchaseReminderEnabled = it }) }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.settings_purchase)); Switch(checked = purchaseReminderEnabled, onCheckedChange = { viewModel.updatePurchaseReminderEnabled(it) }) }
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.settings_alerts_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -295,7 +296,7 @@ fun SettingsScreen(
     if (showBackgroundDialog) {
         BackgroundSelectionDialog(
             currentBackground = backgroundMode,
-            onBackgroundSelected = { backgroundMode = it; showBackgroundDialog = false },
+            onBackgroundSelected = { viewModel.updateBackgroundMode(it); showBackgroundDialog = false },
             onDismiss = { showBackgroundDialog = false }
         )
     }
@@ -303,7 +304,7 @@ fun SettingsScreen(
     if (showLanguageDialog) {
         LanguageSelectionDialog(
             currentLanguage = languageCode,
-            onLanguageSelected = { languageCode = it; showLanguageDialog = false },
+            onLanguageSelected = { viewModel.updateLanguageCode(it); showLanguageDialog = false },
             onDismiss = { showLanguageDialog = false }
         )
     }
@@ -311,7 +312,7 @@ fun SettingsScreen(
     if (showSoundDialog) {
         SoundSelectionDialog(
             currentSound = notificationSoundUri,
-            onSoundSelected = { notificationSoundUri = it; showSoundDialog = false },
+            onSoundSelected = { viewModel.updateNotificationSoundUri(it); showSoundDialog = false },
             onDismiss = { showSoundDialog = false }
         )
     }

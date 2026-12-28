@@ -5,13 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,7 +34,7 @@ class BloodSugarHistoryViewModel @Inject constructor(
 
     private fun loadAllMeasurements() {
         loadJob?.cancel()
-        loadJob = viewModelScope.launch(CoroutineStart.LAZY) {
+        loadJob = viewModelScope.launch {
             try {
                 repository.getAllBloodSugarMeasurements().collect { measurements ->
                     if (isActive) {
@@ -64,7 +62,7 @@ class BloodSugarHistoryViewModel @Inject constructor(
                 isRefreshing = true
             )
 
-            kotlinx.coroutines.delay(TimeUnit.MILLISECONDS, 400)
+            kotlinx.coroutines.delay(400L)
 
             loadAllMeasurements()
         }

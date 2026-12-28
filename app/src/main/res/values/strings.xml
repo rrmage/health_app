@@ -148,6 +148,12 @@
     <string name="bs_add_carbohydrate_units">Carbohydrate units</string>
 
     <!-- Add Uric Acid Screen -->
+    <string name="ua_add">Add Uric Acid</string>
+    <string name="ua_level">Uric Acid Level</string>
+    <string name="ua_hint">e.g., 350</string>
+    <string name="ua_normal_range">200-420 µmol/L normal range</string>
+    <string name="ua_note">Note (optional)</string>
+    <string name="ua_note_hint">e.g., Morning, Fasting</string>
 
     <!-- Settings Screen -->
     <string name="settings_blood_sugar_reminders">Blood Sugar Reminders</string>
@@ -162,4 +168,16 @@
 
     <!-- Common -->
     <string name="common_delete_short">Delete</string>
+    <string name="common_time">Time</string>
+    <string name="common_start">Start</string>
+    <string name="common_end">End</string>
+    <string name="common_select_date">Select date</string>
+    <string name="common_search">Search</string>
+    <string name="common_reset">Reset</string>
+    <string name="bp_search_by_date_time">Search by Date &amp; Time</string>
+    <string name="med_search_by_date_time">Search by Date &amp; Time</string>
+    <string name="med_history_empty">No medication intake records</string>
+    <string name="med_scheduled">Scheduled</string>
+    <string name="med_taken">Taken</string>
+    <string name="med_not_taken">Not taken</string>
 </resources>

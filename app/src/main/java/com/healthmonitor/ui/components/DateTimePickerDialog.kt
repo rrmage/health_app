@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.healthmonitor.R
-import java.text.SimpleDateFormat
+import com.healthmonitor.ui.utils.DateUtils
 import java.util.*
 
 @Composable
@@ -27,8 +27,8 @@ fun DateTimePickerDialog(
         title = { Text("Select Date and Time") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Date: ${SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(calendar.time)}")
-                Text("Time: ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(calendar.time)}")
+                Text("Date: ${DateUtils.formatShortDate(calendar.timeInMillis)}")
+                Text("Time: ${DateUtils.formatTime(calendar.timeInMillis)}")
                 Divider()
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

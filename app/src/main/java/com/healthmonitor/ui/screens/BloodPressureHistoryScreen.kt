@@ -134,12 +134,12 @@ fun BloodPressureHistoryScreen(
             // Results List
             when (val state = uiState) {
             is BloodPressureHistoryViewModel.UiState.Loading -> {
-                Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
             is BloodPressureHistoryViewModel.UiState.Success -> {
                 val isRefreshing = state.isRefreshing
                 if (state.measurements.isEmpty() && !isRefreshing) {
-                    Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.MonitorHeart, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(16.dp))
@@ -152,7 +152,7 @@ fun BloodPressureHistoryScreen(
                         onRefresh = { viewModel.refresh() }
                     ) {
                         LazyColumn(
-                            modifier = Modifier.padding(paddingValues).fillMaxSize(),
+                            modifier = Modifier.padding(paddingValues).fillMaxWeight(),
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -167,7 +167,7 @@ fun BloodPressureHistoryScreen(
                 }
             }
             is BloodPressureHistoryViewModel.UiState.Error -> {
-                Box(modifier = Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) { Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error) }
+                Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) { Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error) }
             }
         }
     }

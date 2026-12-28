@@ -9,6 +9,7 @@ import com.healthmonitor.ui.utils.ValidationResult
 import com.healthmonitor.ui.utils.Validator
 import com.healthmonitor.worker.AlarmScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AddEditMedicationViewModel @Inject constructor(
-    private val repository: HealthRepository
+    private val repository: HealthRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     sealed class UiState {
@@ -29,8 +31,6 @@ class AddEditMedicationViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Idle)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
-
-    var context: Context? = null
 
     fun loadMedication(id: Long) {
         viewModelScope.launch {
@@ -100,14 +100,12 @@ class AddEditMedicationViewModel @Inject constructor(
                 repository.insertMedication(medication)
 
                 // Schedule alarm immediately after saving
-                context?.let { ctx ->
-                    if (reminderEnabled && reminderTimes.isNotEmpty()) {
-                        AlarmScheduler.scheduleMedicationAlarm(ctx, medication)
-                        android.util.Log.d("AddEditMedicationViewModel", "Alarm scheduled for ${medication.name}")
-                    } else {
-                        AlarmScheduler.cancelMedicationAlarm(ctx, medication.id)
-                        android.util.Log.d("AddEditMedicationViewModel", "Alarm cancelled for ${medication.name}")
-                    }
+                if (reminderEnabled && reminderTimes.isNotEmpty()) {
+                    AlarmScheduler.scheduleMedicationAlarm(context, medication)
+                    android.util.Log.d("AddEditMedicationViewModel", "Alarm scheduled for ${medication.name}")
+                } else {
+                    AlarmScheduler.cancelMedicationAlarm(context, medication.id)
+                    android.util.Log.d("AddEditMedicationViewModel", "Alarm cancelled for ${medication.name}")
                 }
 
                 _uiState.value = UiState.Saved

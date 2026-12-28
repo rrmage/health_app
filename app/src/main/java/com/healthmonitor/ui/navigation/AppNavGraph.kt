@@ -87,7 +87,6 @@ fun AppNavGraph(
 
         composable("add_medication") {
             val viewModel: AddEditMedicationViewModel = hiltViewModel()
-            viewModel.context = navController.context
             AddEditMedicationScreen(
                 medicationId = null,
                 onSaveClick = { navController.popBackStack("medications", false) },
@@ -102,7 +101,6 @@ fun AppNavGraph(
         ) { backStackEntry ->
             val medicationId = backStackEntry.arguments?.getLong("id")
             val viewModel: AddEditMedicationViewModel = hiltViewModel()
-            viewModel.context = navController.context
             AddEditMedicationScreen(
                 medicationId = medicationId,
                 onSaveClick = { navController.popBackStack("medications", false) },

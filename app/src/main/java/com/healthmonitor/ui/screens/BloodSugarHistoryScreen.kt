@@ -135,6 +135,15 @@ fun BloodSugarCard(measurement: BloodSugarMeasurement, onDeleteClick: () -> Unit
                     Text(stringResource(R.string.bs_glucose_unit), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(typeLabel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (measurement.medicationNote.isNotBlank()) {
+                    Text("Medication: ${measurement.medicationNote}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (measurement.foodNote.isNotBlank()) {
+                    Text("Food: ${measurement.foodNote}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (measurement.breadUnits > 0) {
+                    Text("${stringResource(R.string.bs_add_bread_units)}: ${measurement.breadUnits}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (measurement.note.isNotBlank()) {
                     Text(measurement.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -1,0 +1,5 @@
+{
+  "name": "Health Monitor",
+  "description": "Track blood pressure, blood sugar, and medications with stock alerts, daily intake schedules, reminders, and XML export/import.",
+  "requestFramePermissions": []
+}

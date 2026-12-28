@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    @apply antialiased selection:bg-[#6200EE]/20 selection:text-[#3700B3] dark:selection:bg-[#BB86FC]/30 dark:selection:text-white;
+  }
+}
+
+.bg-mode-gradient {
+  background-image: linear-gradient(155deg, #f5f3ff 0%, #f0fdfa 52%, #f8fafc 100%);
+}
+.dark .bg-mode-gradient {
+  background-image: linear-gradient(155deg, #12101e 0%, #0f1b1d 55%, #0f1117 100%);
+}
+
+.bg-mode-grid {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(to right, rgba(98, 0, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(98, 0, 238, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .bg-mode-grid {
+  background-color: #0e1016;
+  background-image:
+    linear-gradient(to right, rgba(187, 134, 252, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(187, 134, 252, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-mode-warm {
+  background-color: #fdfaf6;
+}
+.dark .bg-mode-warm {
+  background-color: #161311;
+}

@@ -190,6 +190,25 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
 
 val MIGRATION_15_16 = object : Migration(15, 16) {
     override fun migrate(db: SupportSQLiteDatabase) {
+        // Ensure app_settings table exists before adding column
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS app_settings (
+                id INTEGER PRIMARY KEY NOT NULL,
+                bpReminderEnabled INTEGER NOT NULL DEFAULT 1,
+                bpReminderTimes TEXT NOT NULL DEFAULT '08:00',
+                bpMeasurementsPerDay INTEGER NOT NULL DEFAULT 1,
+                lowStockAlertEnabled INTEGER NOT NULL DEFAULT 1,
+                purchaseReminderEnabled INTEGER NOT NULL DEFAULT 1,
+                themeMode TEXT NOT NULL DEFAULT 'SYSTEM',
+                backgroundMode TEXT NOT NULL DEFAULT 'GRADIENT_BLUE_PURPLE',
+                languageCode TEXT NOT NULL DEFAULT 'system',
+                notificationSoundUri TEXT NOT NULL DEFAULT 'default',
+                sugarReminderEnabled INTEGER NOT NULL DEFAULT 1,
+                sugarReminderTimes TEXT NOT NULL DEFAULT '08:00',
+                sugarMeasurementsPerDay INTEGER NOT NULL DEFAULT 1,
+                cycleTrackerEnabled INTEGER NOT NULL DEFAULT 0
+            )
+        """)
         db.addColumnIfNotExists("app_settings", "cycleTrackerEnabled", "INTEGER NOT NULL DEFAULT 0")
     }
 }
@@ -237,7 +256,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "health_monitor_database"
                 )
-                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
+                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

@@ -101,9 +101,11 @@ d:\AndroidSdk\platform-tools\adb.exe shell am start -n "com.healthmonitor/.MainA
 - Виджет на рабочий стол (`HealthSummaryWidgetProvider` с последними BP/сахар/вес и быстрыми кнопками).
 - Синхронизация с Health Connect: разрешения в манифесте, rationale-активити, `HealthConnectManager`, экспорт/импорт BP/сахара/веса в `ExportImportScreen`.
 - Стабилизация: будильники и `BootReceiver`, навигация после сохранения, экспорт/импорт веса и расписаний лекарств, PBKDF2 для PIN, backup-исключения, локализация уведомлений.
+- Новые метрики: температура тела, SpO₂ (с пульсом), холестерин (общий, LDL, HDL, триглицериды) — модели, DAO, `MIGRATION_13_14` (БД v14), экраны добавления/истории, плитки на `HomeScreen`, XML-экспорт/импорт (v1.2), дедупликация, CSV/PDF, 5 локалей.
+- Unit-тесты: 102 теста в 12 наборах, 0 failures.
 
 Осталось в backlog:
-- Новые метрики: температура, SpO₂, холестерин.
+- Аналитика и тренды, adherence, UX-улучшения (см. `IMPROVEMENT_PLAN.md`).
 - Миграции API: `Theme.kt` (`enableEdgeToEdge()`, `LocaleManager`), `PullToRefreshBox`.
 - Мелкая чистка: `HealthReportGenerator.kt:272`, неиспользуемый `pdfExportLauncher` в `ExportImportScreen`, индикатор прогресса импорта XML.
 

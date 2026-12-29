@@ -1,8 +1,11 @@
 package com.healthmonitor.data.export
 
 import org.kxml2.io.KXmlParser
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -29,7 +32,10 @@ data class ImportData(
     val medicationOriginalIds: List<Long>,
     val uricAcid: List<UricAcidMeasurement>,
     val intakes: List<MedicationIntake>,
-    val weight: List<WeightMeasurement> = emptyList()
+    val weight: List<WeightMeasurement> = emptyList(),
+    val temperature: List<BodyTemperatureMeasurement> = emptyList(),
+    val bloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
+    val cholesterol: List<CholesterolMeasurement> = emptyList()
 )
 
 class HealthDataImporter {
@@ -53,10 +59,19 @@ class HealthDataImporter {
         val uricAcid = mutableListOf<UricAcidMeasurement>()
         val intakes = mutableListOf<MedicationIntake>()
         val weight = mutableListOf<WeightMeasurement>()
+        val temperature = mutableListOf<BodyTemperatureMeasurement>()
+        val bloodOxygen = mutableListOf<BloodOxygenMeasurement>()
+        val cholesterol = mutableListOf<CholesterolMeasurement>()
 
-        readHealthData(parser, bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes, weight)
+        readHealthData(
+            parser, bloodPressure, bloodSugar, medications, medicationOriginalIds,
+            uricAcid, intakes, weight, temperature, bloodOxygen, cholesterol
+        )
 
-        return ImportData(bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes, weight)
+        return ImportData(
+            bloodPressure, bloodSugar, medications, medicationOriginalIds,
+            uricAcid, intakes, weight, temperature, bloodOxygen, cholesterol
+        )
     }
 
     fun validate(reader: Reader): ValidationResult {
@@ -78,8 +93,8 @@ class HealthDataImporter {
 
             // Check version
             val version = parser.getAttributeValue(null, "version")
-            if (version != "1.0" && version != "1.1") {
-                warnings.add("Unknown version: $version (expected 1.0 or 1.1)")
+            if (version != "1.0" && version != "1.1" && version != "1.2") {
+                warnings.add("Unknown version: $version (expected 1.0, 1.1 or 1.2)")
             }
 
             // Validate structure
@@ -96,6 +111,9 @@ class HealthDataImporter {
                     "UricAcidMeasurements" -> validateUricAcid(parser)
                     "MedicationIntakes" -> validateIntakes(parser)
                     "WeightMeasurements" -> validateWeight(parser)
+                    "BodyTemperatureMeasurements" -> validateBodyTemperature(parser)
+                    "BloodOxygenMeasurements" -> validateBloodOxygen(parser)
+                    "CholesterolMeasurements" -> validateCholesterol(parser)
                     else -> skip(parser)
                 }
             }
@@ -115,7 +133,10 @@ class HealthDataImporter {
         medicationOriginalIds: MutableList<Long>,
         uricAcid: MutableList<UricAcidMeasurement>,
         intakes: MutableList<MedicationIntake>,
-        weight: MutableList<WeightMeasurement>
+        weight: MutableList<WeightMeasurement>,
+        temperature: MutableList<BodyTemperatureMeasurement>,
+        bloodOxygen: MutableList<BloodOxygenMeasurement>,
+        cholesterol: MutableList<CholesterolMeasurement>
     ) {
         parser.require(XmlPullParser.START_TAG, null, "HealthData")
 
@@ -132,6 +153,9 @@ class HealthDataImporter {
                 "UricAcidMeasurements" -> readUricAcid(parser, uricAcid)
                 "MedicationIntakes" -> readIntakes(parser, intakes)
                 "WeightMeasurements" -> readWeight(parser, weight)
+                "BodyTemperatureMeasurements" -> readBodyTemperature(parser, temperature)
+                "BloodOxygenMeasurements" -> readBloodOxygen(parser, bloodOxygen)
+                "CholesterolMeasurements" -> readCholesterol(parser, cholesterol)
                 else -> skip(parser)
             }
         }
@@ -581,6 +605,243 @@ class HealthDataImporter {
         return WeightMeasurement(
             weightKg = weightKg,
             heightCm = heightCm,
+            timestamp = timestamp,
+            note = note
+        )
+    }
+
+    private fun validateBodyTemperature(parser: XmlPullParser) {
+        parser.require(XmlPullParser.START_TAG, null, "BodyTemperatureMeasurements")
+        var count = 0
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                count++
+                var depth = 1
+                while (depth > 0) {
+                    parser.next()
+                    if (parser.eventType == XmlPullParser.START_TAG) depth++
+                    if (parser.eventType == XmlPullParser.END_TAG) depth--
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "BodyTemperatureMeasurements") {
+                break
+            }
+        }
+
+        warnings.add("Found $count body temperature measurements")
+        parser.require(XmlPullParser.END_TAG, null, "BodyTemperatureMeasurements")
+    }
+
+    private fun validateBloodOxygen(parser: XmlPullParser) {
+        parser.require(XmlPullParser.START_TAG, null, "BloodOxygenMeasurements")
+        var count = 0
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                count++
+                var depth = 1
+                while (depth > 0) {
+                    parser.next()
+                    if (parser.eventType == XmlPullParser.START_TAG) depth++
+                    if (parser.eventType == XmlPullParser.END_TAG) depth--
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "BloodOxygenMeasurements") {
+                break
+            }
+        }
+
+        warnings.add("Found $count blood oxygen measurements")
+        parser.require(XmlPullParser.END_TAG, null, "BloodOxygenMeasurements")
+    }
+
+    private fun validateCholesterol(parser: XmlPullParser) {
+        parser.require(XmlPullParser.START_TAG, null, "CholesterolMeasurements")
+        var count = 0
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                count++
+                var depth = 1
+                while (depth > 0) {
+                    parser.next()
+                    if (parser.eventType == XmlPullParser.START_TAG) depth++
+                    if (parser.eventType == XmlPullParser.END_TAG) depth--
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "CholesterolMeasurements") {
+                break
+            }
+        }
+
+        warnings.add("Found $count cholesterol measurements")
+        parser.require(XmlPullParser.END_TAG, null, "CholesterolMeasurements")
+    }
+
+    private fun readBodyTemperature(parser: XmlPullParser, list: MutableList<BodyTemperatureMeasurement>) {
+        parser.require(XmlPullParser.START_TAG, null, "BodyTemperatureMeasurements")
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                list.add(readBodyTemperatureMeasurement(parser))
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "BodyTemperatureMeasurements") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "BodyTemperatureMeasurements")
+    }
+
+    private fun readBodyTemperatureMeasurement(parser: XmlPullParser): BodyTemperatureMeasurement {
+        parser.require(XmlPullParser.START_TAG, null, "Measurement")
+
+        var temperatureC = 0.0
+        var timestamp = 0L
+        var note = ""
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG) {
+                when (parser.name) {
+                    "TemperatureC" -> temperatureC = readDoubleTag(parser)
+                    "Timestamp" -> timestamp = readLongTag(parser)
+                    "Note" -> note = readStringTag(parser)
+                    else -> skip(parser)
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "Measurement") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "Measurement")
+
+        if (temperatureC < 30.0 || temperatureC > 45.0) {
+            warnings.add("Invalid temperature value: $temperatureC")
+            temperatureC = temperatureC.coerceIn(30.0, 45.0)
+        }
+
+        return BodyTemperatureMeasurement(
+            temperatureC = temperatureC,
+            timestamp = timestamp,
+            note = note
+        )
+    }
+
+    private fun readBloodOxygen(parser: XmlPullParser, list: MutableList<BloodOxygenMeasurement>) {
+        parser.require(XmlPullParser.START_TAG, null, "BloodOxygenMeasurements")
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                list.add(readBloodOxygenMeasurement(parser))
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "BloodOxygenMeasurements") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "BloodOxygenMeasurements")
+    }
+
+    private fun readBloodOxygenMeasurement(parser: XmlPullParser): BloodOxygenMeasurement {
+        parser.require(XmlPullParser.START_TAG, null, "Measurement")
+
+        var spo2Percent = 0
+        var pulse = 0
+        var timestamp = 0L
+        var note = ""
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG) {
+                when (parser.name) {
+                    "Spo2Percent" -> spo2Percent = readIntTag(parser)
+                    "Pulse" -> pulse = readIntTag(parser)
+                    "Timestamp" -> timestamp = readLongTag(parser)
+                    "Note" -> note = readStringTag(parser)
+                    else -> skip(parser)
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "Measurement") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "Measurement")
+
+        if (spo2Percent < 50 || spo2Percent > 100) {
+            warnings.add("Invalid SpO2 value: $spo2Percent")
+            spo2Percent = spo2Percent.coerceIn(50, 100)
+        }
+        if (pulse != 0 && (pulse < 30 || pulse > 250)) {
+            warnings.add("Invalid pulse value: $pulse")
+            pulse = pulse.coerceIn(30, 250)
+        }
+
+        return BloodOxygenMeasurement(
+            spo2Percent = spo2Percent,
+            pulse = pulse,
+            timestamp = timestamp,
+            note = note
+        )
+    }
+
+    private fun readCholesterol(parser: XmlPullParser, list: MutableList<CholesterolMeasurement>) {
+        parser.require(XmlPullParser.START_TAG, null, "CholesterolMeasurements")
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                list.add(readCholesterolMeasurement(parser))
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "CholesterolMeasurements") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "CholesterolMeasurements")
+    }
+
+    private fun readCholesterolMeasurement(parser: XmlPullParser): CholesterolMeasurement {
+        parser.require(XmlPullParser.START_TAG, null, "Measurement")
+
+        var totalCholesterol = 0.0
+        var ldl = 0.0
+        var hdl = 0.0
+        var triglycerides = 0.0
+        var timestamp = 0L
+        var note = ""
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG) {
+                when (parser.name) {
+                    "TotalCholesterol" -> totalCholesterol = readDoubleTag(parser)
+                    "Ldl" -> ldl = readDoubleTag(parser)
+                    "Hdl" -> hdl = readDoubleTag(parser)
+                    "Triglycerides" -> triglycerides = readDoubleTag(parser)
+                    "Timestamp" -> timestamp = readLongTag(parser)
+                    "Note" -> note = readStringTag(parser)
+                    else -> skip(parser)
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "Measurement") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "Measurement")
+
+        if (totalCholesterol < 0.5 || totalCholesterol > 20.0) {
+            warnings.add("Invalid total cholesterol value: $totalCholesterol")
+            totalCholesterol = totalCholesterol.coerceIn(0.5, 20.0)
+        }
+        fun clampFraction(value: Double, label: String): Double {
+            return if (value < 0.0 || value > 20.0) {
+                warnings.add("Invalid $label value: $value")
+                value.coerceIn(0.0, 20.0)
+            } else {
+                value
+            }
+        }
+        ldl = clampFraction(ldl, "LDL")
+        hdl = clampFraction(hdl, "HDL")
+        triglycerides = clampFraction(triglycerides, "triglycerides")
+
+        return CholesterolMeasurement(
+            totalCholesterol = totalCholesterol,
+            ldl = ldl,
+            hdl = hdl,
+            triglycerides = triglycerides,
             timestamp = timestamp,
             note = note
         )

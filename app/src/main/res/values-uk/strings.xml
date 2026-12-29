@@ -164,7 +164,7 @@
     <string name="csv_export_failed">Помилка експорту CSV: %1$s</string>
     <string name="validation_failed">Помилка валідації:\n%1$s</string>
     <string name="import_failed">Помилка імпорту: %1$s</string>
-    <string name="import_success">Імпорт успішний! %1$d тиску, %2$d цукру, %3$d ліків, %4$d сечової кислоти, %5$d прийомів, %6$d ваги додано (%7$d дублікатів пропущено).</string>
+    <string name="import_success">Імпорт успішний! Додано: тиск — %1$d, цукор — %2$d, ліки — %3$d, сечова кислота — %4$d, прийоми — %5$d, вага — %6$d, температура — %7$d, SpO₂ — %8$d, холестерин — %9$d (пропущено дублікатів: %10$d).</string>
     <string name="import_item_prefix">•</string>
     <string name="stats_bp_avg">Середнє: %1$d/%2$d мм рт. ст.</string>
     <string name="stats_normal_percent">Норма: %1$d%%</string>
@@ -285,4 +285,58 @@
     <string name="health_connect_rationale_title">Доступ до Health Connect</string>
     <string name="health_connect_rationale_body">Health Monitor читає та записує показники тиску, цукру й ваги в Health Connect лише під час експорту або імпорту. Ваші дані залишаються під вашим контролем і не надсилаються на наші сервери.</string>
     <string name="health_connect_rationale_close">Закрити</string>
+
+    <!-- Body Temperature -->
+    <string name="temperature_title">Температура тіла</string>
+    <string name="temperature_add">Додати температуру</string>
+    <string name="temperature_history_title">Історія температури</string>
+    <string name="temperature_level_label">Температура, °C</string>
+    <string name="temperature_hint">наприклад, 36.6</string>
+    <string name="temperature_normal_range">36.0–37.3 °C — норма</string>
+    <string name="temperature_note_label">Нотатка (необов\'язково)</string>
+    <string name="temperature_note_hint">наприклад, Ранок, Після хвороби</string>
+    <string name="temperature_no_data">Записів температури ще немає</string>
+    <string name="temperature_last">Остання температура</string>
+    <string name="temperature_unit">°C</string>
+
+    <!-- Blood Oxygen (SpO2) -->
+    <string name="oxygen_title">Кисень у крові (SpO₂)</string>
+    <string name="oxygen_add">Додати SpO₂</string>
+    <string name="oxygen_history_title">Історія SpO₂</string>
+    <string name="oxygen_level_label">SpO₂, %</string>
+    <string name="oxygen_hint">наприклад, 98</string>
+    <string name="oxygen_pulse_label">Пульс, уд/хв (необов\'язково)</string>
+    <string name="oxygen_normal_range">95–100% — норма</string>
+    <string name="oxygen_note_label">Нотатка (необов\'язково)</string>
+    <string name="oxygen_note_hint">наприклад, У спокої, Після навантаження</string>
+    <string name="oxygen_no_data">Записів SpO₂ ще немає</string>
+    <string name="oxygen_last">Останній SpO₂</string>
+    <string name="oxygen_unit">%</string>
+
+    <!-- Cholesterol -->
+    <string name="cholesterol_title">Холестерин</string>
+    <string name="cholesterol_add">Додати холестерин</string>
+    <string name="cholesterol_history_title">Історія холестерину</string>
+    <string name="cholesterol_total_label">Загальний холестерин, ммоль/л</string>
+    <string name="cholesterol_hint">наприклад, 4.8</string>
+    <string name="cholesterol_ldl_label">ЛПНЩ (LDL), ммоль/л (необов\'язково)</string>
+    <string name="cholesterol_hdl_label">ЛПВЩ (HDL), ммоль/л (необов\'язково)</string>
+    <string name="cholesterol_triglycerides_label">Тригліцериди, ммоль/л (необов\'язково)</string>
+    <string name="cholesterol_normal_range">Нижче 5.2 ммоль/л — норма</string>
+    <string name="cholesterol_note_label">Нотатка (необов\'язково)</string>
+    <string name="cholesterol_note_hint">наприклад, Натще, Назва лабораторії</string>
+    <string name="cholesterol_no_data">Записів холестерину ще немає</string>
+    <string name="cholesterol_last">Останній холестерин</string>
+    <string name="cholesterol_unit">ммоль/л</string>
+    <string name="cholesterol_ldl_short">ЛПНЩ %1$s</string>
+    <string name="cholesterol_hdl_short">ЛПВЩ %1$s</string>
+    <string name="cholesterol_tg_short">ТГ %1$s</string>
+
+    <!-- PDF report sections for new metrics -->
+    <string name="pdf_temperature_section">6. Температура тіла</string>
+    <string name="pdf_temperature_reading">%1$s — %2$s °C</string>
+    <string name="pdf_oxygen_section">7. Кисень у крові (SpO₂)</string>
+    <string name="pdf_oxygen_reading">%1$s — %2$d%% (пульс %3$d уд/хв)</string>
+    <string name="pdf_cholesterol_section">8. Холестерин</string>
+    <string name="pdf_cholesterol_reading">%1$s — загальний %2$s ммоль/л (ЛПНЩ %3$s, ЛПВЩ %4$s, ТГ %5$s)</string>
 </resources>

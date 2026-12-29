@@ -274,4 +274,62 @@ class HealthDataImporterTest {
         assertEquals(6000L, imported.weight[0].timestamp)
         assertEquals("Check", imported.weight[0].note)
     }
+
+    @Test
+    fun `export and import round trips temperature blood oxygen and cholesterol`() {
+        val exporter = HealthDataExporter()
+        val writer = StringWriter()
+        val temperature = listOf(
+            com.healthmonitor.data.model.BodyTemperatureMeasurement(
+                temperatureC = 37.4, timestamp = 7000L, note = "Evening"
+            )
+        )
+        val oxygen = listOf(
+            com.healthmonitor.data.model.BloodOxygenMeasurement(
+                spo2Percent = 96, pulse = 68, timestamp = 8000L, note = "Rest"
+            )
+        )
+        val cholesterol = listOf(
+            com.healthmonitor.data.model.CholesterolMeasurement(
+                totalCholesterol = 5.4, ldl = 3.4, hdl = 1.1, triglycerides = 1.7,
+                timestamp = 9000L, note = "Lab"
+            )
+        )
+
+        exporter.export(
+            bloodPressure = emptyList(),
+            bloodSugar = emptyList(),
+            medications = emptyList(),
+            uricAcid = emptyList(),
+            intakes = emptyList(),
+            writer = writer,
+            temperature = temperature,
+            bloodOxygen = oxygen,
+            cholesterol = cholesterol
+        )
+
+        val xml = writer.toString()
+        val validation = HealthDataImporter().validate(StringReader(xml))
+        assertTrue(validation.isValid)
+
+        val imported = HealthDataImporter().import(StringReader(xml))
+        assertEquals(1, imported.temperature.size)
+        assertEquals(37.4, imported.temperature[0].temperatureC, 0.001)
+        assertEquals(7000L, imported.temperature[0].timestamp)
+        assertEquals("Evening", imported.temperature[0].note)
+
+        assertEquals(1, imported.bloodOxygen.size)
+        assertEquals(96, imported.bloodOxygen[0].spo2Percent)
+        assertEquals(68, imported.bloodOxygen[0].pulse)
+        assertEquals(8000L, imported.bloodOxygen[0].timestamp)
+        assertEquals("Rest", imported.bloodOxygen[0].note)
+
+        assertEquals(1, imported.cholesterol.size)
+        assertEquals(5.4, imported.cholesterol[0].totalCholesterol, 0.001)
+        assertEquals(3.4, imported.cholesterol[0].ldl, 0.001)
+        assertEquals(1.1, imported.cholesterol[0].hdl, 0.001)
+        assertEquals(1.7, imported.cholesterol[0].triglycerides, 0.001)
+        assertEquals(9000L, imported.cholesterol[0].timestamp)
+        assertEquals("Lab", imported.cholesterol[0].note)
+    }
 }

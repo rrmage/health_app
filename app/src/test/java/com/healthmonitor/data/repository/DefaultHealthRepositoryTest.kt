@@ -1,15 +1,21 @@
 package com.healthmonitor.data.repository
 
+import com.healthmonitor.data.local.BloodOxygenDao
 import com.healthmonitor.data.local.BloodPressureDao
 import com.healthmonitor.data.local.BloodSugarDao
+import com.healthmonitor.data.local.BodyTemperatureDao
+import com.healthmonitor.data.local.CholesterolDao
 import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.local.MedicationIntakeDao
 import com.healthmonitor.data.local.SettingsDao
 import com.healthmonitor.data.local.UricAcidDao
 import com.healthmonitor.data.local.WeightMeasurementDao
 import com.healthmonitor.data.model.AppSettings
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -35,6 +41,9 @@ class DefaultHealthRepositoryTest {
     private lateinit var medicationIntakeDao: MedicationIntakeDao
     private lateinit var settingsDao: SettingsDao
     private lateinit var weightMeasurementDao: WeightMeasurementDao
+    private lateinit var bodyTemperatureDao: BodyTemperatureDao
+    private lateinit var bloodOxygenDao: BloodOxygenDao
+    private lateinit var cholesterolDao: CholesterolDao
     private lateinit var repository: DefaultHealthRepository
 
     @Before
@@ -46,12 +55,18 @@ class DefaultHealthRepositoryTest {
         medicationIntakeDao = mock()
         settingsDao = mock()
         weightMeasurementDao = mock()
+        bodyTemperatureDao = mock()
+        bloodOxygenDao = mock()
+        cholesterolDao = mock()
 
         repository = DefaultHealthRepository(
             bloodPressureDao = bloodPressureDao,
             bloodSugarDao = bloodSugarDao,
             uricAcidDao = uricAcidDao,
             weightMeasurementDao = weightMeasurementDao,
+            bodyTemperatureDao = bodyTemperatureDao,
+            bloodOxygenDao = bloodOxygenDao,
+            cholesterolDao = cholesterolDao,
             medicationDao = medicationDao,
             medicationIntakeDao = medicationIntakeDao,
             settingsDao = settingsDao
@@ -258,5 +273,53 @@ class DefaultHealthRepositoryTest {
 
         assertEquals(1, result.size)
         assertTrue(result.first().isTaken)
+    }
+
+    @Test
+    fun `body temperature methods delegate to dao`() = runTest {
+        val measurement = BodyTemperatureMeasurement(temperatureC = 36.8, timestamp = 1000L, note = "Morning")
+        whenever(bodyTemperatureDao.insert(measurement)).thenReturn(11L)
+        whenever(bodyTemperatureDao.getAllMeasurements()).thenReturn(flowOf(listOf(measurement)))
+
+        val id = runBlocking { repository.insertBodyTemperatureMeasurement(measurement) }
+        val list = runBlocking { repository.getAllBodyTemperatureMeasurements().first() }
+        runBlocking { repository.deleteBodyTemperatureMeasurement(measurement) }
+
+        assertEquals(11L, id)
+        assertEquals(1, list.size)
+        assertEquals(36.8, list.first().temperatureC, 0.001)
+        org.mockito.kotlin.verify(bodyTemperatureDao).delete(measurement)
+    }
+
+    @Test
+    fun `blood oxygen methods delegate to dao`() = runTest {
+        val measurement = BloodOxygenMeasurement(spo2Percent = 98, pulse = 72, timestamp = 1000L)
+        whenever(bloodOxygenDao.insert(measurement)).thenReturn(12L)
+        whenever(bloodOxygenDao.getAllMeasurements()).thenReturn(flowOf(listOf(measurement)))
+
+        val id = runBlocking { repository.insertBloodOxygenMeasurement(measurement) }
+        val list = runBlocking { repository.getAllBloodOxygenMeasurements().first() }
+        runBlocking { repository.deleteBloodOxygenMeasurement(measurement) }
+
+        assertEquals(12L, id)
+        assertEquals(98, list.first().spo2Percent)
+        assertEquals(72, list.first().pulse)
+        org.mockito.kotlin.verify(bloodOxygenDao).delete(measurement)
+    }
+
+    @Test
+    fun `cholesterol methods delegate to dao`() = runTest {
+        val measurement = CholesterolMeasurement(totalCholesterol = 4.8, ldl = 2.9, hdl = 1.3, triglycerides = 1.1, timestamp = 1000L)
+        whenever(cholesterolDao.insert(measurement)).thenReturn(13L)
+        whenever(cholesterolDao.getAllMeasurements()).thenReturn(flowOf(listOf(measurement)))
+
+        val id = runBlocking { repository.insertCholesterolMeasurement(measurement) }
+        val list = runBlocking { repository.getAllCholesterolMeasurements().first() }
+        runBlocking { repository.deleteCholesterolMeasurement(measurement) }
+
+        assertEquals(13L, id)
+        assertEquals(4.8, list.first().totalCholesterol, 0.001)
+        assertEquals(2.9, list.first().ldl, 0.001)
+        org.mockito.kotlin.verify(cholesterolDao).delete(measurement)
     }
 }

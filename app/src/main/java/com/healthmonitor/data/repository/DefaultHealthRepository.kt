@@ -2,16 +2,22 @@ package com.healthmonitor.data.repository
 
 import android.content.Context
 import com.healthmonitor.data.local.AppDatabase
+import com.healthmonitor.data.local.BloodOxygenDao
 import com.healthmonitor.data.local.BloodPressureDao
 import com.healthmonitor.data.local.BloodSugarDao
+import com.healthmonitor.data.local.BodyTemperatureDao
+import com.healthmonitor.data.local.CholesterolDao
 import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.local.MedicationIntakeDao
 import com.healthmonitor.data.local.SettingsDao
 import com.healthmonitor.data.local.UricAcidDao
 import com.healthmonitor.data.local.WeightMeasurementDao
 import com.healthmonitor.data.model.AppSettings
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -24,6 +30,9 @@ class DefaultHealthRepository @Inject constructor(
     private val bloodSugarDao: BloodSugarDao,
     private val uricAcidDao: UricAcidDao,
     private val weightMeasurementDao: WeightMeasurementDao,
+    private val bodyTemperatureDao: BodyTemperatureDao,
+    private val bloodOxygenDao: BloodOxygenDao,
+    private val cholesterolDao: CholesterolDao,
     private val medicationDao: MedicationDao,
     private val medicationIntakeDao: MedicationIntakeDao,
     private val settingsDao: SettingsDao
@@ -91,6 +100,33 @@ class DefaultHealthRepository @Inject constructor(
 
     override suspend fun deleteWeightMeasurement(measurement: WeightMeasurement) =
         weightMeasurementDao.delete(measurement)
+
+    override fun getAllBodyTemperatureMeasurements(): Flow<List<BodyTemperatureMeasurement>> =
+        bodyTemperatureDao.getAllMeasurements()
+
+    override suspend fun insertBodyTemperatureMeasurement(measurement: BodyTemperatureMeasurement): Long =
+        bodyTemperatureDao.insert(measurement)
+
+    override suspend fun deleteBodyTemperatureMeasurement(measurement: BodyTemperatureMeasurement) =
+        bodyTemperatureDao.delete(measurement)
+
+    override fun getAllBloodOxygenMeasurements(): Flow<List<BloodOxygenMeasurement>> =
+        bloodOxygenDao.getAllMeasurements()
+
+    override suspend fun insertBloodOxygenMeasurement(measurement: BloodOxygenMeasurement): Long =
+        bloodOxygenDao.insert(measurement)
+
+    override suspend fun deleteBloodOxygenMeasurement(measurement: BloodOxygenMeasurement) =
+        bloodOxygenDao.delete(measurement)
+
+    override fun getAllCholesterolMeasurements(): Flow<List<CholesterolMeasurement>> =
+        cholesterolDao.getAllMeasurements()
+
+    override suspend fun insertCholesterolMeasurement(measurement: CholesterolMeasurement): Long =
+        cholesterolDao.insert(measurement)
+
+    override suspend fun deleteCholesterolMeasurement(measurement: CholesterolMeasurement) =
+        cholesterolDao.delete(measurement)
 
     override fun getAllMedications(): Flow<List<Medication>> =
         medicationDao.getAllMedications()

@@ -1,7 +1,10 @@
 package com.healthmonitor.data.export
 
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.data.model.WeightMeasurement
@@ -64,5 +67,36 @@ class HealthReportGeneratorTest {
         assertTrue(output.contains("Medication"))
         assertTrue(output.contains("Weight,"))
         assertTrue(output.contains("72.5"))
+    }
+
+    @Test
+    fun `exportCsv includes temperature blood oxygen and cholesterol rows`() {
+        val writer = StringWriter()
+        val temperature = listOf(BodyTemperatureMeasurement(temperatureC = 36.7, timestamp = 1705302000000L))
+        val oxygen = listOf(BloodOxygenMeasurement(spo2Percent = 98, pulse = 72, timestamp = 1705302000000L))
+        val cholesterol = listOf(
+            CholesterolMeasurement(
+                totalCholesterol = 4.8, ldl = 2.9, hdl = 1.3, triglycerides = 1.1,
+                timestamp = 1705302000000L
+            )
+        )
+
+        HealthReportGenerator.exportCsv(
+            bloodPressure = emptyList(),
+            bloodSugar = emptyList(),
+            uricAcid = emptyList(),
+            medications = emptyList(),
+            writer = writer,
+            temperature = temperature,
+            bloodOxygen = oxygen,
+            cholesterol = cholesterol
+        )
+        val output = writer.toString()
+        assertTrue(output.contains("Temperature,"))
+        assertTrue(output.contains("36.7"))
+        assertTrue(output.contains("BloodOxygen,"))
+        assertTrue(output.contains("98,72"))
+        assertTrue(output.contains("Cholesterol,"))
+        assertTrue(output.contains("4.8,2.9,1.3"))
     }
 }

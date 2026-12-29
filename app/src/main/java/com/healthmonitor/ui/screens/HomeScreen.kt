@@ -19,14 +19,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.data.model.WeightMeasurement
+import com.healthmonitor.ui.theme.BloodOxygenColor
 import com.healthmonitor.ui.theme.BloodPressureColor
 import com.healthmonitor.ui.theme.BloodSugarColor
+import com.healthmonitor.ui.theme.CholesterolColor
 import com.healthmonitor.ui.theme.SuccessColor
+import com.healthmonitor.ui.theme.TemperatureColor
 import com.healthmonitor.ui.theme.UricAcidColor
 import com.healthmonitor.ui.theme.WarningColor
 import com.healthmonitor.ui.theme.WeightColor
@@ -43,6 +49,9 @@ fun HomeScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToUricAcid: () -> Unit,
     onNavigateToWeight: () -> Unit,
+    onNavigateToTemperature: () -> Unit,
+    onNavigateToBloodOxygen: () -> Unit,
+    onNavigateToCholesterol: () -> Unit,
     viewModel: HomeViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -112,10 +121,16 @@ fun HomeScreen(
                     lastSugar = uiState.lastSugarMeasurement,
                     lastUricAcid = uiState.lastUricAcidMeasurement,
                     lastWeight = uiState.lastWeightMeasurement,
+                    lastTemperature = uiState.lastTemperatureMeasurement,
+                    lastBloodOxygen = uiState.lastBloodOxygenMeasurement,
+                    lastCholesterol = uiState.lastCholesterolMeasurement,
                     onBpClick = onNavigateToBloodPressure,
                     onSugarClick = onNavigateToBloodSugar,
                     onUricAcidClick = onNavigateToUricAcid,
-                    onWeightClick = onNavigateToWeight
+                    onWeightClick = onNavigateToWeight,
+                    onTemperatureClick = onNavigateToTemperature,
+                    onBloodOxygenClick = onNavigateToBloodOxygen,
+                    onCholesterolClick = onNavigateToCholesterol
                 )
             }
 
@@ -156,10 +171,16 @@ private fun MetricsGridSection(
     lastSugar: BloodSugarMeasurement?,
     lastUricAcid: UricAcidMeasurement?,
     lastWeight: WeightMeasurement?,
+    lastTemperature: BodyTemperatureMeasurement?,
+    lastBloodOxygen: BloodOxygenMeasurement?,
+    lastCholesterol: CholesterolMeasurement?,
     onBpClick: () -> Unit,
     onSugarClick: () -> Unit,
     onUricAcidClick: () -> Unit,
-    onWeightClick: () -> Unit
+    onWeightClick: () -> Unit,
+    onTemperatureClick: () -> Unit,
+    onBloodOxygenClick: () -> Unit,
+    onCholesterolClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -260,6 +281,83 @@ private fun MetricsGridSection(
                 modifier = Modifier.weight(1f)
             )
         }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val temperatureStatusColor = when {
+                lastTemperature == null -> null
+                lastTemperature.temperatureC in 36.0..37.3 -> SuccessColor
+                lastTemperature.temperatureC in 37.3..38.0 -> WarningColor
+                else -> BloodPressureColor
+            }
+            MetricTileCard(
+                title = stringResource(R.string.temperature_last),
+                value = if (lastTemperature != null) {
+                    "${String.format(Locale.US, "%.1f", lastTemperature.temperatureC)} ${stringResource(R.string.temperature_unit)}"
+                } else "—",
+                subtitle = if (lastTemperature != null) {
+                    stringResource(R.string.temperature_normal_range)
+                } else stringResource(R.string.home_no_measurements),
+                dateText = lastTemperature?.let { DateUtils.formatShortDate(it.timestamp) },
+                icon = Icons.Default.Thermostat,
+                accentColor = TemperatureColor,
+                statusColor = temperatureStatusColor,
+                onClick = onTemperatureClick,
+                modifier = Modifier.weight(1f)
+            )
+
+            val oxygenStatusColor = when {
+                lastBloodOxygen == null -> null
+                lastBloodOxygen.spo2Percent >= 95 -> SuccessColor
+                lastBloodOxygen.spo2Percent >= 90 -> WarningColor
+                else -> BloodPressureColor
+            }
+            MetricTileCard(
+                title = stringResource(R.string.oxygen_last),
+                value = if (lastBloodOxygen != null) "${lastBloodOxygen.spo2Percent}%" else "—",
+                subtitle = if (lastBloodOxygen != null) {
+                    if (lastBloodOxygen.pulse > 0) {
+                        "${lastBloodOxygen.pulse} bpm • ${stringResource(R.string.oxygen_normal_range)}"
+                    } else {
+                        stringResource(R.string.oxygen_normal_range)
+                    }
+                } else stringResource(R.string.home_no_measurements),
+                dateText = lastBloodOxygen?.let { DateUtils.formatShortDate(it.timestamp) },
+                icon = Icons.Default.Air,
+                accentColor = BloodOxygenColor,
+                statusColor = oxygenStatusColor,
+                onClick = onBloodOxygenClick,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        val cholesterolStatusColor = when {
+            lastCholesterol == null -> null
+            lastCholesterol.totalCholesterol <= 5.2 -> SuccessColor
+            lastCholesterol.totalCholesterol <= 6.2 -> WarningColor
+            else -> BloodPressureColor
+        }
+        val cholesterolLdl = lastCholesterol?.let { if (it.ldl > 0.0) stringResource(R.string.cholesterol_ldl_short, String.format(Locale.US, "%.1f", it.ldl)) else null }
+        val cholesterolHdl = lastCholesterol?.let { if (it.hdl > 0.0) stringResource(R.string.cholesterol_hdl_short, String.format(Locale.US, "%.1f", it.hdl)) else null }
+        val cholesterolSubtitle = when {
+            lastCholesterol == null -> stringResource(R.string.home_no_measurements)
+            cholesterolLdl != null || cholesterolHdl != null -> listOfNotNull(cholesterolLdl, cholesterolHdl).joinToString(" • ")
+            else -> stringResource(R.string.cholesterol_normal_range)
+        }
+        MetricTileCard(
+            title = stringResource(R.string.cholesterol_last),
+            value = if (lastCholesterol != null) {
+                "${String.format(Locale.US, "%.1f", lastCholesterol.totalCholesterol)} ${stringResource(R.string.cholesterol_unit)}"
+            } else "—",
+            subtitle = cholesterolSubtitle,
+            dateText = lastCholesterol?.let { DateUtils.formatShortDate(it.timestamp) },
+            icon = Icons.Default.WaterDrop,
+            accentColor = CholesterolColor,
+            statusColor = cholesterolStatusColor,
+            onClick = onCholesterolClick
+        )
     }
 }
 

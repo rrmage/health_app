@@ -48,6 +48,9 @@ class AutoBackupWorker(
             val uaList = db.uricAcidDao().getAllMeasurements().first()
             val intakesList = db.medicationIntakeDao().getAllIntakesSync()
             val weightList = db.weightMeasurementDao().getAllMeasurements().first()
+            val temperatureList = db.bodyTemperatureDao().getAllMeasurements().first()
+            val oxygenList = db.bloodOxygenDao().getAllMeasurements().first()
+            val cholesterolList = db.cholesterolDao().getAllMeasurements().first()
 
             val outputStream = applicationContext.contentResolver.openOutputStream(docUri)
                 ?: return Result.retry()
@@ -61,7 +64,10 @@ class AutoBackupWorker(
                         uricAcid = uaList,
                         intakes = intakesList,
                         writer = writer,
-                        weight = weightList
+                        weight = weightList,
+                        temperature = temperatureList,
+                        bloodOxygen = oxygenList,
+                        cholesterol = cholesterolList
                     )
                 }
             }

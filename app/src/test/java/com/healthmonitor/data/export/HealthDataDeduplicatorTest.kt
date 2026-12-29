@@ -1,7 +1,10 @@
 package com.healthmonitor.data.export
 
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -106,5 +109,52 @@ class HealthDataDeduplicatorTest {
         assertEquals(71.0, result.newWeight.first().weightKg, 0.001)
         assertEquals(2000L, result.newWeight.first().timestamp)
         assertEquals(1, result.skippedCount)
+    }
+
+    @Test
+    fun `deduplicate filters new metric records and keeps new ones`() {
+        val existingTemperature = listOf(BodyTemperatureMeasurement(temperatureC = 36.6, timestamp = 1000L))
+        val existingOxygen = listOf(BloodOxygenMeasurement(spo2Percent = 98, pulse = 72, timestamp = 2000L))
+        val existingCholesterol = listOf(CholesterolMeasurement(totalCholesterol = 4.8, timestamp = 3000L))
+        val importData = ImportData(
+            bloodPressure = emptyList(),
+            bloodSugar = emptyList(),
+            medications = emptyList(),
+            medicationOriginalIds = emptyList(),
+            uricAcid = emptyList(),
+            intakes = emptyList(),
+            temperature = listOf(
+                BodyTemperatureMeasurement(temperatureC = 36.6, timestamp = 1000L), // dup
+                BodyTemperatureMeasurement(temperatureC = 37.5, timestamp = 1500L)  // new
+            ),
+            bloodOxygen = listOf(
+                BloodOxygenMeasurement(spo2Percent = 98, pulse = 72, timestamp = 2000L), // dup
+                BloodOxygenMeasurement(spo2Percent = 95, pulse = 80, timestamp = 2500L)  // new
+            ),
+            cholesterol = listOf(
+                CholesterolMeasurement(totalCholesterol = 4.8, timestamp = 3000L), // dup
+                CholesterolMeasurement(totalCholesterol = 5.6, timestamp = 3500L)  // new
+            )
+        )
+
+        val result = HealthDataDeduplicator.deduplicate(
+            importData = importData,
+            existingBp = emptyList(),
+            existingSugar = emptyList(),
+            existingMeds = emptyList(),
+            existingUricAcid = emptyList(),
+            existingIntakes = emptyList(),
+            existingTemperature = existingTemperature,
+            existingBloodOxygen = existingOxygen,
+            existingCholesterol = existingCholesterol
+        )
+
+        assertEquals(1, result.newTemperature.size)
+        assertEquals(37.5, result.newTemperature.first().temperatureC, 0.001)
+        assertEquals(1, result.newBloodOxygen.size)
+        assertEquals(95, result.newBloodOxygen.first().spo2Percent)
+        assertEquals(1, result.newCholesterol.size)
+        assertEquals(5.6, result.newCholesterol.first().totalCholesterol, 0.001)
+        assertEquals(3, result.skippedCount)
     }
 }

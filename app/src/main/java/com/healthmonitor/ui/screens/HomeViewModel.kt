@@ -3,8 +3,11 @@ package com.healthmonitor.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.healthmonitor.data.repository.HealthRepository
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.data.model.WeightMeasurement
@@ -25,6 +28,9 @@ class HomeViewModel @Inject constructor(
         val lastSugarMeasurement: BloodSugarMeasurement? = null,
         val lastUricAcidMeasurement: UricAcidMeasurement? = null,
         val lastWeightMeasurement: WeightMeasurement? = null,
+        val lastTemperatureMeasurement: BodyTemperatureMeasurement? = null,
+        val lastBloodOxygenMeasurement: BloodOxygenMeasurement? = null,
+        val lastCholesterolMeasurement: CholesterolMeasurement? = null,
         val lowStockMedications: List<Medication> = emptyList(),
         val purchaseNeededMedications: List<Medication> = emptyList()
     )
@@ -63,6 +69,27 @@ class HomeViewModel @Inject constructor(
                 repository.getAllWeightMeasurements().collect { measurements ->
                     _uiState.value = _uiState.value.copy(
                         lastWeightMeasurement = measurements.firstOrNull()
+                    )
+                }
+            }
+            launch {
+                repository.getAllBodyTemperatureMeasurements().collect { measurements ->
+                    _uiState.value = _uiState.value.copy(
+                        lastTemperatureMeasurement = measurements.firstOrNull()
+                    )
+                }
+            }
+            launch {
+                repository.getAllBloodOxygenMeasurements().collect { measurements ->
+                    _uiState.value = _uiState.value.copy(
+                        lastBloodOxygenMeasurement = measurements.firstOrNull()
+                    )
+                }
+            }
+            launch {
+                repository.getAllCholesterolMeasurements().collect { measurements ->
+                    _uiState.value = _uiState.value.copy(
+                        lastCholesterolMeasurement = measurements.firstOrNull()
                     )
                 }
             }

@@ -214,7 +214,7 @@
     <string name="csv_export_failed">CSV export failed: %1$s</string>
     <string name="validation_failed">Validation failed:\n%1$s</string>
     <string name="import_failed">Import failed: %1$s</string>
-    <string name="import_success">Import successful! %1$d BP, %2$d sugar, %3$d meds, %4$d uric acid, %5$d intakes, %6$d weight added (%7$d duplicates skipped).</string>
+    <string name="import_success">Import successful! %1$d BP, %2$d sugar, %3$d meds, %4$d uric acid, %5$d intakes, %6$d weight, %7$d temperature, %8$d SpO₂, %9$d cholesterol added (%10$d duplicates skipped).</string>
     <string name="import_item_prefix">• </string>
     <string name="stats_normal_percent">Normal: %1$d%%</string>
     <string name="stats_bp_min_max_sys">Min/Max Sys: %1$d–%2$d</string>
@@ -334,4 +334,58 @@
     <string name="health_connect_rationale_title">Health Connect access</string>
     <string name="health_connect_rationale_body">Health Monitor reads and writes blood pressure, blood glucose, and weight records in Health Connect only when you start an export or import. Your health data stays under your control and is never sent to our servers.</string>
     <string name="health_connect_rationale_close">Close</string>
+
+    <!-- Body Temperature -->
+    <string name="temperature_title">Body Temperature</string>
+    <string name="temperature_add">Add Temperature</string>
+    <string name="temperature_history_title">Temperature History</string>
+    <string name="temperature_level_label">Temperature, °C</string>
+    <string name="temperature_hint">e.g., 36.6</string>
+    <string name="temperature_normal_range">36.0–37.3 °C normal range</string>
+    <string name="temperature_note_label">Note (optional)</string>
+    <string name="temperature_note_hint">e.g., Morning, After illness</string>
+    <string name="temperature_no_data">No temperature measurements yet</string>
+    <string name="temperature_last">Last Temperature</string>
+    <string name="temperature_unit">°C</string>
+
+    <!-- Blood Oxygen (SpO2) -->
+    <string name="oxygen_title">Blood Oxygen (SpO₂)</string>
+    <string name="oxygen_add">Add SpO₂</string>
+    <string name="oxygen_history_title">SpO₂ History</string>
+    <string name="oxygen_level_label">SpO₂, %</string>
+    <string name="oxygen_hint">e.g., 98</string>
+    <string name="oxygen_pulse_label">Pulse, bpm (optional)</string>
+    <string name="oxygen_normal_range">95–100% normal range</string>
+    <string name="oxygen_note_label">Note (optional)</string>
+    <string name="oxygen_note_hint">e.g., Resting, After exercise</string>
+    <string name="oxygen_no_data">No SpO₂ measurements yet</string>
+    <string name="oxygen_last">Last SpO₂</string>
+    <string name="oxygen_unit">%</string>
+
+    <!-- Cholesterol -->
+    <string name="cholesterol_title">Cholesterol</string>
+    <string name="cholesterol_add">Add Cholesterol</string>
+    <string name="cholesterol_history_title">Cholesterol History</string>
+    <string name="cholesterol_total_label">Total cholesterol, mmol/L</string>
+    <string name="cholesterol_hint">e.g., 4.8</string>
+    <string name="cholesterol_ldl_label">LDL, mmol/L (optional)</string>
+    <string name="cholesterol_hdl_label">HDL, mmol/L (optional)</string>
+    <string name="cholesterol_triglycerides_label">Triglycerides, mmol/L (optional)</string>
+    <string name="cholesterol_normal_range">Below 5.2 mmol/L is normal</string>
+    <string name="cholesterol_note_label">Note (optional)</string>
+    <string name="cholesterol_note_hint">e.g., Fasting, Lab name</string>
+    <string name="cholesterol_no_data">No cholesterol measurements yet</string>
+    <string name="cholesterol_last">Last Cholesterol</string>
+    <string name="cholesterol_unit">mmol/L</string>
+    <string name="cholesterol_ldl_short">LDL %1$s</string>
+    <string name="cholesterol_hdl_short">HDL %1$s</string>
+    <string name="cholesterol_tg_short">TG %1$s</string>
+
+    <!-- PDF report sections for new metrics -->
+    <string name="pdf_temperature_section">6. Body Temperature</string>
+    <string name="pdf_temperature_reading">%1$s - %2$s °C</string>
+    <string name="pdf_oxygen_section">7. Blood Oxygen (SpO₂)</string>
+    <string name="pdf_oxygen_reading">%1$s - %2$d%% (pulse %3$d bpm)</string>
+    <string name="pdf_cholesterol_section">8. Cholesterol</string>
+    <string name="pdf_cholesterol_reading">%1$s - total %2$s mmol/L (LDL %3$s, HDL %4$s, TG %5$s)</string>
 </resources>

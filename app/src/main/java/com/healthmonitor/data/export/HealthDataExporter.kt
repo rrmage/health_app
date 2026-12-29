@@ -1,7 +1,10 @@
 package com.healthmonitor.data.export
 
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -20,13 +23,16 @@ class HealthDataExporter {
         uricAcid: List<UricAcidMeasurement>,
         intakes: List<MedicationIntake>,
         writer: Writer,
-        weight: List<WeightMeasurement> = emptyList()
+        weight: List<WeightMeasurement> = emptyList(),
+        temperature: List<BodyTemperatureMeasurement> = emptyList(),
+        bloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
+        cholesterol: List<CholesterolMeasurement> = emptyList()
     ) {
         val xml = KXmlSerializer()
         xml.setOutput(writer)
         xml.startDocument("UTF-8", true)
         xml.startTag(null, "HealthData")
-        xml.attribute(null, "version", "1.1")
+        xml.attribute(null, "version", "1.2")
         xml.attribute(null, "exportDate", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()))
 
         // Blood Pressure
@@ -116,6 +122,43 @@ class HealthDataExporter {
             xml.endTag(null, "Measurement")
         }
         xml.endTag(null, "WeightMeasurements")
+
+        // Body Temperature
+        xml.startTag(null, "BodyTemperatureMeasurements")
+        temperature.forEach { t ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "TemperatureC").text(t.temperatureC.toString()).endTag(null, "TemperatureC")
+            xml.startTag(null, "Timestamp").text(t.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(t.note).endTag(null, "Note")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "BodyTemperatureMeasurements")
+
+        // Blood Oxygen (SpO2)
+        xml.startTag(null, "BloodOxygenMeasurements")
+        bloodOxygen.forEach { o ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "Spo2Percent").text(o.spo2Percent.toString()).endTag(null, "Spo2Percent")
+            xml.startTag(null, "Pulse").text(o.pulse.toString()).endTag(null, "Pulse")
+            xml.startTag(null, "Timestamp").text(o.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(o.note).endTag(null, "Note")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "BloodOxygenMeasurements")
+
+        // Cholesterol
+        xml.startTag(null, "CholesterolMeasurements")
+        cholesterol.forEach { c ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "TotalCholesterol").text(c.totalCholesterol.toString()).endTag(null, "TotalCholesterol")
+            xml.startTag(null, "Ldl").text(c.ldl.toString()).endTag(null, "Ldl")
+            xml.startTag(null, "Hdl").text(c.hdl.toString()).endTag(null, "Hdl")
+            xml.startTag(null, "Triglycerides").text(c.triglycerides.toString()).endTag(null, "Triglycerides")
+            xml.startTag(null, "Timestamp").text(c.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(c.note).endTag(null, "Note")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "CholesterolMeasurements")
 
         xml.endTag(null, "HealthData")
         xml.endDocument()

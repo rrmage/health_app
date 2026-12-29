@@ -8,8 +8,11 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.healthmonitor.data.model.AppSettings
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -132,6 +135,39 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
     }
 }
 
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS body_temperature_measurements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                temperatureC REAL NOT NULL,
+                timestamp INTEGER NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            )
+        """)
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS blood_oxygen_measurements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                spo2Percent INTEGER NOT NULL,
+                pulse INTEGER NOT NULL DEFAULT 0,
+                timestamp INTEGER NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            )
+        """)
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS cholesterol_measurements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                totalCholesterol REAL NOT NULL,
+                ldl REAL NOT NULL DEFAULT 0.0,
+                hdl REAL NOT NULL DEFAULT 0.0,
+                triglycerides REAL NOT NULL DEFAULT 0.0,
+                timestamp INTEGER NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            )
+        """)
+    }
+}
+
 @Database(
     entities = [
         BloodPressureMeasurement::class,
@@ -140,9 +176,12 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
         MedicationIntake::class,
         UricAcidMeasurement::class,
         WeightMeasurement::class,
+        BodyTemperatureMeasurement::class,
+        BloodOxygenMeasurement::class,
+        CholesterolMeasurement::class,
         AppSettings::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -154,6 +193,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun medicationIntakeDao(): MedicationIntakeDao
     abstract fun uricAcidDao(): UricAcidDao
     abstract fun weightMeasurementDao(): WeightMeasurementDao
+    abstract fun bodyTemperatureDao(): BodyTemperatureDao
+    abstract fun bloodOxygenDao(): BloodOxygenDao
+    abstract fun cholesterolDao(): CholesterolDao
     abstract fun settingsDao(): SettingsDao
 
     companion object {
@@ -167,7 +209,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "health_monitor_database"
                 )
-                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13)
+                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

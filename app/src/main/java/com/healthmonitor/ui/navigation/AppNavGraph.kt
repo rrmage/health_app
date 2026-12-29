@@ -40,6 +40,9 @@ fun AppNavGraph(
                 onNavigateToSettings = { navController.navigate("settings") },
                 onNavigateToUricAcid = { navController.navigate("uric_acid") },
                 onNavigateToWeight = { navController.navigate("weight") },
+                onNavigateToTemperature = { navController.navigate("body_temperature") },
+                onNavigateToBloodOxygen = { navController.navigate("blood_oxygen") },
+                onNavigateToCholesterol = { navController.navigate("cholesterol") },
                 viewModel = viewModel
             )
         }
@@ -84,6 +87,60 @@ fun AppNavGraph(
             val viewModel: AddWeightViewModel = hiltViewModel()
             AddWeightScreen(
                 onSaveClick = { navController.navigateAfterSave("weight") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("body_temperature") {
+            val viewModel: BodyTemperatureHistoryViewModel = hiltViewModel()
+            BodyTemperatureHistoryScreen(
+                onAddClick = { navController.navigate("add_body_temperature") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("add_body_temperature") {
+            val viewModel: AddBodyTemperatureViewModel = hiltViewModel()
+            AddBodyTemperatureScreen(
+                onSaveClick = { navController.navigateAfterSave("body_temperature") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("blood_oxygen") {
+            val viewModel: BloodOxygenHistoryViewModel = hiltViewModel()
+            BloodOxygenHistoryScreen(
+                onAddClick = { navController.navigate("add_blood_oxygen") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("add_blood_oxygen") {
+            val viewModel: AddBloodOxygenViewModel = hiltViewModel()
+            AddBloodOxygenScreen(
+                onSaveClick = { navController.navigateAfterSave("blood_oxygen") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("cholesterol") {
+            val viewModel: CholesterolHistoryViewModel = hiltViewModel()
+            CholesterolHistoryScreen(
+                onAddClick = { navController.navigate("add_cholesterol") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("add_cholesterol") {
+            val viewModel: AddCholesterolViewModel = hiltViewModel()
+            AddCholesterolScreen(
+                onSaveClick = { navController.navigateAfterSave("cholesterol") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )

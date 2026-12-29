@@ -1,7 +1,10 @@
 package com.healthmonitor.data.export
 
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -19,7 +22,10 @@ data class DeduplicatedImportResult(
     val newUricAcid: List<UricAcidMeasurement>,
     val newIntakes: List<MedicationIntake>,
     val skippedCount: Int,
-    val newWeight: List<WeightMeasurement> = emptyList()
+    val newWeight: List<WeightMeasurement> = emptyList(),
+    val newTemperature: List<BodyTemperatureMeasurement> = emptyList(),
+    val newBloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
+    val newCholesterol: List<CholesterolMeasurement> = emptyList()
 )
 
 object HealthDataDeduplicator {
@@ -31,7 +37,10 @@ object HealthDataDeduplicator {
         existingMeds: List<Medication>,
         existingUricAcid: List<UricAcidMeasurement>,
         existingIntakes: List<MedicationIntake>,
-        existingWeight: List<WeightMeasurement> = emptyList()
+        existingWeight: List<WeightMeasurement> = emptyList(),
+        existingTemperature: List<BodyTemperatureMeasurement> = emptyList(),
+        existingBloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
+        existingCholesterol: List<CholesterolMeasurement> = emptyList()
     ): DeduplicatedImportResult {
         val bpKeys = existingBp.map { Triple(it.timestamp, it.systolic, it.diastolic) }.toHashSet()
         val newBp = importData.bloodPressure.filter { bpKeys.add(Triple(it.timestamp, it.systolic, it.diastolic)) }
@@ -44,6 +53,21 @@ object HealthDataDeduplicator {
 
         val weightKeys = existingWeight.map { it.timestamp to it.weightKg }.toHashSet()
         val newWeight = importData.weight.filter { weightKeys.add(it.timestamp to it.weightKg) }
+
+        val temperatureKeys = existingTemperature.map { it.timestamp to it.temperatureC }.toHashSet()
+        val newTemperature = importData.temperature.filter {
+            temperatureKeys.add(it.timestamp to it.temperatureC)
+        }
+
+        val oxygenKeys = existingBloodOxygen.map { it.timestamp to it.spo2Percent }.toHashSet()
+        val newOxygen = importData.bloodOxygen.filter {
+            oxygenKeys.add(it.timestamp to it.spo2Percent)
+        }
+
+        val cholesterolKeys = existingCholesterol.map { it.timestamp to it.totalCholesterol }.toHashSet()
+        val newCholesterol = importData.cholesterol.filter {
+            cholesterolKeys.add(it.timestamp to it.totalCholesterol)
+        }
 
         val existingMedByKey = existingMeds.associateBy { it.name.trim().lowercase() to it.dosage.trim().lowercase() }
         val existingMedIdMap = mutableMapOf<Long, Long>()
@@ -73,8 +97,12 @@ object HealthDataDeduplicator {
             importData.medications.size +
             importData.uricAcid.size +
             importData.intakes.size +
-            importData.weight.size
-        val totalKept = newBp.size + newSugar.size + newMeds.size + newUric.size + newIntakes.size + newWeight.size
+            importData.weight.size +
+            importData.temperature.size +
+            importData.bloodOxygen.size +
+            importData.cholesterol.size
+        val totalKept = newBp.size + newSugar.size + newMeds.size + newUric.size + newIntakes.size +
+            newWeight.size + newTemperature.size + newOxygen.size + newCholesterol.size
 
         return DeduplicatedImportResult(
             newBloodPressure = newBp,
@@ -84,7 +112,10 @@ object HealthDataDeduplicator {
             newUricAcid = newUric,
             newIntakes = newIntakes,
             skippedCount = totalImported - totalKept,
-            newWeight = newWeight
+            newWeight = newWeight,
+            newTemperature = newTemperature,
+            newBloodOxygen = newOxygen,
+            newCholesterol = newCholesterol
         )
     }
 }

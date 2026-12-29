@@ -160,7 +160,7 @@
     <string name="csv_export_failed">CSV 导出失败: %1$s</string>
     <string name="validation_failed">验证失败:\n%1$s</string>
     <string name="import_failed">导入失败: %1$s</string>
-    <string name="import_success">导入成功! %1$d 血压, %2$d 血糖, %3$d 药物, %4$d 尿酸, %5$d 服药记录, %6$d 体重添加 (%7$d 重复项跳过).</string>
+    <string name="import_success">导入成功！新增血压 %1$d 条、血糖 %2$d 条、药物 %3$d 条、尿酸 %4$d 条、服药记录 %5$d 条、体重 %6$d 条、体温 %7$d 条、SpO₂ %8$d 条、胆固醇 %9$d 条（跳过重复 %10$d 条）。</string>
     <string name="import_item_prefix">•</string>
     <string name="stats_bp_avg">平均: %1$d/%2$d mmHg</string>
     <string name="stats_normal_percent">正常: %1$d%%</string>
@@ -281,4 +281,58 @@
     <string name="health_connect_rationale_title">Health Connect 访问权限</string>
     <string name="health_connect_rationale_body">Health Monitor 仅在您启动导出或导入时读取和写入 Health Connect 中的血压、血糖和体重记录。您的健康数据由您掌控，不会发送到我们的服务器。</string>
     <string name="health_connect_rationale_close">关闭</string>
+
+    <!-- Body Temperature -->
+    <string name="temperature_title">体温</string>
+    <string name="temperature_add">添加体温</string>
+    <string name="temperature_history_title">体温记录</string>
+    <string name="temperature_level_label">体温，°C</string>
+    <string name="temperature_hint">例如 36.6</string>
+    <string name="temperature_normal_range">36.0–37.3 °C 为正常范围</string>
+    <string name="temperature_note_label">备注（可选）</string>
+    <string name="temperature_note_hint">例如：早晨、病后</string>
+    <string name="temperature_no_data">暂无体温记录</string>
+    <string name="temperature_last">最近体温</string>
+    <string name="temperature_unit">°C</string>
+
+    <!-- Blood Oxygen (SpO2) -->
+    <string name="oxygen_title">血氧 (SpO₂)</string>
+    <string name="oxygen_add">添加 SpO₂</string>
+    <string name="oxygen_history_title">SpO₂ 记录</string>
+    <string name="oxygen_level_label">SpO₂，%</string>
+    <string name="oxygen_hint">例如 98</string>
+    <string name="oxygen_pulse_label">脉搏，次/分（可选）</string>
+    <string name="oxygen_normal_range">95–100% 为正常范围</string>
+    <string name="oxygen_note_label">备注（可选）</string>
+    <string name="oxygen_note_hint">例如：静息、运动后</string>
+    <string name="oxygen_no_data">暂无 SpO₂ 记录</string>
+    <string name="oxygen_last">最近 SpO₂</string>
+    <string name="oxygen_unit">%</string>
+
+    <!-- Cholesterol -->
+    <string name="cholesterol_title">胆固醇</string>
+    <string name="cholesterol_add">添加胆固醇</string>
+    <string name="cholesterol_history_title">胆固醇记录</string>
+    <string name="cholesterol_total_label">总胆固醇，mmol/L</string>
+    <string name="cholesterol_hint">例如 4.8</string>
+    <string name="cholesterol_ldl_label">LDL，mmol/L（可选）</string>
+    <string name="cholesterol_hdl_label">HDL，mmol/L（可选）</string>
+    <string name="cholesterol_triglycerides_label">甘油三酯，mmol/L（可选）</string>
+    <string name="cholesterol_normal_range">低于 5.2 mmol/L 为正常</string>
+    <string name="cholesterol_note_label">备注（可选）</string>
+    <string name="cholesterol_note_hint">例如：空腹、化验室名称</string>
+    <string name="cholesterol_no_data">暂无胆固醇记录</string>
+    <string name="cholesterol_last">最近胆固醇</string>
+    <string name="cholesterol_unit">mmol/L</string>
+    <string name="cholesterol_ldl_short">LDL %1$s</string>
+    <string name="cholesterol_hdl_short">HDL %1$s</string>
+    <string name="cholesterol_tg_short">TG %1$s</string>
+
+    <!-- PDF report sections for new metrics -->
+    <string name="pdf_temperature_section">6. 体温</string>
+    <string name="pdf_temperature_reading">%1$s - %2$s °C</string>
+    <string name="pdf_oxygen_section">7. 血氧 (SpO₂)</string>
+    <string name="pdf_oxygen_reading">%1$s - %2$d%%（脉搏 %3$d 次/分）</string>
+    <string name="pdf_cholesterol_section">8. 胆固醇</string>
+    <string name="pdf_cholesterol_reading">%1$s - 总胆固醇 %2$s mmol/L（LDL %3$s，HDL %4$s，TG %5$s）</string>
 </resources>

@@ -3,8 +3,11 @@ package com.healthmonitor.data.export
 import android.content.Context
 import android.graphics.pdf.PdfDocument
 import com.healthmonitor.R
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.data.model.WeightMeasurement
@@ -66,7 +69,10 @@ object HealthReportGenerator {
         uricAcid: List<UricAcidMeasurement>,
         medications: List<Medication>,
         writer: Writer,
-        weight: List<WeightMeasurement> = emptyList()
+        weight: List<WeightMeasurement> = emptyList(),
+        temperature: List<BodyTemperatureMeasurement> = emptyList(),
+        bloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
+        cholesterol: List<CholesterolMeasurement> = emptyList()
     ) {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
         writer.appendLine("Category,DateTime,Value1,Value2,Value3,Note")
@@ -86,6 +92,21 @@ object HealthReportGenerator {
         weight.sortedByDescending { it.timestamp }.forEach { w ->
             val dt = dateFormat.format(Date(w.timestamp))
             writer.appendLine("Weight,$dt,${w.weightKg},${w.heightCm},,${escapeCsv(w.note)}")
+        }
+        temperature.sortedByDescending { it.timestamp }.forEach { t ->
+            val dt = dateFormat.format(Date(t.timestamp))
+            writer.appendLine("Temperature,$dt,${t.temperatureC},,,${escapeCsv(t.note)}")
+        }
+        bloodOxygen.sortedByDescending { it.timestamp }.forEach { o ->
+            val dt = dateFormat.format(Date(o.timestamp))
+            writer.appendLine("BloodOxygen,$dt,${o.spo2Percent},${o.pulse},,${escapeCsv(o.note)}")
+        }
+        cholesterol.sortedByDescending { it.timestamp }.forEach { c ->
+            val dt = dateFormat.format(Date(c.timestamp))
+            writer.appendLine(
+                "Cholesterol,$dt,${c.totalCholesterol},${c.ldl},${c.hdl}," +
+                    escapeCsv("triglycerides=${c.triglycerides}; ${c.note}")
+            )
         }
         medications.forEach { med ->
             writer.appendLine("Medication,,${escapeCsv(med.name)},${escapeCsv(med.dosage)},${med.timesPerDay}/day,stock=${med.stockQuantity}")
@@ -107,7 +128,10 @@ object HealthReportGenerator {
         uricAcid: List<UricAcidMeasurement>,
         medications: List<Medication>,
         outputFile: File,
-        weight: List<WeightMeasurement> = emptyList()
+        weight: List<WeightMeasurement> = emptyList(),
+        temperature: List<BodyTemperatureMeasurement> = emptyList(),
+        bloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
+        cholesterol: List<CholesterolMeasurement> = emptyList()
     ) {
         val density = context.resources.displayMetrics.density
         val pageWidth = (595.0f * density).toInt()
@@ -290,6 +314,103 @@ object HealthReportGenerator {
                 val dt = dateFormat.format(Date(w.timestamp))
                 val bmi = if (w.bmi > 0.0) String.format(Locale.US, "%.1f", w.bmi) else "-"
                 drawText(canvas, context.getString(R.string.pdf_weight_reading, dt, w.weightKg, bmi), 40f * density, yPos, paint)
+                yPos += 16f * density
+                if (yPos > pageHeight - 60f * density) {
+                    document.finishPage(page)
+                    page = newPage()
+                    canvas = page.canvas
+                    yPos = 40f * density
+                }
+            }
+        }
+
+        document.finishPage(page)
+
+        // ---------- Page 4: Temperature, SpO2, Cholesterol ----------
+        page = newPage()
+        yPos = 40f * density
+
+        fun ensureSpace(linesNeeded: Int = 2, lineHeight: Float = 16f) {
+            if (yPos > pageHeight - (linesNeeded * lineHeight + 50f) * density) {
+                document.finishPage(page)
+                page = newPage()
+                canvas = page.canvas
+                yPos = 40f * density
+            }
+        }
+
+        drawText(canvas, context.getString(R.string.pdf_temperature_section), 40f * density, yPos, sectionPaint)
+        yPos += 20f * density
+
+        if (temperature.isEmpty()) {
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
+            yPos += 20f * density
+        } else {
+            temperature.reversed().take(20).forEach { t ->
+                ensureSpace()
+                val dt = dateFormat.format(Date(t.timestamp))
+                val tempText = String.format(Locale.US, "%.1f", t.temperatureC)
+                drawText(canvas, context.getString(R.string.pdf_temperature_reading, dt, tempText), 40f * density, yPos, paint)
+                yPos += 16f * density
+                if (yPos > pageHeight - 60f * density) {
+                    document.finishPage(page)
+                    page = newPage()
+                    canvas = page.canvas
+                    yPos = 40f * density
+                }
+            }
+        }
+
+        yPos += 15f * density
+        ensureSpace(2)
+        drawText(canvas, context.getString(R.string.pdf_oxygen_section), 40f * density, yPos, sectionPaint)
+        yPos += 20f * density
+
+        if (bloodOxygen.isEmpty()) {
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
+            yPos += 20f * density
+        } else {
+            bloodOxygen.reversed().take(20).forEach { o ->
+                val dt = dateFormat.format(Date(o.timestamp))
+                drawText(
+                    canvas,
+                    context.getString(R.string.pdf_oxygen_reading, dt, o.spo2Percent, o.pulse),
+                    40f * density,
+                    yPos,
+                    paint
+                )
+                yPos += 16f * density
+                if (yPos > pageHeight - 60f * density) {
+                    document.finishPage(page)
+                    page = newPage()
+                    canvas = page.canvas
+                    yPos = 40f * density
+                }
+            }
+        }
+
+        yPos += 15f * density
+        ensureSpace(2)
+        drawText(canvas, context.getString(R.string.pdf_cholesterol_section), 40f * density, yPos, sectionPaint)
+        yPos += 20f * density
+
+        if (cholesterol.isEmpty()) {
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
+            yPos += 20f * density
+        } else {
+            cholesterol.reversed().take(20).forEach { c ->
+                val dt = dateFormat.format(Date(c.timestamp))
+                val total = String.format(Locale.US, "%.1f", c.totalCholesterol)
+                val ldl = if (c.ldl > 0.0) String.format(Locale.US, "%.1f", c.ldl) else "-"
+                val hdl = if (c.hdl > 0.0) String.format(Locale.US, "%.1f", c.hdl) else "-"
+                val tg = if (c.triglycerides > 0.0) String.format(Locale.US, "%.1f", c.triglycerides) else "-"
+                drawText(
+                    canvas,
+                    context.getString(R.string.pdf_cholesterol_reading, dt, total, ldl, hdl, tg),
+                    40f * density,
+                    yPos,
+                    paint
+                )
                 yPos += 16f * density
                 if (yPos > pageHeight - 60f * density) {
                     document.finishPage(page)

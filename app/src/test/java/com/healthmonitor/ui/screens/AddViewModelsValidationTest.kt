@@ -94,6 +94,60 @@ class AddViewModelsValidationTest {
         assertEquals("Uric acid level must be between 0.1 and 2000.0", result.errorMessage)
     }
 
+    // ---------- AddBodyTemperatureViewModel ----------
+
+    @Test
+    fun `body temperature validate accepts valid values`() {
+        val vm = AddBodyTemperatureViewModel(repo)
+        assertTrue(vm.validate(36.6).isValid)
+    }
+
+    @Test
+    fun `body temperature validate rejects out of range values`() {
+        val vm = AddBodyTemperatureViewModel(repo)
+        assertFalse(vm.validate(20.0).isValid)
+        assertFalse(vm.validate(50.0).isValid)
+        assertFalse(vm.validate(null).isValid)
+    }
+
+    // ---------- AddBloodOxygenViewModel ----------
+
+    @Test
+    fun `blood oxygen validate accepts valid values with and without pulse`() {
+        val vm = AddBloodOxygenViewModel(repo)
+        assertTrue(vm.validate(98, 72).isValid)
+        assertTrue(vm.validate(97, null).isValid)
+    }
+
+    @Test
+    fun `blood oxygen validate rejects out of range values`() {
+        val vm = AddBloodOxygenViewModel(repo)
+        assertFalse(vm.validate(40, 70).isValid)
+        assertFalse(vm.validate(101, 70).isValid)
+        assertFalse(vm.validate(98, 10).isValid)
+        assertFalse(vm.validate(98, 300).isValid)
+    }
+
+    // ---------- AddCholesterolViewModel ----------
+
+    @Test
+    fun `cholesterol validate accepts total only and full panel`() {
+        val vm = AddCholesterolViewModel(repo)
+        assertTrue(vm.validate(4.8, null, null, null).isValid)
+        assertTrue(vm.validate(4.8, 2.9, 1.2, 1.1).isValid)
+    }
+
+    @Test
+    fun `cholesterol validate rejects out of range values`() {
+        val vm = AddCholesterolViewModel(repo)
+        assertFalse(vm.validate(0.1, null, null, null).isValid)
+        assertFalse(vm.validate(25.0, null, null, null).isValid)
+        assertFalse(vm.validate(4.8, -0.1, null, null).isValid)
+        assertFalse(vm.validate(4.8, null, 25.0, null).isValid)
+        assertFalse(vm.validate(4.8, null, null, 25.0).isValid)
+        assertFalse(vm.validate(null, null, null, null).isValid)
+    }
+
     // ---------- AddEditMedicationViewModel ----------
 
     @Test

@@ -1,8 +1,11 @@
 package com.healthmonitor.data.repository
 
 import com.healthmonitor.data.model.AppSettings
+import com.healthmonitor.data.model.BloodOxygenMeasurement
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
+import com.healthmonitor.data.model.BodyTemperatureMeasurement
+import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -39,6 +42,21 @@ interface HealthRepository {
     fun getAllWeightMeasurements(): Flow<List<WeightMeasurement>>
     suspend fun insertWeightMeasurement(measurement: WeightMeasurement): Long
     suspend fun deleteWeightMeasurement(measurement: WeightMeasurement)
+
+    // Body Temperature
+    fun getAllBodyTemperatureMeasurements(): Flow<List<BodyTemperatureMeasurement>>
+    suspend fun insertBodyTemperatureMeasurement(measurement: BodyTemperatureMeasurement): Long
+    suspend fun deleteBodyTemperatureMeasurement(measurement: BodyTemperatureMeasurement)
+
+    // Blood Oxygen (SpO2)
+    fun getAllBloodOxygenMeasurements(): Flow<List<BloodOxygenMeasurement>>
+    suspend fun insertBloodOxygenMeasurement(measurement: BloodOxygenMeasurement): Long
+    suspend fun deleteBloodOxygenMeasurement(measurement: BloodOxygenMeasurement)
+
+    // Cholesterol
+    fun getAllCholesterolMeasurements(): Flow<List<CholesterolMeasurement>>
+    suspend fun insertCholesterolMeasurement(measurement: CholesterolMeasurement): Long
+    suspend fun deleteCholesterolMeasurement(measurement: CholesterolMeasurement)
 
     // Medications
     fun getAllMedications(): Flow<List<Medication>>

@@ -44,7 +44,10 @@ data class AllHealthData(
     val bloodSugar: List<com.healthmonitor.data.model.BloodSugarMeasurement>,
     val medications: List<com.healthmonitor.data.model.Medication>,
     val uricAcid: List<com.healthmonitor.data.model.UricAcidMeasurement>,
-    val weight: List<com.healthmonitor.data.model.WeightMeasurement> = emptyList()
+    val weight: List<com.healthmonitor.data.model.WeightMeasurement> = emptyList(),
+    val temperature: List<com.healthmonitor.data.model.BodyTemperatureMeasurement> = emptyList(),
+    val bloodOxygen: List<com.healthmonitor.data.model.BloodOxygenMeasurement> = emptyList(),
+    val cholesterol: List<com.healthmonitor.data.model.CholesterolMeasurement> = emptyList()
 )
 
 suspend fun loadAllHealthData(database: com.healthmonitor.data.local.AppDatabase): AllHealthData {
@@ -53,7 +56,10 @@ suspend fun loadAllHealthData(database: com.healthmonitor.data.local.AppDatabase
         bloodSugar = database.bloodSugarDao().getAllMeasurements().first(),
         medications = database.medicationDao().getAllMedications().first(),
         uricAcid = database.uricAcidDao().getAllMeasurements().first(),
-        weight = database.weightMeasurementDao().getAllMeasurements().first()
+        weight = database.weightMeasurementDao().getAllMeasurements().first(),
+        temperature = database.bodyTemperatureDao().getAllMeasurements().first(),
+        bloodOxygen = database.bloodOxygenDao().getAllMeasurements().first(),
+        cholesterol = database.cholesterolDao().getAllMeasurements().first()
     )
 }
 
@@ -259,12 +265,18 @@ fun ExportImportScreen(
                     val medsList = data.medications
                     val uaList = data.uricAcid
                     val weightList = data.weight
+                    val temperatureList = data.temperature
+                    val oxygenList = data.bloodOxygen
+                    val cholesterolList = data.cholesterol
                     val intakesList = database.medicationIntakeDao().getAllIntakesSync()
 
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(it)?.use { outputStream ->
                             val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
-                            HealthDataExporter().export(bpList, sugarList, medsList, uaList, intakesList, writer, weightList)
+                            HealthDataExporter().export(
+                                bpList, sugarList, medsList, uaList, intakesList, writer,
+                                weightList, temperatureList, oxygenList, cholesterolList
+                            )
                             writer.close()
                         }
                     }
@@ -295,7 +307,10 @@ fun ExportImportScreen(
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(it)?.use { outputStream ->
                             val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
-                            HealthReportGenerator.exportCsv(bpList, sugarList, uaList, medsList, writer, weightList)
+                            HealthReportGenerator.exportCsv(
+                                bpList, sugarList, uaList, medsList, writer, weightList,
+                                data.temperature, data.bloodOxygen, data.cholesterol
+                            )
                             writer.flush()
                         }
                     }
@@ -411,7 +426,10 @@ fun ExportImportScreen(
                                             uricAcid = uaList,
                                             medications = medsList,
                                             outputFile = tempFile,
-                                            weight = weightList
+                                            weight = weightList,
+                                            temperature = data.temperature,
+                                            bloodOxygen = data.bloodOxygen,
+                                            cholesterol = data.cholesterol
                                         )
                                     }
 
@@ -564,7 +582,10 @@ fun ExportImportScreen(
                                                         existingMeds = existingMeds,
                                                         existingUricAcid = existingUa,
                                                         existingIntakes = existingIntakes,
-                                                        existingWeight = existingWeight
+                                                        existingWeight = existingWeight,
+                                                        existingTemperature = existingData.temperature,
+                                                        existingBloodOxygen = existingData.bloodOxygen,
+                                                        existingCholesterol = existingData.cholesterol
                                                     )
 
                                                     val idMap = dedup.existingMedicationIdMap.toMutableMap()
@@ -577,6 +598,9 @@ fun ExportImportScreen(
                                                     dedup.newBloodSugar.forEach { database.bloodSugarDao().insert(it) }
                                                     dedup.newUricAcid.forEach { database.uricAcidDao().insert(it) }
                                                     dedup.newWeight.forEach { database.weightMeasurementDao().insert(it) }
+                                                    dedup.newTemperature.forEach { database.bodyTemperatureDao().insert(it) }
+                                                    dedup.newBloodOxygen.forEach { database.bloodOxygenDao().insert(it) }
+                                                    dedup.newCholesterol.forEach { database.cholesterolDao().insert(it) }
 
                                                     dedup.newIntakes.forEach { intake ->
                                                         val newMedId = idMap[intake.medicationId] ?: intake.medicationId
@@ -590,15 +614,18 @@ fun ExportImportScreen(
                                                         dedup.newUricAcid.size,
                                                         dedup.newIntakes.size,
                                                         dedup.newWeight.size,
+                                                        dedup.newTemperature.size,
+                                                        dedup.newBloodOxygen.size,
+                                                        dedup.newCholesterol.size,
                                                         dedup.skippedCount
                                                     )
-                                                } ?: intArrayOf(0, 0, 0, 0, 0, 0, 0)
+                                                } ?: intArrayOf(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
                                             }
                                             isImporting = false
                                             val c = counts
                                             importResult = context.getString(
                                                 R.string.import_success,
-                                                c[0], c[1], c[2], c[3], c[4], c[5], c[6]
+                                                c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]
                                             )
                                             importResultSuccess = true
                                         } catch (e: Exception) {

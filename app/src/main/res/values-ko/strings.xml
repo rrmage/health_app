@@ -160,7 +160,7 @@
     <string name="csv_export_failed">CSV 내보내기 실패: %1$s</string>
     <string name="validation_failed">유효성 검사 실패:\n%1$s</string>
     <string name="import_failed">가져오기 실패: %1$s</string>
-    <string name="import_success">가져오기 성공! %1$d 혈압, %2$d 혈당, %3$d 약, %4$d 요산, %5$d 복용, %6$d 체중 추가 (%7$d 중복 건너뜀).</string>
+    <string name="import_success">가져오기 성공! 혈압 %1$d개, 혈당 %2$d개, 약 %3$d개, 요산 %4$d개, 복용 기록 %5$d개, 체중 %6$d개, 체온 %7$d개, SpO₂ %8$d개, 콜레스테롤 %9$d개 추가됨 (중복 %10$d개 건너뜀).</string>
     <string name="import_item_prefix">•</string>
     <string name="stats_bp_avg">평균: %1$d/%2$d mmHg</string>
     <string name="stats_normal_percent">정상: %1$d%%</string>
@@ -281,4 +281,58 @@
     <string name="health_connect_rationale_title">Health Connect 접근 권한</string>
     <string name="health_connect_rationale_body">Health Monitor는 내보내기나 가져오기를 시작할 때만 Health Connect의 혈압, 혈당, 체중 기록을 읽고 씁니다. 건강 데이터는 사용자의 통제 하에 있으며 서버로 전송되지 않습니다.</string>
     <string name="health_connect_rationale_close">닫기</string>
+
+    <!-- Body Temperature -->
+    <string name="temperature_title">체온</string>
+    <string name="temperature_add">체온 추가</string>
+    <string name="temperature_history_title">체온 기록</string>
+    <string name="temperature_level_label">체온, °C</string>
+    <string name="temperature_hint">예: 36.6</string>
+    <string name="temperature_normal_range">36.0–37.3 °C 정상 범위</string>
+    <string name="temperature_note_label">메모 (선택사항)</string>
+    <string name="temperature_note_hint">예: 아침, 병 후</string>
+    <string name="temperature_no_data">아직 체온 기록이 없습니다</string>
+    <string name="temperature_last">최근 체온</string>
+    <string name="temperature_unit">°C</string>
+
+    <!-- Blood Oxygen (SpO2) -->
+    <string name="oxygen_title">혈중 산소 (SpO₂)</string>
+    <string name="oxygen_add">SpO₂ 추가</string>
+    <string name="oxygen_history_title">SpO₂ 기록</string>
+    <string name="oxygen_level_label">SpO₂, %</string>
+    <string name="oxygen_hint">예: 98</string>
+    <string name="oxygen_pulse_label">맥박, bpm (선택사항)</string>
+    <string name="oxygen_normal_range">95–100% 정상 범위</string>
+    <string name="oxygen_note_label">메모 (선택사항)</string>
+    <string name="oxygen_note_hint">예: 안정 시, 운동 후</string>
+    <string name="oxygen_no_data">아직 SpO₂ 기록이 없습니다</string>
+    <string name="oxygen_last">최근 SpO₂</string>
+    <string name="oxygen_unit">%</string>
+
+    <!-- Cholesterol -->
+    <string name="cholesterol_title">콜레스테롤</string>
+    <string name="cholesterol_add">콜레스테롤 추가</string>
+    <string name="cholesterol_history_title">콜레스테롤 기록</string>
+    <string name="cholesterol_total_label">총 콜레스테롤, mmol/L</string>
+    <string name="cholesterol_hint">예: 4.8</string>
+    <string name="cholesterol_ldl_label">LDL, mmol/L (선택사항)</string>
+    <string name="cholesterol_hdl_label">HDL, mmol/L (선택사항)</string>
+    <string name="cholesterol_triglycerides_label">중성지방, mmol/L (선택사항)</string>
+    <string name="cholesterol_normal_range">5.2 mmol/L 미만이 정상</string>
+    <string name="cholesterol_note_label">메모 (선택사항)</string>
+    <string name="cholesterol_note_hint">예: 공복, 검사실 이름</string>
+    <string name="cholesterol_no_data">아직 콜레스테롤 기록이 없습니다</string>
+    <string name="cholesterol_last">최근 콜레스테롤</string>
+    <string name="cholesterol_unit">mmol/L</string>
+    <string name="cholesterol_ldl_short">LDL %1$s</string>
+    <string name="cholesterol_hdl_short">HDL %1$s</string>
+    <string name="cholesterol_tg_short">TG %1$s</string>
+
+    <!-- PDF report sections for new metrics -->
+    <string name="pdf_temperature_section">6. 체온</string>
+    <string name="pdf_temperature_reading">%1$s - %2$s °C</string>
+    <string name="pdf_oxygen_section">7. 혈중 산소 (SpO₂)</string>
+    <string name="pdf_oxygen_reading">%1$s - %2$d%% (맥박 %3$d bpm)</string>
+    <string name="pdf_cholesterol_section">8. 콜레스테롤</string>
+    <string name="pdf_cholesterol_reading">%1$s - 총 %2$s mmol/L (LDL %3$s, HDL %4$s, TG %5$s)</string>
 </resources>

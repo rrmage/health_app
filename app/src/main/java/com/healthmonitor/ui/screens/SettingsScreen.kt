@@ -253,7 +253,7 @@ fun SettingsScreen(
             // Security / App Lock Section
             var lockEnabled by remember { mutableStateOf(com.healthmonitor.security.AppLockPreferences.isLockEnabled(context)) }
             var biometricEnabled by remember { mutableStateOf(com.healthmonitor.security.AppLockPreferences.isBiometricEnabled(context)) }
-            var cycleTrackerEnabled by remember { mutableStateOf(viewModel.cycleTrackerEnabled) }
+            val cycleTrackerEnabled by viewModel.cycleTrackerEnabled.collectAsState()
             var showPinDialog by remember { mutableStateOf(false) }
             var newPinInput by remember { mutableStateOf("") }
 

@@ -47,8 +47,9 @@ class SettingsViewModel @Inject constructor(
         private set
     var sugarReminderTimes by mutableStateOf(listOf("08:00"))
         private set
-    var cycleTrackerEnabled by mutableStateOf(false)
-        private set
+    // --- Cycle Tracker (StateFlow to observe repo changes in Compose) ---
+    private val _cycleTrackerEnabled = MutableStateFlow(false)
+    val cycleTrackerEnabled: StateFlow<Boolean> = _cycleTrackerEnabled.asStateFlow()
 
     fun updateBpReminderEnabled(value: Boolean) { bpReminderEnabled = value }
     fun updateBpReminderTimes(times: List<String>) { bpReminderTimes = times }
@@ -63,7 +64,7 @@ class SettingsViewModel @Inject constructor(
     fun updateSugarMeasurementsPerDay(value: String) { sugarMeasurementsPerDay = value }
     fun updateSugarReminderTimes(times: List<String>) { sugarReminderTimes = times }
     fun updateCycleTrackerEnabled(value: Boolean) {
-        cycleTrackerEnabled = value
+        _cycleTrackerEnabled.value = value
         viewModelScope.launch {
             repository.setCycleTrackerEnabled(value)
         }
@@ -116,7 +117,7 @@ class SettingsViewModel @Inject constructor(
         sugarReminderEnabled = settings.sugarReminderEnabled
         sugarReminderTimes = if (settings.sugarReminderTimes.isNotEmpty()) settings.sugarReminderTimes else listOf("08:00")
         sugarMeasurementsPerDay = settings.sugarMeasurementsPerDay.toString()
-        cycleTrackerEnabled = settings.cycleTrackerEnabled
+        _cycleTrackerEnabled.value = settings.cycleTrackerEnabled
     }
 
     fun saveSettings(context: Context) {
@@ -136,7 +137,7 @@ class SettingsViewModel @Inject constructor(
                     sugarReminderEnabled = sugarReminderEnabled,
                     sugarReminderTimes = if (sugarReminderEnabled) sugarReminderTimes else emptyList(),
                     sugarMeasurementsPerDay = sugarMeasurementsPerDay.toIntOrNull() ?: 1,
-                    cycleTrackerEnabled = cycleTrackerEnabled
+                    cycleTrackerEnabled = _cycleTrackerEnabled.value
                 ) ?: AppSettings(
                     bpReminderEnabled = bpReminderEnabled,
                     bpReminderTimes = if (bpReminderEnabled) bpReminderTimes else emptyList(),
@@ -150,7 +151,7 @@ class SettingsViewModel @Inject constructor(
                     sugarReminderEnabled = sugarReminderEnabled,
                     sugarReminderTimes = if (sugarReminderEnabled) sugarReminderTimes else emptyList(),
                     sugarMeasurementsPerDay = sugarMeasurementsPerDay.toIntOrNull() ?: 1,
-                    cycleTrackerEnabled = cycleTrackerEnabled
+                    cycleTrackerEnabled = _cycleTrackerEnabled.value
                 )
                 if (currentSettings != null) {
                     repository.updateSettings(settings)
@@ -189,3 +190,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 }
+
+
+

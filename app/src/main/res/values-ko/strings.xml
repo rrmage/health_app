@@ -90,6 +90,10 @@
     <string name="settings_description">혈압 모니터링 및 약 관리</string>
     <string name="settings_save">저장</string>
     <string name="settings_cancel">취소</string>
+    <!-- Cycle Tracker -->
+    <string name="settings_cycle_tracker">생리 주기</string>
+    <string name="settings_enable_cycle_tracker">생리 주기 추적기 사용</string>
+    <string name="settings_cycle_tracker_desc">사용하면 홈 화면에 주기 추적기 타일과 분석 섹션이 나타납니다.</string>
     
     <!-- Blood Sugar Screen -->
     <string name="bs_title">혈당 기록</string>

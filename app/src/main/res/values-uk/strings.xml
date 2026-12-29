@@ -90,10 +90,14 @@
     <string name="settings_purchase">Нагадування про покупку</string>
     <string name="settings_alerts_info">Повідомляти за 5 днів до кінця інтервалу</string>
     <string name="settings_about">Про додаток</string>
-    <string name="settings_version">Монітор Здоров\'я v1.0</string>
+    <string name="settings_version">Монітор Здоровя v1.0</string>
     <string name="settings_description">Контроль тиску та облік ліків</string>
     <string name="settings_save">Зберегти</string>
     <string name="settings_cancel">Скасувати</string>
+    <!-- Cycle Tracker -->
+    <string name="settings_cycle_tracker">Цикл (менструація)</string>
+    <string name="settings_enable_cycle_tracker">Увімкнути трекер циклу</string>
+    <string name="settings_cycle_tracker_desc">При увімкненні на головному екрані зявиться плитка трекера циклу та розділ в аналітиці.</string>
     
     <!-- Blood Sugar Screen -->
     <string name="bs_title">Цукор в крові</string>

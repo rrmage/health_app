@@ -94,6 +94,10 @@
     <string name="settings_description">Контроль давления и учёт лекарств</string>
     <string name="settings_save">Сохранить</string>
     <string name="settings_cancel">Отмена</string>
+    <!-- Cycle Tracker -->
+    <string name="settings_cycle_tracker">Цикл (менструация)</string>
+    <string name="settings_enable_cycle_tracker">Включить трекер цикла</string>
+    <string name="settings_cycle_tracker_desc">При включении на главном экране появится плитка трекера цикла и раздел в аналитике.</string>
     
     <!-- Blood Sugar Screen -->
     <string name="bs_title">Сахар в крови</string>

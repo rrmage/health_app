@@ -85,6 +85,9 @@ dependencies {
     // DataStore for preferences
     implementation("androidx.datastore:datastore-preferences:1.0.0")
 
+    // Health Connect client (cached for future Health Connect sync)
+    implementation("androidx.health.connect:connect-client:1.1.0-alpha07")
+
     // KXmlSerializer for XML export/import
     implementation("net.sf.kxml:kxml2:2.3.0")
 

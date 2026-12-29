@@ -7,6 +7,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ class HomeViewModel @Inject constructor(
         val lastMeasurement: BloodPressureMeasurement? = null,
         val lastSugarMeasurement: BloodSugarMeasurement? = null,
         val lastUricAcidMeasurement: UricAcidMeasurement? = null,
+        val lastWeightMeasurement: WeightMeasurement? = null,
         val lowStockMedications: List<Medication> = emptyList(),
         val purchaseNeededMedications: List<Medication> = emptyList()
     )
@@ -54,6 +56,13 @@ class HomeViewModel @Inject constructor(
                 repository.getAllUricAcidMeasurements().collect { measurements ->
                     _uiState.value = _uiState.value.copy(
                         lastUricAcidMeasurement = measurements.firstOrNull()
+                    )
+                }
+            }
+            launch {
+                repository.getAllWeightMeasurements().collect { measurements ->
+                    _uiState.value = _uiState.value.copy(
+                        lastWeightMeasurement = measurements.firstOrNull()
                     )
                 }
             }

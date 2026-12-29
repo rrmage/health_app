@@ -36,14 +36,20 @@ fun BloodPressureHistoryScreen(
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
     var periodFilter by remember { mutableStateOf("all") } // "week" | "month" | "all"
-    var manualRange by remember { mutableStateOf<LongArray?>(null) }
+    var manualRange by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var initialLoad by remember { mutableStateOf(true) }
 
     // Single source of truth: manual range (if set) overrides the quick period chip
-    LaunchedEffect(periodFilter, manualRange?.toString()) {
+    LaunchedEffect(periodFilter, manualRange) {
+        if (initialLoad && manualRange == null) {
+            initialLoad = false
+            return@LaunchedEffect
+        }
+        initialLoad = false
         val now = Calendar.getInstance()
         val range = manualRange
         val (start, end) = if (range != null) {
-            range[0] to range[1]
+            range
         } else {
             val s = when (periodFilter) {
                 "week" -> {
@@ -56,7 +62,8 @@ fun BloodPressureHistoryScreen(
                 }
                 else -> 0L
             }
-            s to now.timeInMillis
+            val e = if (periodFilter == "all") Long.MAX_VALUE else now.timeInMillis
+            s to e
         }
         viewModel.searchByDateRange(start, end)
     }
@@ -142,7 +149,7 @@ fun BloodPressureHistoryScreen(
                                 val start = startDateTime?.timeInMillis ?: 0L
                                 val end = endDateTime?.timeInMillis ?: Long.MAX_VALUE
                                 periodFilter = "all"
-                                manualRange = longArrayOf(start, end)
+                                manualRange = start to end
                             },
                             modifier = Modifier.weight(1f)
                         ) {

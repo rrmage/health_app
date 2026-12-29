@@ -127,12 +127,15 @@ class ReminderWorker(
             .setContentIntent(pendingIntent)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
 
+        val notificationId = System.currentTimeMillis().toInt()
+
         // Add interactive actions for medication reminders
         if (medicationId > 0) {
             val takenIntent = Intent(applicationContext, com.healthmonitor.worker.AlarmReceiver::class.java).apply {
                 action = "MEDICATION_TAKEN"
                 putExtra("medication_id", medicationId)
                 putExtra("medication_name", title.removePrefix("Time to take "))
+                putExtra("notification_id", notificationId)
             }
             val takenPending = PendingIntent.getBroadcast(
                 applicationContext,
@@ -140,12 +143,17 @@ class ReminderWorker(
                 takenIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            notificationBuilder.addAction(android.R.drawable.ic_menu_save, "Taken", takenPending)
+            notificationBuilder.addAction(
+                android.R.drawable.ic_menu_save,
+                applicationContext.getString(R.string.notification_action_taken),
+                takenPending
+            )
 
             val snoozeIntent = Intent(applicationContext, com.healthmonitor.worker.AlarmReceiver::class.java).apply {
                 action = "MEDICATION_SNOOZE"
                 putExtra("medication_id", medicationId)
                 putExtra("medication_name", title.removePrefix("Time to take "))
+                putExtra("notification_id", notificationId)
             }
             val snoozePending = PendingIntent.getBroadcast(
                 applicationContext,
@@ -153,7 +161,11 @@ class ReminderWorker(
                 snoozeIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            notificationBuilder.addAction(android.R.drawable.ic_menu_recent_history, "Snooze 15m", snoozePending)
+            notificationBuilder.addAction(
+                android.R.drawable.ic_menu_recent_history,
+                applicationContext.getString(R.string.notification_action_snooze),
+                snoozePending
+            )
         }
 
         // Add sound if not silent
@@ -171,7 +183,7 @@ class ReminderWorker(
                 android.Manifest.permission.POST_NOTIFICATIONS
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+            notificationManager.notify(notificationId, notification)
             android.util.Log.d("ReminderWorker", "Notification sent: $title")
         } else {
             android.util.Log.e("ReminderWorker", "Notification permission not granted!")

@@ -90,7 +90,7 @@ fun PullToRefreshContainer(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 8.dp),
-                    color = Color(0xFF6200EE)
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary
                 )
             }
 

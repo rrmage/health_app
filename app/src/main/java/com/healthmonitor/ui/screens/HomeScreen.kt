@@ -1,22 +1,35 @@
 package com.healthmonitor.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodPressureMeasurement
+import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
+import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
+import com.healthmonitor.ui.theme.BloodPressureColor
+import com.healthmonitor.ui.theme.BloodSugarColor
+import com.healthmonitor.ui.theme.SuccessColor
+import com.healthmonitor.ui.theme.UricAcidColor
+import com.healthmonitor.ui.theme.WarningColor
+import com.healthmonitor.ui.theme.WeightColor
 import com.healthmonitor.ui.utils.DateUtils
 import java.util.Locale
 
@@ -29,6 +42,7 @@ fun HomeScreen(
     onNavigateToMedications: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToUricAcid: () -> Unit,
+    onNavigateToWeight: () -> Unit,
     viewModel: HomeViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -37,7 +51,10 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(R.string.app_name))
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge
+                        )
                         Text(
                             text = DateUtils.formatDateHeader(System.currentTimeMillis()),
                             style = MaterialTheme.typography.bodyMedium,
@@ -50,46 +67,66 @@ fun HomeScreen(
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = true, onClick = { },
+                    selected = true,
+                    onClick = { },
                     icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_home)) }
+                    label = { Text(stringResource(R.string.nav_home), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 NavigationBarItem(
-                    selected = false, onClick = onNavigateToToday,
+                    selected = false,
+                    onClick = onNavigateToToday,
                     icon = { Icon(Icons.Default.Today, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_today)) }
+                    label = { Text(stringResource(R.string.nav_today), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 NavigationBarItem(
-                    selected = false, onClick = onNavigateToBloodPressure,
+                    selected = false,
+                    onClick = onNavigateToBloodPressure,
                     icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
-                    label = { Text(stringResource(R.string.home_label_bp)) }
+                    label = { Text(stringResource(R.string.home_label_bp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 NavigationBarItem(
-                    selected = false, onClick = onNavigateToBloodSugar,
-                    icon = { Icon(Icons.Default.Bloodtype, contentDescription = null) },
-                    label = { Text(stringResource(R.string.home_label_sugar)) }
-                )
-                NavigationBarItem(
-                    selected = false, onClick = onNavigateToMedications,
+                    selected = false,
+                    onClick = onNavigateToMedications,
                     icon = { Icon(Icons.Default.Medication, contentDescription = null) },
-                    label = { Text(stringResource(R.string.home_label_meds)) }
+                    label = { Text(stringResource(R.string.home_label_meds), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 NavigationBarItem(
-                    selected = false, onClick = onNavigateToSettings,
+                    selected = false,
+                    onClick = onNavigateToSettings,
                     icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_settings)) }
+                    label = { Text(stringResource(R.string.nav_settings), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
             }
         }
     ) { paddingValues ->
         LazyColumn(
-            modifier = Modifier.padding(paddingValues).fillMaxSize(),
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item { QuickStatsCard(uiState.lastMeasurement, uiState.lastSugarMeasurement, uiState.lastUricAcidMeasurement, uiState.lowStockMedications) }
-            item { LogoCard() }
-            item { QuickActionsCard(onNavigateToToday, onNavigateToBloodPressure, onNavigateToBloodSugar, onNavigateToMedications, onNavigateToUricAcid) }
+            item {
+                MetricsGridSection(
+                    lastBp = uiState.lastMeasurement,
+                    lastSugar = uiState.lastSugarMeasurement,
+                    lastUricAcid = uiState.lastUricAcidMeasurement,
+                    lastWeight = uiState.lastWeightMeasurement,
+                    onBpClick = onNavigateToBloodPressure,
+                    onSugarClick = onNavigateToBloodSugar,
+                    onUricAcidClick = onNavigateToUricAcid,
+                    onWeightClick = onNavigateToWeight
+                )
+            }
+
+            item {
+                MedicationsSummaryCard(
+                    lowStockCount = uiState.lowStockMedications.size,
+                    onTodayClick = onNavigateToToday,
+                    onMedsClick = onNavigateToMedications
+                )
+            }
+
             if (uiState.lowStockMedications.isNotEmpty()) {
                 item {
                     AlertCard(
@@ -99,6 +136,7 @@ fun HomeScreen(
                     )
                 }
             }
+
             if (uiState.purchaseNeededMedications.isNotEmpty()) {
                 item {
                     AlertCard(
@@ -113,152 +151,273 @@ fun HomeScreen(
 }
 
 @Composable
-fun QuickStatsCard(
-    lastMeasurement: BloodPressureMeasurement?,
-    lastSugarMeasurement: com.healthmonitor.data.model.BloodSugarMeasurement?,
-    lastUricAcidMeasurement: com.healthmonitor.data.model.UricAcidMeasurement?,
-    lowStockMeds: List<Medication>
+private fun MetricsGridSection(
+    lastBp: BloodPressureMeasurement?,
+    lastSugar: BloodSugarMeasurement?,
+    lastUricAcid: UricAcidMeasurement?,
+    lastWeight: WeightMeasurement?,
+    onBpClick: () -> Unit,
+    onSugarClick: () -> Unit,
+    onUricAcidClick: () -> Unit,
+    onWeightClick: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.home_quick_stats), style = MaterialTheme.typography.titleMedium)
-            
-            // Last Blood Pressure
-            if (lastMeasurement != null) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(stringResource(R.string.home_last_bp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("${lastMeasurement.systolic}/${lastMeasurement.diastolic} mmHg", style = MaterialTheme.typography.headlineSmall)
-                        Text("${stringResource(R.string.home_pulse)}: ${lastMeasurement.pulse} bpm", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(DateUtils.formatShortDate(lastMeasurement.timestamp))
-                }
-            } else {
-                Text(stringResource(R.string.home_no_measurements), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            // Last Blood Sugar
-            if (lastSugarMeasurement != null) {
-                Divider()
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text("Last Blood Sugar", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("${lastSugarMeasurement.glucoseLevel} ${stringResource(R.string.bs_glucose_unit)}", style = MaterialTheme.typography.headlineSmall)
-                        val typeLabel = when (lastSugarMeasurement.measurementType) {
-                            "fasting" -> stringResource(R.string.bs_fasting)
-                            "before_meal" -> stringResource(R.string.bs_before_meal)
-                            "after_meal" -> stringResource(R.string.bs_after_meal)
-                            "random" -> stringResource(R.string.bs_random)
-                            else -> lastSugarMeasurement.measurementType
-                        }
-                        Text(typeLabel, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(DateUtils.formatShortDate(lastSugarMeasurement.timestamp))
-                }
-            }
-
-            // Last Uric Acid
-            if (lastUricAcidMeasurement != null) {
-                Divider()
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(stringResource(R.string.ua_last), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        val level = lastUricAcidMeasurement.uricAcidLevel
-                        val unit = if (level > 20.0) "µmol/L" else "mg/dL"
-                        Text("$level $unit", style = MaterialTheme.typography.headlineSmall)
-                    }
-                    Text(DateUtils.formatShortDate(lastUricAcidMeasurement.timestamp))
-                }
-            }
-            
-            Divider()
-            val stockText = if (lowStockMeds.isEmpty()) stringResource(R.string.home_medications) else "${lowStockMeds.size} ${stringResource(R.string.home_low_stock)}"
-            Text(stockText, color = if (lowStockMeds.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-        }
-    }
-}
-
-@Composable
-fun AlertCard(title: String, message: String, medications: List<Medication>) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
-                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-            }
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-            medications.forEach { med ->
-                Text("• ${med.name} (${med.stockQuantity} ${stringResource(R.string.med_remaining)})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
-            }
-        }
-    }
-}
-
-@Composable
-fun LogoCard() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(150.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = stringResource(R.string.home_quick_stats),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.splash_logo),
-                contentDescription = "Logo",
-                modifier = Modifier
-                    .fillMaxHeight(0.8f)
-                    .fillMaxWidth(0.5f),
-                contentScale = ContentScale.Fit
+            val bpStatusColor = when {
+                lastBp == null -> null
+                lastBp.systolic < 130 && lastBp.diastolic < 85 -> SuccessColor
+                lastBp.systolic < 140 && lastBp.diastolic < 90 -> WarningColor
+                else -> BloodPressureColor
+            }
+            MetricTileCard(
+                title = stringResource(R.string.home_last_bp),
+                value = if (lastBp != null) "${lastBp.systolic}/${lastBp.diastolic}" else "—",
+                subtitle = if (lastBp != null) "mmHg • ${lastBp.pulse} bpm" else stringResource(R.string.home_no_measurements),
+                dateText = lastBp?.let { DateUtils.formatShortDate(it.timestamp) },
+                icon = Icons.Default.Favorite,
+                accentColor = BloodPressureColor,
+                statusColor = bpStatusColor,
+                onClick = onBpClick,
+                modifier = Modifier.weight(1f)
+            )
+
+            val sugarStatusColor = when {
+                lastSugar == null -> null
+                lastSugar.glucoseLevel in 3.9..6.1 -> SuccessColor
+                lastSugar.glucoseLevel in 6.1..7.8 -> WarningColor
+                else -> BloodPressureColor
+            }
+            val sugarTypeLabel = lastSugar?.let {
+                when (it.measurementType) {
+                    "fasting" -> stringResource(R.string.bs_fasting)
+                    "before_meal" -> stringResource(R.string.bs_before_meal)
+                    "after_meal" -> stringResource(R.string.bs_after_meal)
+                    "random" -> stringResource(R.string.bs_random)
+                    else -> it.measurementType
+                }
+            }
+            MetricTileCard(
+                title = stringResource(R.string.home_last_sugar),
+                value = if (lastSugar != null) String.format(Locale.US, "%.1f", lastSugar.glucoseLevel) else "—",
+                subtitle = if (lastSugar != null) "${stringResource(R.string.bs_glucose_unit)} • $sugarTypeLabel" else stringResource(R.string.home_no_measurements),
+                dateText = lastSugar?.let { DateUtils.formatShortDate(it.timestamp) },
+                icon = Icons.Default.Bloodtype,
+                accentColor = BloodSugarColor,
+                statusColor = sugarStatusColor,
+                onClick = onSugarClick,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val uaUnit = if (lastUricAcid != null && lastUricAcid.uricAcidLevel > 20.0) "µmol/L" else "mg/dL"
+            val uaStatusColor = when {
+                lastUricAcid == null -> null
+                lastUricAcid.uricAcidLevel > 20.0 -> if (lastUricAcid.uricAcidLevel <= 420.0) SuccessColor else WarningColor
+                else -> if (lastUricAcid.uricAcidLevel <= 7.0) SuccessColor else WarningColor
+            }
+            MetricTileCard(
+                title = stringResource(R.string.ua_last),
+                value = if (lastUricAcid != null) String.format(Locale.US, "%.1f", lastUricAcid.uricAcidLevel) else "—",
+                subtitle = if (lastUricAcid != null) uaUnit else stringResource(R.string.home_no_measurements),
+                dateText = lastUricAcid?.let { DateUtils.formatShortDate(it.timestamp) },
+                icon = Icons.Default.Science,
+                accentColor = UricAcidColor,
+                statusColor = uaStatusColor,
+                onClick = onUricAcidClick,
+                modifier = Modifier.weight(1f)
+            )
+
+            val bmiStatusColor = when {
+                lastWeight == null || lastWeight.bmi <= 0.0 -> null
+                lastWeight.bmi in 18.5..24.9 -> SuccessColor
+                lastWeight.bmi in 25.0..29.9 -> WarningColor
+                else -> BloodPressureColor
+            }
+            MetricTileCard(
+                title = stringResource(R.string.weight_last),
+                value = if (lastWeight != null) "${String.format(Locale.US, "%.1f", lastWeight.weightKg)} kg" else "—",
+                subtitle = when {
+                    lastWeight == null -> stringResource(R.string.home_no_measurements)
+                    lastWeight.bmi > 0.0 -> stringResource(R.string.weight_bmi_label, String.format(Locale.US, "%.1f", lastWeight.bmi))
+                    else -> stringResource(R.string.weight_title)
+                },
+                dateText = lastWeight?.let { DateUtils.formatShortDate(it.timestamp) },
+                icon = Icons.Default.MonitorWeight,
+                accentColor = WeightColor,
+                statusColor = bmiStatusColor,
+                onClick = onWeightClick,
+                modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
 @Composable
-fun QuickActionsCard(
-    onTodayClick: () -> Unit,
-    onBpClick: () -> Unit,
-    onSugarClick: () -> Unit,
-    onMedsClick: () -> Unit,
-    onUricAcidClick: () -> Unit
+private fun MetricTileCard(
+    title: String,
+    value: String,
+    subtitle: String,
+    dateText: String?,
+    icon: ImageVector,
+    accentColor: Color,
+    statusColor: Color?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.home_quick_actions), style = MaterialTheme.typography.titleMedium)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onTodayClick, modifier = Modifier.weight(1f)) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(14.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(20.dp)
+                )
+                if (statusColor != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(statusColor)
+                    )
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (dateText != null) {
+                Text(
+                    text = dateText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MedicationsSummaryCard(
+    lowStockCount: Int,
+    onTodayClick: () -> Unit,
+    onMedsClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.home_quick_actions),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = if (lowStockCount == 0) {
+                        stringResource(R.string.home_all_meds_ok)
+                    } else {
+                        "$lowStockCount ${stringResource(R.string.home_low_stock)}"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (lowStockCount == 0) SuccessColor else MaterialTheme.colorScheme.error
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FilledTonalButton(onClick = onTodayClick, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.Today, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Today")
+                    Text(stringResource(R.string.nav_today), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Button(onClick = onMedsClick, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.Medication, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Meds")
+                    Text(stringResource(R.string.home_label_meds), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onBpClick, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("BP")
-                }
-                Button(onClick = onSugarClick, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Bloodtype, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Sugar")
-                }
+        }
+    }
+}
+
+@Composable
+fun AlertCard(title: String, message: String, medications: List<Medication>) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onUricAcidClick, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.ua_quick_action))
-                }
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+            medications.forEach { med ->
+                Text(
+                    "• ${med.name} (${med.stockQuantity} ${stringResource(R.string.med_remaining)})",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
             }
         }
     }

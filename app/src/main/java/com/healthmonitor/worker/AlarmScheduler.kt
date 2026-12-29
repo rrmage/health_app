@@ -294,8 +294,8 @@ object AlarmScheduler {
         return scheduledTime
     }
 
-    private fun isAllowedToday(medication: Medication): Boolean {
-        val cal = java.util.Calendar.getInstance()
+    internal fun isAllowedToday(medication: Medication, nowMs: Long = System.currentTimeMillis()): Boolean {
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = nowMs }
         val todayDow = cal.get(java.util.Calendar.DAY_OF_WEEK) // 1=SUN .. 7=SAT
 
         return when (medication.scheduleType) {
@@ -303,19 +303,19 @@ object AlarmScheduler {
                 val lastPurchase = medication.lastPurchaseDate
                 if (lastPurchase <= 0) true
                 else {
-                    val daysSince = (System.currentTimeMillis() - lastPurchase) / java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+                    val daysSince = (nowMs - lastPurchase) / java.util.concurrent.TimeUnit.DAYS.toMillis(1)
                     daysSince % 2L == 0L
                 }
             }
             "weekly" -> {
-                val days = medication.scheduleDaysOfWeek.split(",").filter { it.isNotEmpty() }.map { it.toIntOrNull() }
-                days.contains(todayDow)
+                val days = medication.scheduleDaysOfWeek.split(",").filter { it.isNotEmpty() }.mapNotNull { it.toIntOrNull() }
+                if (days.isEmpty()) true else days.contains(todayDow)
             }
             "course" -> {
                 val start = medication.lastPurchaseDate
                 if (start <= 0 || medication.courseDays <= 0) true
                 else {
-                    val daysSince = (System.currentTimeMillis() - start) / java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+                    val daysSince = (nowMs - start) / java.util.concurrent.TimeUnit.DAYS.toMillis(1)
                     daysSince >= 0 && daysSince < medication.courseDays
                 }
             }

@@ -9,8 +9,6 @@ import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
-import java.io.OutputStream
 import java.io.Writer
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -269,7 +267,7 @@ object HealthReportGenerator {
         document.finishPage(page)
 
         // Write to file
-        outputFile.parentFile.mkdirs()
+        outputFile.parentFile?.mkdirs()
         try {
             FileOutputStream(outputFile).use { fos ->
                 document.writeTo(fos)

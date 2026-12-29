@@ -250,6 +250,104 @@ fun SettingsScreen(
                     }
                 }
             }
+            // Security / App Lock Section
+            var lockEnabled by remember { mutableStateOf(com.healthmonitor.security.AppLockPreferences.isLockEnabled(context)) }
+            var biometricEnabled by remember { mutableStateOf(com.healthmonitor.security.AppLockPreferences.isBiometricEnabled(context)) }
+            var showPinDialog by remember { mutableStateOf(false) }
+            var newPinInput by remember { mutableStateOf("") }
+
+            SettingsSection(stringResource(R.string.lock_settings_title)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.lock_pin_toggle), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(if (lockEnabled) R.string.lock_pin_enabled else R.string.lock_pin_disabled),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = lockEnabled,
+                        onCheckedChange = { enable ->
+                            if (enable) {
+                                newPinInput = ""
+                                showPinDialog = true
+                            } else {
+                                com.healthmonitor.security.AppLockPreferences.clearPin(context)
+                                lockEnabled = false
+                                biometricEnabled = false
+                            }
+                        }
+                    )
+                }
+                if (lockEnabled) {
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(
+                        onClick = {
+                            newPinInput = ""
+                            showPinDialog = true
+                        }
+                    ) {
+                        Text(stringResource(R.string.lock_change_pin))
+                    }
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(stringResource(R.string.lock_use_biometric), style = MaterialTheme.typography.bodyMedium)
+                            Switch(
+                                checked = biometricEnabled,
+                                onCheckedChange = { enabled ->
+                                    biometricEnabled = enabled
+                                    com.healthmonitor.security.AppLockPreferences.setBiometricEnabled(context, enabled)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (showPinDialog) {
+                AlertDialog(
+                    onDismissRequest = { showPinDialog = false },
+                    title = { Text(stringResource(R.string.lock_set_pin_title)) },
+                    text = {
+                        OutlinedTextField(
+                            value = newPinInput,
+                            onValueChange = { if (it.length <= 4) newPinInput = it.filter { c -> c.isDigit() } },
+                            label = { Text(stringResource(R.string.lock_enter_pin)) },
+                            singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                            )
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = newPinInput.length == 4,
+                            onClick = {
+                                com.healthmonitor.security.AppLockPreferences.setPin(context, newPinInput)
+                                lockEnabled = true
+                                showPinDialog = false
+                            }
+                        ) {
+                            Text(stringResource(R.string.common_save))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showPinDialog = false }) {
+                            Text(stringResource(R.string.settings_cancel))
+                        }
+                    }
+                )
+            }
+
             // About Section
             SettingsSection(stringResource(R.string.settings_about)) {
                 Text(stringResource(R.string.settings_version), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

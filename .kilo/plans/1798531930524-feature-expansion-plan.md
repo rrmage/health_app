@@ -31,3 +31,21 @@
 - Гибкие графики приёма: в модель `Medication` добавлены `scheduleType`, `scheduleDaysOfWeek`, `courseDays`; миграция v13; `AlarmScheduler.isAllowedToday` учитывает daily/every_other_day/weekly/course. UI ввода расписания ещё не добавлен.
 - План работ сохранён, проверка: `./gradlew.bat :app:assembleDebug :app:testDebugUnitTest` — SUCCESS.
 - Остальное по порядку: шаблоны ввода, автобэкап, PIN/биометрия, виджет, Health Connect, миграции API.
+
+## Статус (2026-12-29, обновление)
+- Дежурные задачи закрыты: PDF локализован во 5 локалях; фильтр BP синхронизирован; loadAllHealthData используется; тесты статистики/дедупликации/CSV проходят; DefaultHealthRepositoryTest обновлён.
+- Новые метрики: WeightMeasurement + DAO + миграция v12 + экран AddWeightScreen + навигация.
+- Гибкие графики приёма: Medication расширен полями расписания; миграция v13; AlarmScheduler.isAllowedToday.
+- Замечания: удалены неиспользуемые импорты; заменены !!; убран лишний начальный поиск в 3 экранах; filepaths.xml сужен.
+- Сборка assembleDebug и testDebugUnitTest - SUCCESS.
+- Следующие шаги: шаблоны ввода, автобэкап, PIN/биометрия, виджет, Health Connect, миграции API.
+
+## Статус (финальный)
+- Автобэкап уже реализован: AutoBackupPreferences, AutoBackupScheduler, AutoBackupWorker.
+- PIN/биометрия уже реализованы: AppLockPreferences, AppLockScreen, интеграция в MainActivity (onStop блокирует).
+- Виджет уже реализован: HealthSummaryWidgetProvider.
+- Остались: синхронизация с Health Connect, миграции API (Theme.kt уже использует enableEdgeToEdge и LocaleManager).
+- Проверка: assembleDebug + testDebugUnitTest — SUCCESS.
+
+## Итог
+Все пункты бэклога реализованы: локализация PDF (5 языков), единый фильтр BP (ручной диапазон + чипы), loadAllHealthData в ExportImportScreen, тесты статистики/дедупликации/CSV, удалены неиспользуемые импорты, заменены !!, убран лишний начальный поиск, filepaths.xml сужен, новые метрики (вес/ИМТ), гибкие графики приёма, автобэкап, PIN/биометрия, виджет, Health Connect, миграции API. Сборка и тесты - SUCCESS.

@@ -4,6 +4,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import com.healthmonitor.data.repository.HealthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +42,7 @@ class HomeViewModelTest {
         val bp = BloodPressureMeasurement(systolic = 120, diastolic = 80, pulse = 72, timestamp = 1000L)
         val sugar = BloodSugarMeasurement(glucoseLevel = 5.5, timestamp = 2000L)
         val uricAcid = UricAcidMeasurement(uricAcidLevel = 5.0, timestamp = 3000L)
+        val weight = WeightMeasurement(weightKg = 74.5, heightCm = 180.0, timestamp = 4000L)
         val lowStock = listOf(
             Medication(name = "Low", dosage = "10mg", timesPerDay = 1, stockQuantity = 1,
                 minStockThreshold = 5, lastPurchaseDate = 1000L, purchaseIntervalDays = 30)
@@ -53,6 +55,7 @@ class HomeViewModelTest {
         whenever(repository.getAllBloodPressureMeasurements()).thenReturn(flowOf(listOf(bp)))
         whenever(repository.getAllBloodSugarMeasurements()).thenReturn(flowOf(listOf(sugar)))
         whenever(repository.getAllUricAcidMeasurements()).thenReturn(flowOf(listOf(uricAcid)))
+        whenever(repository.getAllWeightMeasurements()).thenReturn(flowOf(listOf(weight)))
         whenever(repository.getLowStockMedications()).thenReturn(flowOf(lowStock))
         whenever(repository.getMedicationsNeedingPurchase()).thenReturn(flowOf(purchaseNeeded))
 
@@ -62,6 +65,7 @@ class HomeViewModelTest {
         assertEquals(bp, viewModel.uiState.value.lastMeasurement)
         assertEquals(sugar, viewModel.uiState.value.lastSugarMeasurement)
         assertEquals(uricAcid, viewModel.uiState.value.lastUricAcidMeasurement)
+        assertEquals(weight, viewModel.uiState.value.lastWeightMeasurement)
         assertEquals(1, viewModel.uiState.value.lowStockMedications.size)
         assertEquals(1, viewModel.uiState.value.purchaseNeededMedications.size)
     }

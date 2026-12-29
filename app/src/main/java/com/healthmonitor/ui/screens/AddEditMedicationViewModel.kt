@@ -73,7 +73,10 @@ class AddEditMedicationViewModel @Inject constructor(
         minStockThreshold: Int,
         purchaseIntervalDays: Int,
         reminderTimes: List<String>,
-        reminderEnabled: Boolean
+        reminderEnabled: Boolean,
+        scheduleType: String = "daily",
+        scheduleDaysOfWeek: String = "",
+        courseDays: Int = 0
     ) {
         val validation = validate(name, dosage, timesPerDay, stockQuantity, minStockThreshold, purchaseIntervalDays)
         if (!validation.isValid) {
@@ -95,7 +98,10 @@ class AddEditMedicationViewModel @Inject constructor(
                     },
                     purchaseIntervalDays = purchaseIntervalDays,
                     reminderEnabled = reminderEnabled,
-                    reminderTimes = if (reminderEnabled) reminderTimes else emptyList()
+                    reminderTimes = if (reminderEnabled) reminderTimes else emptyList(),
+                    scheduleType = scheduleType,
+                    scheduleDaysOfWeek = if (scheduleType == "weekly") scheduleDaysOfWeek else "",
+                    courseDays = if (scheduleType == "course") courseDays else 0
                 )
                 repository.insertMedication(medication)
 

@@ -37,6 +37,15 @@ fun AddBloodPressureScreen(
     var selectedDateTime by remember { mutableStateOf(Calendar.getInstance()) }
     var showDatePicker by remember { mutableStateOf(false) }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    LaunchedEffect(uiState) {
+        if (uiState is AddBloodPressureViewModel.UiState.Saved) {
+            com.healthmonitor.widget.HealthSummaryWidgetProvider.refreshAll(context)
+            onSaveClick()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -86,6 +95,46 @@ fun AddBloodPressureScreen(
                 }
             }
             
+            val morningLabel = stringResource(R.string.bp_preset_morning)
+            val eveningLabel = stringResource(R.string.bp_preset_evening)
+            val exerciseLabel = stringResource(R.string.bp_preset_after_exercise)
+            val beforeBedLabel = stringResource(R.string.bp_preset_before_bed)
+            val presets = listOf(morningLabel, eveningLabel, exerciseLabel, beforeBedLabel)
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.bp_quick_presets_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    presets.take(2).forEach { preset ->
+                        FilterChip(
+                            selected = note == preset,
+                            onClick = { note = if (note == preset) "" else preset },
+                            label = { Text(preset, style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    presets.drop(2).forEach { preset ->
+                        FilterChip(
+                            selected = note == preset,
+                            onClick = { note = if (note == preset) "" else preset },
+                            label = { Text(preset, style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.bp_note)) }, placeholder = { Text(stringResource(R.string.bp_note_hint)) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
             OutlinedTextField(value = medicationNote, onValueChange = { medicationNote = it }, label = { Text(stringResource(R.string.bp_add_medication_taken)) }, placeholder = { Text(stringResource(R.string.bp_add_medication_taken_hint)) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
             

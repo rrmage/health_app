@@ -19,11 +19,13 @@ class AddBloodPressureViewModel @Inject constructor(
 ) : ViewModel() {
 
     sealed class UiState {
+        object Idle : UiState()
+        object Saved : UiState()
         object Success : UiState()
         data class Error(val message: String) : UiState()
     }
 
-    private val _uiState = MutableStateFlow<UiState>(UiState.Success)
+    private val _uiState = MutableStateFlow<UiState>(UiState.Idle)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     /** Validates input before saving. Returns the first error, or Success if all valid. */
@@ -53,7 +55,7 @@ class AddBloodPressureViewModel @Inject constructor(
                     medicationNote = medicationNote
                 )
                 repository.insertBloodPressureMeasurement(measurement)
-                _uiState.value = UiState.Success
+                _uiState.value = UiState.Saved
             } catch (e: Exception) {
                 _uiState.value = UiState.Error("Failed to save: ${e.message}")
             }

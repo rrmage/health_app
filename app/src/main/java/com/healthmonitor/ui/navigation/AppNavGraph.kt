@@ -27,6 +27,7 @@ fun AppNavGraph(
                 onNavigateToMedications = { navController.navigate("medications") },
                 onNavigateToSettings = { navController.navigate("settings") },
                 onNavigateToUricAcid = { navController.navigate("uric_acid") },
+                onNavigateToWeight = { navController.navigate("weight") },
                 viewModel = viewModel
             )
         }
@@ -58,12 +59,21 @@ fun AppNavGraph(
             )
         }
 
-        composable("add_weight") {
-            val context = LocalContext.current
-            AddWeightScreen(
-                onSaveClick = { navController.popBackStack() },
+        composable("weight") {
+            val viewModel: WeightHistoryViewModel = hiltViewModel()
+            WeightHistoryScreen(
+                onAddClick = { navController.navigate("add_weight") },
                 onBackClick = { navController.popBackStack() },
-                database = com.healthmonitor.data.local.AppDatabase.getDatabase(context)
+                viewModel = viewModel
+            )
+        }
+
+        composable("add_weight") {
+            val viewModel: AddWeightViewModel = hiltViewModel()
+            AddWeightScreen(
+                onSaveClick = { navController.popBackStack("weight", false) },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
 

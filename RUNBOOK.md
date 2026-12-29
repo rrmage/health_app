@@ -89,48 +89,22 @@ d:\AndroidSdk\platform-tools\adb.exe shell am start -n "com.healthmonitor/.MainA
 
 # 🗺 План улучшений (backlog)
 
-## Высокий приоритет (функциональные баги / UX)
+Актуальный список задач и статус выполнения поддерживаются в [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md).
 
-1. **Единый источник состояния фильтра**  
-   На 3 экранах истории (BP, Sugar, Uric Acid) `periodFilter` (чип Week/Month/All) и ручной Search/Reset по датам живут независимо. Может получиться разнобой: чип "All", а запрос по диапазону. Нужно свести к одному объекту фильтра.
+Выполнено на 2026-12-29:
+- Стабилизация `9721a81`: `MIGRATION_12_13` в `DatabaseModule`, `goAsync()` + закрытие уведомления + локализация в `AlarmReceiver`/`ReminderWorker`, `loadAllHealthData()` во всех 4 операциях `ExportImportScreen`, очистка PDF > 24 ч, `Pair<Long, Long>?` в `BloodPressureHistoryScreen`, фикс `onSaveClick` в `AddBloodPressureScreen`.
+- Вес/ИМТ (`WeightHistoryScreen` + `AddWeightScreen` + `AddWeightViewModel` + интеграция на `HomeScreen`).
+- UI гибких графиков приёма лекарств (`AddEditMedicationScreen` + `AddEditMedicationViewModel`).
+- Редизайн UI/UX: палитра `Teal / Slate`, `tnum` типографика, `isAppearanceLightStatusBars = !darkTheme`, `HomeScreen` сетка 2×2 + 5 вкладок, коридор нормы и подписи осей в `MetricLineChartCard`, быстрые чипы на экранах BP и сахара.
+- Ежедневный автобэкап XML через WorkManager + SAF (`AutoBackupWorker`, `AutoBackupScheduler`, UI в `ExportImportScreen`).
+- Блокировка входа PIN + системный `BiometricPrompt` (`AppLockPreferences`, `AppLockScreen`, настройки в `SettingsScreen`).
+- Виджет на рабочий стол (`HealthSummaryWidgetProvider` с последними BP/сахар/вес и быстрыми кнопками).
 
-2. **Локализация тела PDF**  
-   В `HealthReportGenerator.generatePdf` заголовки ("1. Blood Pressure Measurements", "No data", "Fasting/Before meal/After meal/Random", "No data") хардкодом на английском. Перенести в `context.getString(...)` + добавить переводы во все 5 локалей.
-
-3. **Узкий путь в `filepaths.xml`**  
-   Сейчас `<cache-path name="cache" path="." />` открывает весь корень кэша. Лучше создать подпапку `reports/` и дать FileProvider доступ только к ней.
-
-4. **Удаление временного PDF после share**  
-   Сейчас файл не удаляется сразу после шаринга (верно, т.к. приёмник читает асинхронно), но со временем кэш засорит. Нужно откладывать удаление (например, при следующем запуске экрана экспорта или через таймер).
-
-## Средний приоритет (рефакторинг / дублирование)
-
-5. **Общий компонент `PeriodFilterChips`**  
-   Одинаковая строка с 3 чипами дублируется в 3 экранах. Вынести в отдельный `@Composable` с параметром `selected: String` / `onChange: (String) -> Unit`.
-
-6. **Хелпер загрузки данных `loadAllData()`**  
-   В `ExportImportScreen` 4× повторяется блок:
-   ```kotlin
-   database.bloodPressureDao().getAllMeasurements().first()
-   database.bloodSugarDao().getAllMeasurements().first()
-   database.medicationDao().getAllMedications().first()
-   database.uricAcidDao().getAllMeasurements().first()
-   ```
-   Вынести в одну функцию, возвращающую данные или data class.
-
-7. **Убрать дублирование `paddingValues`**  
-   После фикса layout (`Column(Modifier.fillMaxSize().padding(paddingValues))`) внутренние `Box(Modifier.padding(paddingValues)...)` уже убраны, но стоит проверить все ветки `when` на отсутствие двойных отступов.
-
-## Низкий приоритет (качество кода / тесты)
-
-8. **Юнит-тесты**  
-   `HealthReportGenerator.calculateBloodPressureStats`, `HealthDataDeduplicator.deduplicate`, CSV-escaping — без тестов. Добавить `src/test` для ключевой логики.
-
-9. **Проверка темной темы**  
-   Проверить контраст цветов карточек и текста в тёмной теме (особенно на экранах истории и экспорта).
-
-10. **Отслеживание импорта**  
-    Добавить индикатор прогресса при импорте (сейчас работает в фоновом корутине без обратной связи, кроме финального Text-сообщения).
+Осталось в backlog:
+- Новые метрики: температура, SpO₂, холестерин.
+- Миграции API: `Theme.kt` (`enableEdgeToEdge()`, `LocaleManager`), `PullToRefreshBox`.
+- Синхронизация с Health Connect.
+- Мелкая чистка: `HealthReportGenerator.kt:272`, неиспользуемый `pdfExportLauncher` в `ExportImportScreen`, индикатор прогресса импорта XML, обновление виджета после сохранения новых измерений.
 
 ---
 

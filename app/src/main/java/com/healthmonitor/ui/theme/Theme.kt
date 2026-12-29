@@ -1,9 +1,11 @@
 package com.healthmonitor.ui.theme
 
 import android.app.Activity
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
+import android.os.LocaleList
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -25,15 +27,35 @@ import androidx.core.view.WindowCompat
 import java.util.Locale
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = TealPrimaryDark,
+    onPrimary = TealOnPrimaryDark,
+    primaryContainer = TealPrimaryContainerDark,
+    onPrimaryContainer = TealOnPrimaryContainerDark,
+    secondary = SlateSecondaryDark,
+    secondaryContainer = SlateSecondaryContainerDark,
+    onSecondaryContainer = SlateOnSecondaryContainerDark,
+    tertiary = Pink80,
+    background = SurfaceDark,
+    surface = SurfaceDark,
+    surfaceVariant = SurfaceVariantDark,
+    onSurface = OnSurfaceDark,
+    onSurfaceVariant = OnSurfaceVariantDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = TealPrimaryLight,
+    onPrimary = TealOnPrimaryLight,
+    primaryContainer = TealPrimaryContainerLight,
+    onPrimaryContainer = TealOnPrimaryContainerLight,
+    secondary = SlateSecondaryLight,
+    secondaryContainer = SlateSecondaryContainerLight,
+    onSecondaryContainer = SlateOnSecondaryContainerLight,
+    tertiary = Pink40,
+    background = SurfaceLight,
+    surface = SurfaceLight,
+    surfaceVariant = SurfaceVariantLight,
+    onSurface = OnSurfaceLight,
+    onSurfaceVariant = OnSurfaceVariantLight
 )
 
 enum class ThemeMode {
@@ -64,14 +86,28 @@ fun HealthMonitorTheme(
 ) {
     val context = LocalContext.current
     
-    // Apply language
+    // Apply language via LocaleManager on API 33+, fallback for older versions
     SideEffect {
         if (languageCode != "system") {
-            val locale = Locale(languageCode)
-            Locale.setDefault(locale)
-            val config = Configuration(context.resources.configuration)
-            config.setLocale(locale)
-            context.resources.updateConfiguration(config, context.resources.displayMetrics)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val localeManager = context.getSystemService(LocaleManager::class.java)
+                val targetLocales = LocaleList.forLanguageTags(languageCode)
+                if (localeManager != null && localeManager.applicationLocales != targetLocales) {
+                    localeManager.applicationLocales = targetLocales
+                }
+            } else {
+                val locale = Locale.forLanguageTag(languageCode)
+                Locale.setDefault(locale)
+                val config = Configuration(context.resources.configuration)
+                config.setLocale(locale)
+                @Suppress("DEPRECATION")
+                context.resources.updateConfiguration(config, context.resources.displayMetrics)
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val localeManager = context.getSystemService(LocaleManager::class.java)
+            if (localeManager != null && !localeManager.applicationLocales.isEmpty) {
+                localeManager.applicationLocales = LocaleList.getEmptyLocaleList()
+            }
         }
     }
     
@@ -96,8 +132,8 @@ fun HealthMonitorTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
+            // Light status bar icons (false) on dark theme; dark icons (true) on light theme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
 

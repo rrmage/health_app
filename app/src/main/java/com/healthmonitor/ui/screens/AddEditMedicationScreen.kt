@@ -33,6 +33,9 @@ fun AddEditMedicationScreen(
     var purchaseIntervalDays by remember { mutableStateOf("30") }
     var reminderTimes by remember { mutableStateOf(listOf("08:00")) }
     var reminderEnabled by remember { mutableStateOf(true) }
+    var scheduleType by remember { mutableStateOf("daily") }
+    var selectedDaysOfWeek by remember { mutableStateOf(setOf<Int>()) }
+    var courseDays by remember { mutableStateOf("7") }
 
     LaunchedEffect(Unit) {
         if (medicationId != null) viewModel.loadMedication(medicationId)
@@ -46,6 +49,12 @@ fun AddEditMedicationScreen(
             purchaseIntervalDays = med.purchaseIntervalDays.toString()
             reminderTimes = if (med.reminderTimes.isNotEmpty()) med.reminderTimes else listOf("08:00")
             reminderEnabled = med.reminderEnabled
+            scheduleType = med.scheduleType.ifBlank { "daily" }
+            selectedDaysOfWeek = med.scheduleDaysOfWeek
+                .split(",")
+                .mapNotNull { it.toIntOrNull() }
+                .toSet()
+            courseDays = if (med.courseDays > 0) med.courseDays.toString() else "7"
         }
     }
 
@@ -73,7 +82,10 @@ fun AddEditMedicationScreen(
                                 minStockThreshold.toIntOrNull() ?: 5,
                                 purchaseIntervalDays.toIntOrNull() ?: 30,
                                 reminderTimes,
-                                reminderEnabled
+                                reminderEnabled,
+                                scheduleType,
+                                selectedDaysOfWeek.sorted().joinToString(","),
+                                courseDays.toIntOrNull() ?: 0
                             )
                             onSaveClick()
                         },
@@ -129,6 +141,81 @@ fun AddEditMedicationScreen(
                 supportingText = { Text(stringResource(R.string.med_reminder_when)) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true
             )
+            Divider()
+            Text(stringResource(R.string.med_schedule_title), style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = scheduleType == "daily",
+                    onClick = { scheduleType = "daily" },
+                    label = { Text(stringResource(R.string.med_schedule_daily), style = MaterialTheme.typography.labelSmall) },
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = scheduleType == "every_other_day",
+                    onClick = { scheduleType = "every_other_day" },
+                    label = { Text(stringResource(R.string.med_schedule_every_other_day), style = MaterialTheme.typography.labelSmall) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = scheduleType == "weekly",
+                    onClick = { scheduleType = "weekly" },
+                    label = { Text(stringResource(R.string.med_schedule_weekly), style = MaterialTheme.typography.labelSmall) },
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = scheduleType == "course",
+                    onClick = { scheduleType = "course" },
+                    label = { Text(stringResource(R.string.med_schedule_course), style = MaterialTheme.typography.labelSmall) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            if (scheduleType == "weekly") {
+                Text(stringResource(R.string.med_schedule_days_of_week), style = MaterialTheme.typography.bodyMedium)
+                // Calendar.DAY_OF_WEEK: 1=Sun, 2=Mon, ..., 7=Sat
+                val dayItems = listOf(
+                    2 to R.string.day_mon,
+                    3 to R.string.day_tue,
+                    4 to R.string.day_wed,
+                    5 to R.string.day_thu,
+                    6 to R.string.day_fri,
+                    7 to R.string.day_sat,
+                    1 to R.string.day_sun
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    dayItems.forEach { (dow, labelRes) ->
+                        val isSelected = selectedDaysOfWeek.contains(dow)
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                selectedDaysOfWeek = if (isSelected) selectedDaysOfWeek - dow else selectedDaysOfWeek + dow
+                            },
+                            label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+            if (scheduleType == "course") {
+                OutlinedTextField(
+                    value = courseDays,
+                    onValueChange = { courseDays = it.filter { c -> c.isDigit() } },
+                    label = { Text(stringResource(R.string.med_schedule_course_days)) },
+                    placeholder = { Text("7") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
             Divider()
             Text(stringResource(R.string.med_reminders), style = MaterialTheme.typography.titleMedium)
             Row(

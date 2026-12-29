@@ -45,6 +45,8 @@ fun AddBloodSugarScreen(
         "random" to stringResource(R.string.bs_random)
     )
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -62,6 +64,7 @@ fun AddBloodSugarScreen(
                                 breadUnits.toDoubleOrNull() ?: 0.0,
                                 selectedDateTime.timeInMillis
                             )
+                            com.healthmonitor.widget.HealthSummaryWidgetProvider.refreshAll(context)
                             onSaveClick()
                         },
                         enabled = glucoseLevel.isNotEmpty()
@@ -86,17 +89,21 @@ fun AddBloodSugarScreen(
             )
 
             Text(stringResource(R.string.bs_measurement_type), style = MaterialTheme.typography.titleMedium)
-            measurementTypes.forEach { (type, label) ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(label, style = MaterialTheme.typography.bodyMedium)
-                    RadioButton(
-                        selected = selectedType == type,
-                        onClick = { selectedType = type }
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                measurementTypes.chunked(2).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowItems.forEach { (type, label) ->
+                            FilterChip(
+                                selected = selectedType == type,
+                                onClick = { selectedType = type },
+                                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
             }
 

@@ -31,7 +31,8 @@ object DatabaseModule {
                 com.healthmonitor.data.local.MIGRATION_7_8,
                 com.healthmonitor.data.local.MIGRATION_6_7,
                 com.healthmonitor.data.local.MIGRATION_5_6,
-                com.healthmonitor.data.local.MIGRATION_11_12
+                com.healthmonitor.data.local.MIGRATION_11_12,
+                com.healthmonitor.data.local.MIGRATION_12_13
             )
             .build()
     }

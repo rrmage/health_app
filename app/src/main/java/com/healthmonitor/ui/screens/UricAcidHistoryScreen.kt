@@ -34,9 +34,14 @@ fun UricAcidHistoryScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedMeasurement by remember { mutableStateOf<UricAcidMeasurement?>(null) }
     var periodFilter by remember { mutableStateOf("all") } // "week" | "month" | "all"
+    var initialLoad by remember { mutableStateOf(true) }
 
-    // Apply period filter when changed
+    // Apply period filter when changed (skip the redundant initial run)
     LaunchedEffect(periodFilter) {
+        if (initialLoad) {
+            initialLoad = false
+            return@LaunchedEffect
+        }
         val now = Calendar.getInstance()
         val end = now.timeInMillis
         val start = when (periodFilter) {

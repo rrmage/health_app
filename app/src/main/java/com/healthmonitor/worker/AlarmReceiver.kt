@@ -36,7 +36,9 @@ class AlarmReceiver : BroadcastReceiver() {
         when (intent.action) {
             "MEDICATION_TAKEN" -> {
                 val medicationId = intent.getLongExtra("medication_id", 0)
-                val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
+                val notificationId = intent.getIntExtra("notification_id", 2001)
+                NotificationManagerCompat.from(context).cancel(notificationId)
+                val pendingResult = goAsync()
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val db = AppDatabase.getDatabase(context)
@@ -50,13 +52,16 @@ class AlarmReceiver : BroadcastReceiver() {
                         }
                     } catch (e: Exception) {
                         android.util.Log.e("AlarmReceiver", "Failed taken: ${e.message}")
+                    } finally {
+                        pendingResult.finish()
                     }
                 }
             }
             "MEDICATION_SNOOZE" -> {
                 val medicationId = intent.getLongExtra("medication_id", 0)
                 val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
-                val dosage = ""
+                val notificationId = intent.getIntExtra("notification_id", 2001)
+                NotificationManagerCompat.from(context).cancel(notificationId)
                 // schedule one-time reminder after 15 min via WorkManager
                 val data = androidx.work.Data.Builder()
                     .putString(ReminderWorker.EXTRA_TYPE, ReminderWorker.TYPE_MEDICATION)
@@ -74,6 +79,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 val dosage = intent.getStringExtra("dosage") ?: ""
                 val medicationId = intent.getLongExtra("medication_id", 0)
 
+                val pendingResult = goAsync()
                 // Create intake record
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
@@ -89,10 +95,12 @@ class AlarmReceiver : BroadcastReceiver() {
                         intakeDao.insert(intake)
                     } catch (e: Exception) {
                         android.util.Log.e("AlarmReceiver", "Failed to create intake record: ${e.message}")
+                    } finally {
+                        pendingResult.finish()
                     }
                 }
 
-                sendMedicationNotification(context, medicationName, dosage)
+                sendMedicationNotification(context, medicationId, medicationName, dosage)
             }
             "BP_ALARM" -> {
                 sendBloodPressureNotification(context)
@@ -106,13 +114,22 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun sendMedicationNotification(context: Context, name: String, dosage: String) {
+    private fun sendMedicationNotification(context: Context, medicationId: Long, name: String, dosage: String) {
         createNotificationChannel(context, MEDICATION_CHANNEL_ID, "Medication Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
 
         val title = "Time to take $name"
         val message = if (dosage.isNotEmpty()) "Take: $dosage" else "It's time to take your medication"
+        val notificationId = if (medicationId > 0) 2001 + medicationId.toInt() else 2001
 
-        sendNotification(context, MEDICATION_CHANNEL_ID, title, message, 2001)
+        sendNotification(
+            context = context,
+            channelId = MEDICATION_CHANNEL_ID,
+            title = title,
+            message = message,
+            notificationId = notificationId,
+            medicationId = medicationId,
+            medicationName = name
+        )
     }
 
     private fun sendBloodPressureNotification(context: Context) {
@@ -142,6 +159,7 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun sendLowStockNotification(context: Context) {
         createNotificationChannel(context, MEDICATION_CHANNEL_ID, "Medication Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
 
+        val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val database = AppDatabase.getDatabase(context)
@@ -160,11 +178,21 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
             } catch (e: Exception) {
                 android.util.Log.e("AlarmReceiver", "Failed to check low stock: ${e.message}")
+            } finally {
+                pendingResult.finish()
             }
         }
     }
 
-    private fun sendNotification(context: Context, channelId: String, title: String, message: String, notificationId: Int) {
+    private fun sendNotification(
+        context: Context,
+        channelId: String,
+        title: String,
+        message: String,
+        notificationId: Int,
+        medicationId: Long = 0L,
+        medicationName: String = ""
+    ) {
         // Check notification permission for Android 13+
         if (ContextCompat.checkSelfPermission(
                 context,
@@ -185,7 +213,7 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
             .setContentText(message)
@@ -196,7 +224,38 @@ class AlarmReceiver : BroadcastReceiver() {
             .setContentIntent(pendingIntent)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_LIGHTS)
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
-            .build()
+
+        if (medicationId > 0L) {
+            val takenIntent = Intent(context, AlarmReceiver::class.java).apply {
+                action = "MEDICATION_TAKEN"
+                putExtra("medication_id", medicationId)
+                putExtra("medication_name", medicationName)
+                putExtra("notification_id", notificationId)
+            }
+            val takenPending = PendingIntent.getBroadcast(
+                context,
+                medicationId.toInt(),
+                takenIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(android.R.drawable.ic_menu_save, context.getString(R.string.notification_action_taken), takenPending)
+
+            val snoozeIntent = Intent(context, AlarmReceiver::class.java).apply {
+                action = "MEDICATION_SNOOZE"
+                putExtra("medication_id", medicationId)
+                putExtra("medication_name", medicationName)
+                putExtra("notification_id", notificationId)
+            }
+            val snoozePending = PendingIntent.getBroadcast(
+                context,
+                medicationId.toInt() + 100000,
+                snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(android.R.drawable.ic_menu_recent_history, context.getString(R.string.notification_action_snooze), snoozePending)
+        }
+
+        val notification = builder.build()
 
         try {
             NotificationManagerCompat.from(context).notify(notificationId, notification)

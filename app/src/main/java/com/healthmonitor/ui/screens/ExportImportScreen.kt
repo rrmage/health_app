@@ -65,10 +65,39 @@ fun ExportImportScreen(
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
 
     val scope = rememberCoroutineScope()
+    var isImporting by remember { mutableStateOf(false) }
+
+    var autoBackupEnabled by remember { mutableStateOf(com.healthmonitor.worker.AutoBackupPreferences.isEnabled(context)) }
+    var autoBackupFolderUri by remember { mutableStateOf(com.healthmonitor.worker.AutoBackupPreferences.getFolderUri(context)) }
+    var lastAutoBackupMs by remember { mutableStateOf(com.healthmonitor.worker.AutoBackupPreferences.getLastBackupTimestamp(context)) }
+    var autoBackupStatus by remember { mutableStateOf<String?>(null) }
+
+    val folderPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        uri?.let {
+            try {
+                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                context.contentResolver.takePersistableUriPermission(it, flags)
+            } catch (_: SecurityException) {
+            }
+            com.healthmonitor.worker.AutoBackupPreferences.setFolderUri(context, it.toString())
+            autoBackupFolderUri = it.toString()
+            if (autoBackupEnabled) {
+                com.healthmonitor.worker.AutoBackupScheduler.scheduleDailyBackup(context)
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         val reportsDir = java.io.File(context.cacheDir, "reports")
-        reportsDir.listFiles()?.forEach { if (it.isFile && it.name.endsWith(".pdf")) it.delete() }
+        val maxAgeMs = 24L * 60L * 60L * 1000L
+        val now = System.currentTimeMillis()
+        reportsDir.listFiles()?.forEach { file ->
+            if (file.isFile && file.name.endsWith(".pdf") && (now - file.lastModified()) > maxAgeMs) {
+                file.delete()
+            }
+        }
     }
 
     // Export launcher
@@ -126,50 +155,6 @@ fun ExportImportScreen(
                     exportResultSuccess = true
                 } catch (e: Exception) {
                     exportResult = context.getString(R.string.csv_export_failed, e.message ?: "unknown error")
-                    exportResultSuccess = false
-                }
-            }
-        }
-    }
-
-    // Export PDF report launcher (for doctor)
-    val pdfExportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/pdf")
-    ) { uri ->
-        uri?.let {
-            scope.launch {
-                try {
-                    val data = loadAllHealthData(database)
-                    val bpList = data.bloodPressure
-                    val sugarList = data.bloodSugar
-                    val medsList = data.medications
-                    val uaList = data.uricAcid
-
-                    val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
-val tempFile = File(reportsDir, "health_report_${System.currentTimeMillis()}.pdf")
-                    withContext(Dispatchers.IO) {
-                        HealthReportGenerator.generatePdf(
-                            context = context,
-                            bloodPressure = bpList,
-                            bloodSugar = sugarList,
-                            uricAcid = uaList,
-                            medications = medsList,
-                            outputFile = tempFile
-                        )
-                        context.contentResolver.openOutputStream(it)?.use { outputStream ->
-                            tempFile.inputStream().use { inputStream ->
-                                inputStream.copyTo(outputStream)
-                            }
-                        }
-                        tempFile.delete()
-                    }
-                    exportResult = context.getString(
-                        R.string.pdf_export_success,
-                        "${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.pdf"
-                    )
-                    exportResultSuccess = true
-                } catch (e: Exception) {
-                    exportResult = context.getString(R.string.pdf_export_failed, e.message ?: "unknown error")
                     exportResultSuccess = false
                 }
             }
@@ -261,13 +246,14 @@ val tempFile = File(reportsDir, "health_report_${System.currentTimeMillis()}.pdf
                         onClick = {
                             scope.launch {
                                 try {
-                                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
-                                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
-                                    val medsList = database.medicationDao().getAllMedications().first()
-                                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+                                    val data = loadAllHealthData(database)
+                                    val bpList = data.bloodPressure
+                                    val sugarList = data.bloodSugar
+                                    val medsList = data.medications
+                                    val uaList = data.uricAcid
 
                                     val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
-val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis()}.pdf")
+                                    val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis()}.pdf")
                                     withContext(Dispatchers.IO) {
                                         HealthReportGenerator.generatePdf(
                                             context = context,
@@ -313,7 +299,7 @@ val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis(
                     }
                     if (exportResult != null) {
                         Text(
-                            exportResult!!,
+                            exportResult ?: "",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (exportResultSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                         )
@@ -348,7 +334,7 @@ val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis(
                     }
                     if (importResult != null && !showImportConfirm) {
                         Text(
-                            importResult!!,
+                            importResult ?: "",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (importResultSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                         )
@@ -405,6 +391,7 @@ val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis(
                                 pendingImportUri = null
                                 uriToImport?.let { uri ->
                                     scope.launch {
+                                        isImporting = true
                                         try {
                                             val counts = withContext(Dispatchers.IO) {
                                                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
@@ -453,6 +440,7 @@ val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis(
                                                     )
                                                 } ?: intArrayOf(0, 0, 0, 0, 0, 0)
                                             }
+                                            isImporting = false
                                             val c = counts
                                             importResult = context.getString(
                                                 R.string.import_success,
@@ -460,6 +448,7 @@ val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis(
                                             )
                                             importResultSuccess = true
                                         } catch (e: Exception) {
+                                            isImporting = false
                                             importResult = context.getString(R.string.import_failed, e.message ?: "unknown error")
                                             importResultSuccess = false
                                         }
@@ -469,6 +458,86 @@ val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis(
                                 Text(stringResource(R.string.import_confirm_button))
                             }
                         }
+                        if (isImporting) {
+                            Spacer(Modifier.height(8.dp))
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+
+            // Auto-Backup Section
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.CloudUpload, contentDescription = null)
+                        Text(stringResource(R.string.auto_backup_title), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        text = if (autoBackupFolderUri != null) {
+                            stringResource(R.string.auto_backup_folder_selected)
+                        } else {
+                            stringResource(R.string.auto_backup_no_folder)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (lastAutoBackupMs > 0L) {
+                        Text(
+                            text = stringResource(
+                                R.string.auto_backup_last,
+                                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(lastAutoBackupMs))
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { folderPickerLauncher.launch(null) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(
+                                if (autoBackupFolderUri == null) R.string.auto_backup_choose_folder
+                                else R.string.auto_backup_change_folder
+                            )
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(stringResource(R.string.auto_backup_enable))
+                        Switch(
+                            checked = autoBackupEnabled,
+                            enabled = autoBackupFolderUri != null,
+                            onCheckedChange = { enabled ->
+                                autoBackupEnabled = enabled
+                                com.healthmonitor.worker.AutoBackupPreferences.setEnabled(context, enabled)
+                                if (enabled) {
+                                    com.healthmonitor.worker.AutoBackupScheduler.scheduleDailyBackup(context)
+                                } else {
+                                    com.healthmonitor.worker.AutoBackupScheduler.cancelBackup(context)
+                                }
+                            }
+                        )
+                    }
+                    if (autoBackupFolderUri != null) {
+                        TextButton(
+                            onClick = {
+                                com.healthmonitor.worker.AutoBackupScheduler.runBackupNow(context)
+                                autoBackupStatus = context.getString(R.string.auto_backup_scheduled)
+                                lastAutoBackupMs = com.healthmonitor.worker.AutoBackupPreferences.getLastBackupTimestamp(context)
+                            }
+                        ) {
+                            Text(stringResource(R.string.auto_backup_run_now))
+                        }
+                    }
+                    autoBackupStatus?.let { msg ->
+                        Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

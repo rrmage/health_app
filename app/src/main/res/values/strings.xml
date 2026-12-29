@@ -388,4 +388,42 @@
     <string name="pdf_oxygen_reading">%1$s - %2$d%% (pulse %3$d bpm)</string>
     <string name="pdf_cholesterol_section">8. Cholesterol</string>
     <string name="pdf_cholesterol_reading">%1$s - total %2$s mmol/L (LDL %3$s, HDL %4$s, TG %5$s)</string>
+
+    <!-- Analytics & Trends -->
+    <string name="home_analytics_title">Analytics &amp; Trends</string>
+    <string name="home_analytics_subtitle">Weekly digest, trends and alerts</string>
+    <string name="analytics_title">Analytics &amp; Trends</string>
+    <string name="analytics_period_week">7 days</string>
+    <string name="analytics_period_month">30 days</string>
+    <string name="analytics_error">Failed to load analytics: %1$s</string>
+    <string name="analytics_total_measurements">%1$d measurements in period</string>
+    <string name="analytics_alerts_title">Attention</string>
+    <string name="analytics_disclaimer">These insights are for information only and do not replace medical advice.</string>
+    <string name="analytics_no_data">No data for this period</string>
+    <string name="analytics_section_bp">Blood Pressure</string>
+    <string name="analytics_section_weight">Weight</string>
+    <string name="analytics_section_other">Other Metrics</string>
+    <string name="analytics_bp_avg">Average: %1$s/%2$s mmHg</string>
+    <string name="analytics_bp_delta">Compared to previous period: %1$s/%2$s mmHg</string>
+    <string name="analytics_bp_count">Measurements: %1$d</string>
+    <string name="analytics_bp_pulse">Average pulse: %1$s bpm</string>
+    <string name="analytics_bp_normal">Normal readings: %1$d%%</string>
+    <string name="analytics_bp_morning">Morning average: %1$s/%2$s mmHg</string>
+    <string name="analytics_bp_evening">Evening average: %1$s/%2$s mmHg</string>
+    <string name="analytics_weight_latest">Latest: %1$s kg</string>
+    <string name="analytics_weight_period">Change in period: %1$s kg</string>
+    <string name="analytics_weight_30d">Over 30 days: %1$s kg</string>
+    <string name="analytics_sugar_avg">Blood sugar average: %1$s mmol/L</string>
+    <string name="analytics_sugar_delta">vs previous period: %1$s mmol/L</string>
+    <string name="analytics_uric_avg">Uric acid average: %1$s %2$s</string>
+    <string name="analytics_temperature_avg">Temperature average: %1$s °C (max %2$s °C)</string>
+    <string name="analytics_spo2_avg">SpO₂ average: %1$s%% (min %2$d%%)</string>
+    <string name="analytics_cholesterol_latest">Latest total cholesterol: %1$s mmol/L</string>
+    <string name="analytics_alert_bp_high">Blood pressure is high for 3 measurements in a row: %1$s/%2$s mmHg</string>
+    <string name="analytics_alert_sugar_high">Blood sugar is high for %1$d measurements in a row: %2$s mmol/L</string>
+    <string name="analytics_alert_fever">Elevated temperature: %1$s °C</string>
+    <string name="analytics_alert_low_spo2">Low blood oxygen: %1$d%%</string>
+    <string name="analytics_alert_weight_change">Weight changed by %1$s kg over 30 days</string>
+    <string name="analytics_alert_cholesterol">Cholesterol above target: %1$s mmol/L</string>
+    <string name="analytics_alert_uric">Uric acid above target: %1$s %2$s</string>
 </resources>

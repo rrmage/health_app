@@ -52,6 +52,7 @@ fun HomeScreen(
     onNavigateToTemperature: () -> Unit,
     onNavigateToBloodOxygen: () -> Unit,
     onNavigateToCholesterol: () -> Unit,
+    onNavigateToAnalytics: () -> Unit,
     viewModel: HomeViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -132,6 +133,10 @@ fun HomeScreen(
                     onBloodOxygenClick = onNavigateToBloodOxygen,
                     onCholesterolClick = onNavigateToCholesterol
                 )
+            }
+
+            item {
+                AnalyticsEntryCard(onClick = onNavigateToAnalytics)
             }
 
             item {
@@ -434,6 +439,48 @@ private fun MetricTileCard(
                     maxLines = 1
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AnalyticsEntryCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Insights,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_analytics_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    text = stringResource(R.string.home_analytics_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
     }
 }

@@ -43,6 +43,15 @@ fun AppNavGraph(
                 onNavigateToTemperature = { navController.navigate("body_temperature") },
                 onNavigateToBloodOxygen = { navController.navigate("blood_oxygen") },
                 onNavigateToCholesterol = { navController.navigate("cholesterol") },
+                onNavigateToAnalytics = { navController.navigate("analytics") },
+                viewModel = viewModel
+            )
+        }
+
+        composable("analytics") {
+            val viewModel: AnalyticsViewModel = hiltViewModel()
+            AnalyticsScreen(
+                onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )
         }

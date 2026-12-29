@@ -335,4 +335,42 @@
     <string name="pdf_oxygen_reading">%1$s - %2$d%%（脉搏 %3$d 次/分）</string>
     <string name="pdf_cholesterol_section">8. 胆固醇</string>
     <string name="pdf_cholesterol_reading">%1$s - 总胆固醇 %2$s mmol/L（LDL %3$s，HDL %4$s，TG %5$s）</string>
+
+    <!-- Analytics & Trends -->
+    <string name="home_analytics_title">分析与趋势</string>
+    <string name="home_analytics_subtitle">每周摘要、趋势与提醒</string>
+    <string name="analytics_title">分析与趋势</string>
+    <string name="analytics_period_week">7 天</string>
+    <string name="analytics_period_month">30 天</string>
+    <string name="analytics_error">加载分析失败：%1$s</string>
+    <string name="analytics_total_measurements">期内测量次数：%1$d</string>
+    <string name="analytics_alerts_title">注意</string>
+    <string name="analytics_disclaimer">这些信息仅供参考，不能替代医疗建议。</string>
+    <string name="analytics_no_data">该时期没有数据</string>
+    <string name="analytics_section_bp">血压</string>
+    <string name="analytics_section_weight">体重</string>
+    <string name="analytics_section_other">其他指标</string>
+    <string name="analytics_bp_avg">平均值：%1$s/%2$s mmHg</string>
+    <string name="analytics_bp_delta">与上一时期相比：%1$s/%2$s mmHg</string>
+    <string name="analytics_bp_count">测量次数：%1$d</string>
+    <string name="analytics_bp_pulse">平均脉搏：%1$s bpm</string>
+    <string name="analytics_bp_normal">正常范围：%1$d%%</string>
+    <string name="analytics_bp_morning">早晨平均：%1$s/%2$s mmHg</string>
+    <string name="analytics_bp_evening">晚上平均：%1$s/%2$s mmHg</string>
+    <string name="analytics_weight_latest">最新：%1$s kg</string>
+    <string name="analytics_weight_period">期内变化：%1$s kg</string>
+    <string name="analytics_weight_30d">30 天变化：%1$s kg</string>
+    <string name="analytics_sugar_avg">平均血糖：%1$s mmol/L</string>
+    <string name="analytics_sugar_delta">与上一时期相比：%1$s mmol/L</string>
+    <string name="analytics_uric_avg">平均尿酸：%1$s %2$s</string>
+    <string name="analytics_temperature_avg">平均体温：%1$s °C（最高 %2$s °C）</string>
+    <string name="analytics_spo2_avg">平均 SpO₂：%1$s%%（最低 %2$d%%）</string>
+    <string name="analytics_cholesterol_latest">最新总胆固醇：%1$s mmol/L</string>
+    <string name="analytics_alert_bp_high">连续 3 次血压偏高：%1$s/%2$s mmHg</string>
+    <string name="analytics_alert_sugar_high">连续 %1$d 次血糖偏高：%2$s mmol/L</string>
+    <string name="analytics_alert_fever">体温升高：%1$s °C</string>
+    <string name="analytics_alert_low_spo2">血氧偏低：%1$d%%</string>
+    <string name="analytics_alert_weight_change">30 天内体重变化 %1$s kg</string>
+    <string name="analytics_alert_cholesterol">胆固醇高于目标：%1$s mmol/L</string>
+    <string name="analytics_alert_uric">尿酸高于目标：%1$s %2$s</string>
 </resources>

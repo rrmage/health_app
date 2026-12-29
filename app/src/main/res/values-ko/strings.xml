@@ -335,4 +335,42 @@
     <string name="pdf_oxygen_reading">%1$s - %2$d%% (맥박 %3$d bpm)</string>
     <string name="pdf_cholesterol_section">8. 콜레스테롤</string>
     <string name="pdf_cholesterol_reading">%1$s - 총 %2$s mmol/L (LDL %3$s, HDL %4$s, TG %5$s)</string>
+
+    <!-- Analytics & Trends -->
+    <string name="home_analytics_title">분석 및 추세</string>
+    <string name="home_analytics_subtitle">주간 요약, 추세 및 알림</string>
+    <string name="analytics_title">분석 및 추세</string>
+    <string name="analytics_period_week">7일</string>
+    <string name="analytics_period_month">30일</string>
+    <string name="analytics_error">분석을 불러오지 못했습니다: %1$s</string>
+    <string name="analytics_total_measurements">기간 내 측정: %1$d회</string>
+    <string name="analytics_alerts_title">주의</string>
+    <string name="analytics_disclaimer">이 정보는 참고용이며 의학적 조언을 대신하지 않습니다.</string>
+    <string name="analytics_no_data">이 기간의 데이터가 없습니다</string>
+    <string name="analytics_section_bp">혈압</string>
+    <string name="analytics_section_weight">체중</string>
+    <string name="analytics_section_other">기타 지표</string>
+    <string name="analytics_bp_avg">평균: %1$s/%2$s mmHg</string>
+    <string name="analytics_bp_delta">이전 기간 대비: %1$s/%2$s mmHg</string>
+    <string name="analytics_bp_count">측정 횟수: %1$d</string>
+    <string name="analytics_bp_pulse">평균 맥박: %1$s bpm</string>
+    <string name="analytics_bp_normal">정상 범위: %1$d%%</string>
+    <string name="analytics_bp_morning">아침 평균: %1$s/%2$s mmHg</string>
+    <string name="analytics_bp_evening">저녁 평균: %1$s/%2$s mmHg</string>
+    <string name="analytics_weight_latest">최근: %1$s kg</string>
+    <string name="analytics_weight_period">기간 변화: %1$s kg</string>
+    <string name="analytics_weight_30d">30일 변화: %1$s kg</string>
+    <string name="analytics_sugar_avg">평균 혈당: %1$s mmol/L</string>
+    <string name="analytics_sugar_delta">이전 기간 대비: %1$s mmol/L</string>
+    <string name="analytics_uric_avg">평균 요산: %1$s %2$s</string>
+    <string name="analytics_temperature_avg">평균 체온: %1$s °C (최고 %2$s °C)</string>
+    <string name="analytics_spo2_avg">평균 SpO₂: %1$s%% (최저 %2$d%%)</string>
+    <string name="analytics_cholesterol_latest">최근 총 콜레스테롤: %1$s mmol/L</string>
+    <string name="analytics_alert_bp_high">혈압이 연속 3회 높습니다: %1$s/%2$s mmHg</string>
+    <string name="analytics_alert_sugar_high">혈당이 연속 %1$d회 높습니다: %2$s mmol/L</string>
+    <string name="analytics_alert_fever">체온 상승: %1$s °C</string>
+    <string name="analytics_alert_low_spo2">혈중 산소 농도 낮음: %1$d%%</string>
+    <string name="analytics_alert_weight_change">30일 동안 체중이 %1$s kg 변했습니다</string>
+    <string name="analytics_alert_cholesterol">콜레스테롤이 목표치를 초과했습니다: %1$s mmol/L</string>
+    <string name="analytics_alert_uric">요산이 목표치를 초과했습니다: %1$s %2$s</string>
 </resources>

@@ -339,4 +339,42 @@
     <string name="pdf_oxygen_reading">%1$s — %2$d%% (пульс %3$d уд/мин)</string>
     <string name="pdf_cholesterol_section">8. Холестерин</string>
     <string name="pdf_cholesterol_reading">%1$s — общий %2$s ммоль/л (ЛПНП %3$s, ЛПВП %4$s, ТГ %5$s)</string>
+
+    <!-- Analytics & Trends -->
+    <string name="home_analytics_title">Аналитика и тренды</string>
+    <string name="home_analytics_subtitle">Недельный дайджест, тренды и предупреждения</string>
+    <string name="analytics_title">Аналитика и тренды</string>
+    <string name="analytics_period_week">7 дней</string>
+    <string name="analytics_period_month">30 дней</string>
+    <string name="analytics_error">Не удалось загрузить аналитику: %1$s</string>
+    <string name="analytics_total_measurements">Измерений за период: %1$d</string>
+    <string name="analytics_alerts_title">Внимание</string>
+    <string name="analytics_disclaimer">Эти данные носят информационный характер и не заменяют консультацию врача.</string>
+    <string name="analytics_no_data">Нет данных за этот период</string>
+    <string name="analytics_section_bp">Артериальное давление</string>
+    <string name="analytics_section_weight">Вес</string>
+    <string name="analytics_section_other">Другие показатели</string>
+    <string name="analytics_bp_avg">Среднее: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_bp_delta">По сравнению с прошлым периодом: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_bp_count">Измерений: %1$d</string>
+    <string name="analytics_bp_pulse">Средний пульс: %1$s уд/мин</string>
+    <string name="analytics_bp_normal">В норме: %1$d%%</string>
+    <string name="analytics_bp_morning">Среднее утром: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_bp_evening">Среднее вечером: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_weight_latest">Последний: %1$s кг</string>
+    <string name="analytics_weight_period">Изменение за период: %1$s кг</string>
+    <string name="analytics_weight_30d">За 30 дней: %1$s кг</string>
+    <string name="analytics_sugar_avg">Средний сахар: %1$s ммоль/л</string>
+    <string name="analytics_sugar_delta">к прошлому периоду: %1$s ммоль/л</string>
+    <string name="analytics_uric_avg">Средняя мочевая кислота: %1$s %2$s</string>
+    <string name="analytics_temperature_avg">Средняя температура: %1$s °C (макс. %2$s °C)</string>
+    <string name="analytics_spo2_avg">Средний SpO₂: %1$s%% (мин. %2$d%%)</string>
+    <string name="analytics_cholesterol_latest">Последний общий холестерин: %1$s ммоль/л</string>
+    <string name="analytics_alert_bp_high">Давление повышено 3 измерения подряд: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_alert_sugar_high">Сахар повышен %1$d измерения подряд: %2$s ммоль/л</string>
+    <string name="analytics_alert_fever">Повышенная температура: %1$s °C</string>
+    <string name="analytics_alert_low_spo2">Низкий уровень кислорода в крови: %1$d%%</string>
+    <string name="analytics_alert_weight_change">Вес изменился на %1$s кг за 30 дней</string>
+    <string name="analytics_alert_cholesterol">Холестерин выше цели: %1$s ммоль/л</string>
+    <string name="analytics_alert_uric">Мочевая кислота выше нормы: %1$s %2$s</string>
 </resources>

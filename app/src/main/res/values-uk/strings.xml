@@ -339,4 +339,42 @@
     <string name="pdf_oxygen_reading">%1$s — %2$d%% (пульс %3$d уд/хв)</string>
     <string name="pdf_cholesterol_section">8. Холестерин</string>
     <string name="pdf_cholesterol_reading">%1$s — загальний %2$s ммоль/л (ЛПНЩ %3$s, ЛПВЩ %4$s, ТГ %5$s)</string>
+
+    <!-- Analytics & Trends -->
+    <string name="home_analytics_title">Аналітика та тренди</string>
+    <string name="home_analytics_subtitle">Тижневий дайджест, тренди та попередження</string>
+    <string name="analytics_title">Аналітика та тренди</string>
+    <string name="analytics_period_week">7 днів</string>
+    <string name="analytics_period_month">30 днів</string>
+    <string name="analytics_error">Не вдалося завантажити аналітику: %1$s</string>
+    <string name="analytics_total_measurements">Вимірювань за період: %1$d</string>
+    <string name="analytics_alerts_title">Увага</string>
+    <string name="analytics_disclaimer">Ці дані мають інформаційний характер і не замінюють консультацію лікаря.</string>
+    <string name="analytics_no_data">Немає даних за цей період</string>
+    <string name="analytics_section_bp">Артеріальний тиск</string>
+    <string name="analytics_section_weight">Вага</string>
+    <string name="analytics_section_other">Інші показники</string>
+    <string name="analytics_bp_avg">Середнє: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_bp_delta">Порівняно з попереднім періодом: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_bp_count">Вимірювань: %1$d</string>
+    <string name="analytics_bp_pulse">Середній пульс: %1$s уд/хв</string>
+    <string name="analytics_bp_normal">У нормі: %1$d%%</string>
+    <string name="analytics_bp_morning">Середнє вранці: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_bp_evening">Середнє ввечері: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_weight_latest">Остання: %1$s кг</string>
+    <string name="analytics_weight_period">Зміна за період: %1$s кг</string>
+    <string name="analytics_weight_30d">За 30 днів: %1$s кг</string>
+    <string name="analytics_sugar_avg">Середній цукор: %1$s ммоль/л</string>
+    <string name="analytics_sugar_delta">порівняно з попереднім періодом: %1$s ммоль/л</string>
+    <string name="analytics_uric_avg">Середня сечова кислота: %1$s %2$s</string>
+    <string name="analytics_temperature_avg">Середня температура: %1$s °C (макс. %2$s °C)</string>
+    <string name="analytics_spo2_avg">Середній SpO₂: %1$s%% (мін. %2$d%%)</string>
+    <string name="analytics_cholesterol_latest">Останній загальний холестерин: %1$s ммоль/л</string>
+    <string name="analytics_alert_bp_high">Тиск підвищений 3 вимірювання поспіль: %1$s/%2$s мм рт. ст.</string>
+    <string name="analytics_alert_sugar_high">Цукор підвищений %1$d вимірювання поспіль: %2$s ммоль/л</string>
+    <string name="analytics_alert_fever">Підвищена температура: %1$s °C</string>
+    <string name="analytics_alert_low_spo2">Низький рівень кисню в крові: %1$d%%</string>
+    <string name="analytics_alert_weight_change">Вага змінилася на %1$s кг за 30 днів</string>
+    <string name="analytics_alert_cholesterol">Холестерин вище цілі: %1$s ммоль/л</string>
+    <string name="analytics_alert_uric">Сечова кислота вище норми: %1$s %2$s</string>
 </resources>

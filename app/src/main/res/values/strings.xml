@@ -167,29 +167,29 @@
     <string name="settings_test_low_stock_notification">Test Low Stock Notification</string>
 
     <!-- Cycle Tracker -->
-    <string name="settings_cycle_tracker">Цикл (менструация)</string>
-    <string name="settings_enable_cycle_tracker">Включить трекер цикла</string>
-    <string name="settings_cycle_tracker_desc">При включении на главном экране появится плитка трекера цикла и раздел в аналитике.</string>
+    <string name="settings_cycle_tracker">Cycle Tracker</string>
+    <string name="settings_enable_cycle_tracker">Enable cycle tracker</string>
+    <string name="settings_cycle_tracker_desc">When enabled, a cycle tracker tile appears on the home screen and a section in analytics.</string>
 
     <!-- Cycle Tracker Screen -->
-    <string name="cycle_tracker_title">Трекер цикла</string>
-    <string name="cycle_action_start_today">Началось сегодня</string>
-    <string name="cycle_action_end_today">Закончилось сегодня</string>
-    <string name="cycle_forecast_title">Прогноз</string>
-    <string name="cycle_confidence_high">Высокая</string>
-    <string name="cycle_confidence_medium">Средняя</string>
-    <string name="cycle_confidence_low">Низкая</string>
-    <string name="cycle_forecast_next_start">Следующее начало</string>
-    <string name="cycle_forecast_cycle_length">Длина цикла</string>
-    <string name="cycle_forecast_period_length">Длина менструации</string>
-    <string name="cycle_forecast_ovulation">Овуляция</string>
-    <string name="cycle_forecast_fertile_window">Фертильное окно</string>
-    <string name="cycle_forecast_days">дней</string>
-    <string name="cycle_forecast_disclaimer">Расчёт ориентировочный, не предназначен для контрацепции.</string>
+    <string name="cycle_tracker_title">Cycle Tracker</string>
+    <string name="cycle_action_start_today">Started today</string>
+    <string name="cycle_action_end_today">Ended today</string>
+    <string name="cycle_forecast_title">Forecast</string>
+    <string name="cycle_confidence_high">High</string>
+    <string name="cycle_confidence_medium">Medium</string>
+    <string name="cycle_confidence_low">Low</string>
+    <string name="cycle_forecast_next_start">Next start</string>
+    <string name="cycle_forecast_cycle_length">Cycle length</string>
+    <string name="cycle_forecast_period_length">Period length</string>
+    <string name="cycle_forecast_ovulation">Ovulation</string>
+    <string name="cycle_forecast_fertile_window">Fertile window</string>
+    <string name="cycle_forecast_days">days</string>
+    <string name="cycle_forecast_disclaimer">Estimated calculation, not intended for contraception.</string>
 
     <!-- Home Screen - Cycle Tracker -->
-    <string name="home_cycle_tracker_title">Трекер цикла</string>
-    <string name="home_cycle_tracker_subtitle">Отслеживайте менструальный цикл</string>
+    <string name="home_cycle_tracker_title">Cycle Tracker</string>
+    <string name="home_cycle_tracker_subtitle">Track your menstrual cycle</string>
 
     <!-- Common -->
     <string name="common_delete_short">Delete</string>
@@ -452,3 +452,4 @@
     <string name="analytics_alert_cholesterol">Cholesterol above target: %1$s mmol/L</string>
     <string name="analytics_alert_uric">Uric acid above target: %1$s %2$s</string>
 </resources>
+

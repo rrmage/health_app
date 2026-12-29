@@ -155,6 +155,17 @@
     <string name="export_import_about_title">Про експорт та імпорт</string>
     <string name="export_import_about_body">• Експорт створює XML-файл з усіма вашими даними\n• Імпорт додає записи з XML без видалення поточних\n• Усі дані перевіряються перед імпортом\n• Некоректні значення виправляються або пропускаються\n• Зберігайте резервні копії у надійному місці</string>
     <string name="export_csv_button">Експорт CSV-звіту</string>
+    <string name="pdf_export_success">Експорт PDF успішний! %1$s</string>
+    <string name="pdf_export_failed">Помилка експорту PDF: %1$s</string>
+    <string name="share_pdf_title">Поділитися PDF-звітом</string>
+    <string name="export_success">Експорт успішний! %1$s</string>
+    <string name="export_failed">Помилка експорту: %1$s</string>
+    <string name="csv_export_success">Експорт CSV-звіту успішний! %1$s</string>
+    <string name="csv_export_failed">Помилка експорту CSV: %1$s</string>
+    <string name="validation_failed">Помилка валідації:\n%1$s</string>
+    <string name="import_failed">Помилка імпорту: %1$s</string>
+    <string name="import_success">Імпорт успішний! %1$d тиску, %2$d цукру, %3$d ліків, %4$d сечової кислоти, %5$d прийомів додано (%6$d дублікатів пропущено).</string>
+    <string name="import_item_prefix">•</string>
     <string name="stats_bp_avg">Середнє: %1$d/%2$d мм рт. ст.</string>
     <string name="stats_normal_percent">Норма: %1$d%%</string>
     <string name="stats_bp_min_max_sys">Мін/Макс сист.: %1$d–%2$d</string>

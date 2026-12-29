@@ -41,7 +41,9 @@ fun ExportImportScreen(
 ) {
     val context = LocalContext.current
     var exportResult by remember { mutableStateOf<String?>(null) }
+    var exportResultSuccess by remember { mutableStateOf(false) }
     var importResult by remember { mutableStateOf<String?>(null) }
+    var importResultSuccess by remember { mutableStateOf(false) }
     var validationResult by remember { mutableStateOf<ValidationResult?>(null) }
     var showImportConfirm by remember { mutableStateOf(false) }
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
@@ -68,9 +70,11 @@ fun ExportImportScreen(
                             writer.close()
                         }
                     }
-                    exportResult = "Export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml"
+                    exportResult = context.getString(R.string.export_success, "${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.xml")
+                    exportResultSuccess = true
                 } catch (e: Exception) {
-                    exportResult = "Export failed: ${e.message}"
+                    exportResult = context.getString(R.string.export_failed, e.message ?: "unknown error")
+                    exportResultSuccess = false
                 }
             }
         }
@@ -95,9 +99,53 @@ fun ExportImportScreen(
                             writer.flush()
                         }
                     }
-                    exportResult = "CSV report export successful! ${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.csv"
+                    exportResult = context.getString(R.string.csv_export_success, "${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.csv")
+                    exportResultSuccess = true
                 } catch (e: Exception) {
-                    exportResult = "CSV export failed: ${e.message}"
+                    exportResult = context.getString(R.string.csv_export_failed, e.message ?: "unknown error")
+                    exportResultSuccess = false
+                }
+            }
+        }
+    }
+
+    // Export PDF report launcher (for doctor)
+    val pdfExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        uri?.let {
+            scope.launch {
+                try {
+                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
+                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
+                    val medsList = database.medicationDao().getAllMedications().first()
+                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+
+                    val tempFile = File(context.cacheDir, "health_report_${System.currentTimeMillis()}.pdf")
+                    withContext(Dispatchers.IO) {
+                        HealthReportGenerator.generatePdf(
+                            context = context,
+                            bloodPressure = bpList,
+                            bloodSugar = sugarList,
+                            uricAcid = uaList,
+                            medications = medsList,
+                            outputFile = tempFile
+                        )
+                        context.contentResolver.openOutputStream(it)?.use { outputStream ->
+                            tempFile.inputStream().use { inputStream ->
+                                inputStream.copyTo(outputStream)
+                            }
+                        }
+                        tempFile.delete()
+                    }
+                    exportResult = context.getString(
+                        R.string.pdf_export_success,
+                        "${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.pdf"
+                    )
+                    exportResultSuccess = true
+                } catch (e: Exception) {
+                    exportResult = context.getString(R.string.pdf_export_failed, e.message ?: "unknown error")
+                    exportResultSuccess = false
                 }
             }
         }
@@ -121,10 +169,12 @@ fun ExportImportScreen(
                     pendingImportUri = uri
                     showImportConfirm = true
                 } else {
-                    importResult = "Validation failed:\n${validationResult?.errors?.joinToString("\n")}"
+                    importResult = context.getString(R.string.validation_failed, validationResult?.errors?.joinToString("\n") ?: "")
+                    importResultSuccess = false
                 }
             } catch (e: Exception) {
-                importResult = "Import failed: ${e.message}"
+                importResult = context.getString(R.string.import_failed, e.message ?: "unknown error")
+                importResultSuccess = false
             }
         }
     }
@@ -182,11 +232,64 @@ fun ExportImportScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.export_csv_button))
                     }
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                try {
+                                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
+                                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
+                                    val medsList = database.medicationDao().getAllMedications().first()
+                                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+
+                                    val tempFile = File(context.cacheDir, "health_report_share_${System.currentTimeMillis()}.pdf")
+                                    withContext(Dispatchers.IO) {
+                                        HealthReportGenerator.generatePdf(
+                                            context = context,
+                                            bloodPressure = bpList,
+                                            bloodSugar = sugarList,
+                                            uricAcid = uaList,
+                                            medications = medsList,
+                                            outputFile = tempFile
+                                        )
+                                    }
+
+                                    val contentUri = androidx.core.content.FileProvider.getUriForFile(
+                                        context,
+                                        "${context.packageName}.healthmonitor.fileprovider",
+                                        tempFile
+                                    )
+
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        setType("application/pdf")
+                                        putExtra(Intent.EXTRA_STREAM, contentUri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_pdf_title))
+                                        putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_pdf_title))
+                                    }
+                                    context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_pdf_title)))
+
+                                    exportResult = context.getString(
+                                        R.string.pdf_export_success,
+                                        "${SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.getDefault()).format(Date())}.pdf"
+                                    )
+                                    exportResultSuccess = true
+                                } catch (e: Exception) {
+                                    exportResult = context.getString(R.string.pdf_export_failed, e.message ?: "unknown error")
+                                    exportResultSuccess = false
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.export_pdf_button))
+                    }
                     if (exportResult != null) {
                         Text(
                             exportResult!!,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (exportResult!!.contains("success")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            color = if (exportResultSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                         )
                     }
                 }
@@ -221,7 +324,7 @@ fun ExportImportScreen(
                         Text(
                             importResult!!,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (importResult!!.contains("success")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            color = if (importResultSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                         )
                     }
                 }
@@ -246,7 +349,7 @@ fun ExportImportScreen(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                             validationResult?.warnings?.forEach { warning ->
-                                Text("• $warning", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                Text("${stringResource(R.string.import_item_prefix)}$warning", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                             }
                         }
 
@@ -277,7 +380,7 @@ fun ExportImportScreen(
                                 uriToImport?.let { uri ->
                                     scope.launch {
                                         try {
-                                            val resultMessage = withContext(Dispatchers.IO) {
+                                            val counts = withContext(Dispatchers.IO) {
                                                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                                                     val reader = InputStreamReader(inputStream, Charsets.UTF_8)
                                                     val importData = HealthDataImporter().import(reader)
@@ -313,14 +416,25 @@ fun ExportImportScreen(
                                                         database.medicationIntakeDao().insert(intake.copy(medicationId = newMedId))
                                                     }
 
-                                                    "Import successful! ${dedup.newBloodPressure.size} BP, ${dedup.newBloodSugar.size} sugar, ${dedup.newMedications.size} meds, ${dedup.newUricAcid.size} uric acid, ${dedup.newIntakes.size} intakes added (${dedup.skippedCount} duplicates skipped)."
-                                                }
+                                                    intArrayOf(
+                                                        dedup.newBloodPressure.size,
+                                                        dedup.newBloodSugar.size,
+                                                        dedup.newMedications.size,
+                                                        dedup.newUricAcid.size,
+                                                        dedup.newIntakes.size,
+                                                        dedup.skippedCount
+                                                    )
+                                                } ?: intArrayOf(0, 0, 0, 0, 0, 0)
                                             }
-                                            if (resultMessage != null) {
-                                                importResult = resultMessage
-                                            }
+                                            val c = counts
+                                            importResult = context.getString(
+                                                R.string.import_success,
+                                                c[0], c[1], c[2], c[3], c[4], c[5]
+                                            )
+                                            importResultSuccess = true
                                         } catch (e: Exception) {
-                                            importResult = "Import failed: ${e.message}"
+                                            importResult = context.getString(R.string.import_failed, e.message ?: "unknown error")
+                                            importResultSuccess = false
                                         }
                                     }
                                 }

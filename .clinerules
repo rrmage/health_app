@@ -1,0 +1,3 @@
+- Language: Kotlin. Preserve existing imports, null-safety, and formatting.
+- Always use `replace_in_file` for targeted edits instead of rewriting entire files.
+- Verify changes with `./gradlew compileKotlin` (or `./gradlew testDebugUnitTest`) instead of full `build`.

@@ -174,6 +174,10 @@
     <string name="common_select_date">Select date</string>
     <string name="common_search">Search</string>
     <string name="common_reset">Reset</string>
+    <string name="filter_period">Period</string>
+    <string name="filter_week">Week</string>
+    <string name="filter_month">Month</string>
+    <string name="filter_all">All Time</string>
     <string name="bp_search_by_date_time">Search by Date &amp; Time</string>
     <string name="med_search_by_date_time">Search by Date &amp; Time</string>
     <string name="med_history_empty">No medication intake records</string>
@@ -197,7 +201,21 @@
     <string name="export_import_about_title">About Export/Import</string>
     <string name="export_import_about_body">• Export creates an XML file with all your health data\n• Import adds data from XML without deleting existing records\n• All data is validated before import\n• Invalid values are automatically corrected or skipped\n• Keep backup files in a safe location</string>
     <string name="export_csv_button">Export CSV Report</string>
+    <string name="export_pdf_button">Export PDF Report</string>
+    <string name="pdf_export_success">PDF export successful! %1$s</string>
+    <string name="pdf_export_failed">PDF export failed: %1$s</string>
+    <string name="share_pdf_title">Share PDF Report</string>
     <string name="stats_bp_avg">Avg: %1$d/%2$d mmHg</string>
+
+    <!-- Export/Import result messages -->
+    <string name="export_success">Export successful! %1$s</string>
+    <string name="export_failed">Export failed: %1$s</string>
+    <string name="csv_export_success">CSV report export successful! %1$s</string>
+    <string name="csv_export_failed">CSV export failed: %1$s</string>
+    <string name="validation_failed">Validation failed:\n%1$s</string>
+    <string name="import_failed">Import failed: %1$s</string>
+    <string name="import_success">Import successful! %1$d BP, %2$d sugar, %3$d meds, %4$d uric acid, %5$d intakes added (%6$d duplicates skipped).</string>
+    <string name="import_item_prefix">• </string>
     <string name="stats_normal_percent">Normal: %1$d%%</string>
     <string name="stats_bp_min_max_sys">Min/Max Sys: %1$d–%2$d</string>
     <string name="stats_bp_pulse_am_pm">Pulse: %1$d bpm • AM: %2$d / PM: %3$d</string>

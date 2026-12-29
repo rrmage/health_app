@@ -34,6 +34,29 @@ fun BloodPressureHistoryScreen(
     var endDateTime by remember { mutableStateOf<Calendar?>(null) }
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
+    var periodFilter by remember { mutableStateOf("all") } // "week" | "month" | "all"
+
+    // Apply period filter when changed
+    LaunchedEffect(periodFilter) {
+        val now = Calendar.getInstance()
+        val end = now.timeInMillis
+        val start = when (periodFilter) {
+            "week" -> {
+                now.add(Calendar.DAY_OF_YEAR, -7)
+                now.timeInMillis
+            }
+            "month" -> {
+                now.add(Calendar.MONTH, -1)
+                now.timeInMillis
+            }
+            else -> 0L
+        }
+        if (periodFilter != "all") {
+            viewModel.searchByDateRange(start, end)
+        } else {
+            viewModel.searchByDateRange(0, Long.MAX_VALUE)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -47,7 +70,7 @@ fun BloodPressureHistoryScreen(
         },
         floatingActionButton = { FloatingActionButton(onClick = onAddClick) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.common_add)) } }
     ) { paddingValues ->
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             // Search Filters Card
             Card(
                 modifier = Modifier
@@ -60,6 +83,33 @@ fun BloodPressureHistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(stringResource(R.string.bp_search_by_date_time), style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(8.dp))
+
+                    // Period Filter Chips
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        FilterChip(
+                            selected = periodFilter == "week",
+                            onClick = { periodFilter = "week" },
+                            label = { Text(stringResource(R.string.filter_week), style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = periodFilter == "month",
+                            onClick = { periodFilter = "month" },
+                            label = { Text(stringResource(R.string.filter_month), style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = periodFilter == "all",
+                            onClick = { periodFilter = "all" },
+                            label = { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -134,12 +184,12 @@ fun BloodPressureHistoryScreen(
             // Results List
             when (val state = uiState) {
             is BloodPressureHistoryViewModel.UiState.Loading -> {
-                Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
             is BloodPressureHistoryViewModel.UiState.Success -> {
                 val isRefreshing = state.isRefreshing
                 if (state.measurements.isEmpty() && !isRefreshing) {
-                    Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.MonitorHeart, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(16.dp))
@@ -152,7 +202,7 @@ fun BloodPressureHistoryScreen(
                         onRefresh = { viewModel.refresh() }
                     ) {
                         LazyColumn(
-                            modifier = Modifier.padding(paddingValues).fillMaxWeight(),
+                            modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -167,7 +217,7 @@ fun BloodPressureHistoryScreen(
                 }
             }
             is BloodPressureHistoryViewModel.UiState.Error -> {
-                Box(modifier = Modifier.padding(paddingValues).fillMaxWeight(), contentAlignment = Alignment.Center) { Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error) }
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error) }
             }
         }
     }

@@ -151,6 +151,17 @@
     <string name="export_import_about_title">내보내기/가져오기 안내</string>
     <string name="export_import_about_body">• 내보내기는 모든 건강 데이터를 XML 파일로 저장합니다\n• 가져오기는 기존 기록을 삭제하지 않고 XML에서 데이터를 추가합니다\n• 가져오기 전에 모든 데이터의 유효성을 검사합니다\n• 잘못된 값은 자동으로 수정되거나 건너뜁니다\n• 백업 파일을 안전한 위치에 보관하세요</string>
     <string name="export_csv_button">CSV 보고서 내보내기</string>
+    <string name="pdf_export_success">PDF 내보내기 성공! %1$s</string>
+    <string name="pdf_export_failed">PDF 내보내기 실패: %1$s</string>
+    <string name="share_pdf_title">PDF 보고서 공유</string>
+    <string name="export_success">내보내기 성공! %1$s</string>
+    <string name="export_failed">내보내기 실패: %1$s</string>
+    <string name="csv_export_success">CSV 보고서 내보내기 성공! %1$s</string>
+    <string name="csv_export_failed">CSV 내보내기 실패: %1$s</string>
+    <string name="validation_failed">유효성 검사 실패:\n%1$s</string>
+    <string name="import_failed">가져오기 실패: %1$s</string>
+    <string name="import_success">가져오기 성공! %1$d 혈압, %2$d 혈당, %3$d 약, %4$d 요산, %5$d 복용 추가 (%6$d 중복 건너뜀).</string>
+    <string name="import_item_prefix">•</string>
     <string name="stats_bp_avg">평균: %1$d/%2$d mmHg</string>
     <string name="stats_normal_percent">정상: %1$d%%</string>
     <string name="stats_bp_min_max_sys">최소/최대 수축기: %1$d–%2$d</string>

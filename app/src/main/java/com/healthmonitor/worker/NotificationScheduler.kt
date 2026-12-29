@@ -15,6 +15,7 @@ object NotificationScheduler {
         val data = Data.Builder()
             .putString(ReminderWorker.EXTRA_TYPE, ReminderWorker.TYPE_MEDICATION)
             .putString("medication_name", medicationName)
+            .putLong("medication_id", uniqueId.toLong())
             .build()
         
         scheduleDailyWork(context, "medication_$uniqueId", hour, minute, data)

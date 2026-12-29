@@ -1,7 +1,8 @@
 package com.healthmonitor.ui.navigation
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -54,6 +55,15 @@ fun AppNavGraph(
                 onSaveClick = { navController.popBackStack("blood_pressure", false) },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
+            )
+        }
+
+        composable("add_weight") {
+            val context = LocalContext.current
+            AddWeightScreen(
+                onSaveClick = { navController.popBackStack() },
+                onBackClick = { navController.popBackStack() },
+                database = com.healthmonitor.data.local.AppDatabase.getDatabase(context)
             )
         }
 

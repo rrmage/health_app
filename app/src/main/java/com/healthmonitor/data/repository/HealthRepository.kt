@@ -6,6 +6,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import kotlinx.coroutines.flow.Flow
 
 interface HealthRepository {
@@ -33,6 +34,11 @@ interface HealthRepository {
     suspend fun deleteUricAcidMeasurement(measurement: UricAcidMeasurement)
     suspend fun deleteUricAcidBeforeDate(beforeDate: Long)
     suspend fun getUricAcidMeasurementsByDateRange(startDate: Long, endDate: Long): List<UricAcidMeasurement>
+
+    // Weight
+    fun getAllWeightMeasurements(): Flow<List<WeightMeasurement>>
+    suspend fun insertWeightMeasurement(measurement: WeightMeasurement): Long
+    suspend fun deleteWeightMeasurement(measurement: WeightMeasurement)
 
     // Medications
     fun getAllMedications(): Flow<List<Medication>>

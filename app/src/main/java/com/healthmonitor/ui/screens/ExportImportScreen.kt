@@ -33,6 +33,22 @@ import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
 
+data class AllHealthData(
+    val bloodPressure: List<com.healthmonitor.data.model.BloodPressureMeasurement>,
+    val bloodSugar: List<com.healthmonitor.data.model.BloodSugarMeasurement>,
+    val medications: List<com.healthmonitor.data.model.Medication>,
+    val uricAcid: List<com.healthmonitor.data.model.UricAcidMeasurement>
+)
+
+suspend fun loadAllHealthData(database: com.healthmonitor.data.local.AppDatabase): AllHealthData {
+    return AllHealthData(
+        bloodPressure = database.bloodPressureDao().getAllMeasurements().first(),
+        bloodSugar = database.bloodSugarDao().getAllMeasurements().first(),
+        medications = database.medicationDao().getAllMedications().first(),
+        uricAcid = database.uricAcidDao().getAllMeasurements().first()
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportImportScreen(
@@ -50,6 +66,11 @@ fun ExportImportScreen(
 
     val scope = rememberCoroutineScope()
 
+    LaunchedEffect(Unit) {
+        val reportsDir = java.io.File(context.cacheDir, "reports")
+        reportsDir.listFiles()?.forEach { if (it.isFile && it.name.endsWith(".pdf")) it.delete() }
+    }
+
     // Export launcher
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/xml")
@@ -57,10 +78,11 @@ fun ExportImportScreen(
         uri?.let {
             scope.launch {
                 try {
-                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
-                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
-                    val medsList = database.medicationDao().getAllMedications().first()
-                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+                    val data = loadAllHealthData(database)
+                    val bpList = data.bloodPressure
+                    val sugarList = data.bloodSugar
+                    val medsList = data.medications
+                    val uaList = data.uricAcid
                     val intakesList = database.medicationIntakeDao().getAllIntakesSync()
 
                     withContext(Dispatchers.IO) {
@@ -87,10 +109,11 @@ fun ExportImportScreen(
         uri?.let {
             scope.launch {
                 try {
-                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
-                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
-                    val medsList = database.medicationDao().getAllMedications().first()
-                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+                    val data = loadAllHealthData(database)
+                    val bpList = data.bloodPressure
+                    val sugarList = data.bloodSugar
+                    val medsList = data.medications
+                    val uaList = data.uricAcid
 
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(it)?.use { outputStream ->
@@ -116,12 +139,14 @@ fun ExportImportScreen(
         uri?.let {
             scope.launch {
                 try {
-                    val bpList = database.bloodPressureDao().getAllMeasurements().first()
-                    val sugarList = database.bloodSugarDao().getAllMeasurements().first()
-                    val medsList = database.medicationDao().getAllMedications().first()
-                    val uaList = database.uricAcidDao().getAllMeasurements().first()
+                    val data = loadAllHealthData(database)
+                    val bpList = data.bloodPressure
+                    val sugarList = data.bloodSugar
+                    val medsList = data.medications
+                    val uaList = data.uricAcid
 
-                    val tempFile = File(context.cacheDir, "health_report_${System.currentTimeMillis()}.pdf")
+                    val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
+val tempFile = File(reportsDir, "health_report_${System.currentTimeMillis()}.pdf")
                     withContext(Dispatchers.IO) {
                         HealthReportGenerator.generatePdf(
                             context = context,
@@ -241,7 +266,8 @@ fun ExportImportScreen(
                                     val medsList = database.medicationDao().getAllMedications().first()
                                     val uaList = database.uricAcidDao().getAllMeasurements().first()
 
-                                    val tempFile = File(context.cacheDir, "health_report_share_${System.currentTimeMillis()}.pdf")
+                                    val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
+val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis()}.pdf")
                                     withContext(Dispatchers.IO) {
                                         HealthReportGenerator.generatePdf(
                                             context = context,
@@ -386,10 +412,11 @@ fun ExportImportScreen(
                                                     val importData = HealthDataImporter().import(reader)
                                                     reader.close()
 
-                                                    val existingBp = database.bloodPressureDao().getAllMeasurements().first()
-                                                    val existingSugar = database.bloodSugarDao().getAllMeasurements().first()
-                                                    val existingMeds = database.medicationDao().getAllMedications().first()
-                                                    val existingUa = database.uricAcidDao().getAllMeasurements().first()
+                                                    val existingData = loadAllHealthData(database)
+                                                    val existingBp = existingData.bloodPressure
+                                                    val existingSugar = existingData.bloodSugar
+                                                    val existingMeds = existingData.medications
+                                                    val existingUa = existingData.uricAcid
                                                     val existingIntakes = database.medicationIntakeDao().getAllIntakesSync()
 
                                                     val dedup = HealthDataDeduplicator.deduplicate(

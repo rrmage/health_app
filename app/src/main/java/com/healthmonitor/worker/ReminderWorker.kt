@@ -42,6 +42,7 @@ class ReminderWorker(
         // Get notification type from input data
         val notificationType = inputData.getString(EXTRA_TYPE) ?: TYPE_MEDICATION
         val medicationName = inputData.getString("medication_name") ?: ""
+        val medicationId = inputData.getLong("medication_id", 0L)
         
         android.util.Log.d("ReminderWorker", "Running reminder worker... Type: $notificationType")
         
@@ -51,7 +52,8 @@ class ReminderWorker(
                     sendNotification(
                         title = "Time to take $medicationName",
                         message = "It's time to take your medication",
-                        soundUri = notificationSound
+                        soundUri = notificationSound,
+                        medicationId = medicationId
                     )
                 }
                 TYPE_BP -> {
@@ -103,7 +105,7 @@ class ReminderWorker(
         }
     }
 
-    private fun sendNotification(title: String, message: String, soundUri: Uri?) {
+    private fun sendNotification(title: String, message: String, soundUri: Uri?, medicationId: Long = 0L) {
         createNotificationChannel()
 
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
@@ -124,6 +126,35 @@ class ReminderWorker(
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
+
+        // Add interactive actions for medication reminders
+        if (medicationId > 0) {
+            val takenIntent = Intent(applicationContext, com.healthmonitor.worker.AlarmReceiver::class.java).apply {
+                action = "MEDICATION_TAKEN"
+                putExtra("medication_id", medicationId)
+                putExtra("medication_name", title.removePrefix("Time to take "))
+            }
+            val takenPending = PendingIntent.getBroadcast(
+                applicationContext,
+                medicationId.toInt(),
+                takenIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            notificationBuilder.addAction(android.R.drawable.ic_menu_save, "Taken", takenPending)
+
+            val snoozeIntent = Intent(applicationContext, com.healthmonitor.worker.AlarmReceiver::class.java).apply {
+                action = "MEDICATION_SNOOZE"
+                putExtra("medication_id", medicationId)
+                putExtra("medication_name", title.removePrefix("Time to take "))
+            }
+            val snoozePending = PendingIntent.getBroadcast(
+                applicationContext,
+                medicationId.toInt() + 100000,
+                snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            notificationBuilder.addAction(android.R.drawable.ic_menu_recent_history, "Snooze 15m", snoozePending)
+        }
 
         // Add sound if not silent
         soundUri?.let { uri ->

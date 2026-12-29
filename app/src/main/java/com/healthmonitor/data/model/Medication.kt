@@ -15,5 +15,8 @@ data class Medication(
     val lastPurchaseDate: Long,
     val purchaseIntervalDays: Int,
     val reminderEnabled: Boolean = true,
-    val reminderTimes: List<String> = emptyList() // Список времён (до timesPerDay)
+    val reminderTimes: List<String> = emptyList(), // Список времён (до timesPerDay)
+    val scheduleType: String = "daily", // daily, every_other_day, weekly, course
+    val scheduleDaysOfWeek: String = "", // comma-separated day-of-week (1..7)
+    val courseDays: Int = 0 // for course schedule
 )

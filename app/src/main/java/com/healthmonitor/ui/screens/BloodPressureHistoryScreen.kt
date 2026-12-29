@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.ui.components.BloodPressureStatsCard
+import com.healthmonitor.ui.components.PeriodFilterChips
 import com.healthmonitor.ui.components.PullToRefreshContainer
 import java.text.SimpleDateFormat
 import java.util.*
@@ -35,27 +36,29 @@ fun BloodPressureHistoryScreen(
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
     var periodFilter by remember { mutableStateOf("all") } // "week" | "month" | "all"
+    var manualRange by remember { mutableStateOf<LongArray?>(null) }
 
-    // Apply period filter when changed
-    LaunchedEffect(periodFilter) {
+    // Single source of truth: manual range (if set) overrides the quick period chip
+    LaunchedEffect(periodFilter, manualRange?.toString()) {
         val now = Calendar.getInstance()
-        val end = now.timeInMillis
-        val start = when (periodFilter) {
-            "week" -> {
-                now.add(Calendar.DAY_OF_YEAR, -7)
-                now.timeInMillis
-            }
-            "month" -> {
-                now.add(Calendar.MONTH, -1)
-                now.timeInMillis
-            }
-            else -> 0L
-        }
-        if (periodFilter != "all") {
-            viewModel.searchByDateRange(start, end)
+        val range = manualRange
+        val (start, end) = if (range != null) {
+            range[0] to range[1]
         } else {
-            viewModel.searchByDateRange(0, Long.MAX_VALUE)
+            val s = when (periodFilter) {
+                "week" -> {
+                    now.add(Calendar.DAY_OF_YEAR, -7)
+                    now.timeInMillis
+                }
+                "month" -> {
+                    now.add(Calendar.MONTH, -1)
+                    now.timeInMillis
+                }
+                else -> 0L
+            }
+            s to now.timeInMillis
         }
+        viewModel.searchByDateRange(start, end)
     }
 
     Scaffold(
@@ -86,29 +89,11 @@ fun BloodPressureHistoryScreen(
                     Spacer(Modifier.height(8.dp))
 
                     // Period Filter Chips
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        FilterChip(
-                            selected = periodFilter == "week",
-                            onClick = { periodFilter = "week" },
-                            label = { Text(stringResource(R.string.filter_week), style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f)
-                        )
-                        FilterChip(
-                            selected = periodFilter == "month",
-                            onClick = { periodFilter = "month" },
-                            label = { Text(stringResource(R.string.filter_month), style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f)
-                        )
-                        FilterChip(
-                            selected = periodFilter == "all",
-                            onClick = { periodFilter = "all" },
-                            label = { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    PeriodFilterChips(
+                        selected = periodFilter,
+                        onChange = { periodFilter = it; manualRange = null },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Spacer(Modifier.height(8.dp))
 
                     Row(
@@ -156,7 +141,8 @@ fun BloodPressureHistoryScreen(
                             onClick = {
                                 val start = startDateTime?.timeInMillis ?: 0L
                                 val end = endDateTime?.timeInMillis ?: Long.MAX_VALUE
-                                viewModel.searchByDateRange(start, end)
+                                periodFilter = "all"
+                                manualRange = longArrayOf(start, end)
                             },
                             modifier = Modifier.weight(1f)
                         ) {
@@ -169,7 +155,8 @@ fun BloodPressureHistoryScreen(
                             onClick = {
                                 startDateTime = null
                                 endDateTime = null
-                                viewModel.searchByDateRange(0, Long.MAX_VALUE)
+                                periodFilter = "all"
+                                manualRange = null
                             },
                             modifier = Modifier.weight(1f)
                         ) {

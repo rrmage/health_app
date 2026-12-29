@@ -30,7 +30,8 @@ object DatabaseModule {
                 com.healthmonitor.data.local.MIGRATION_8_9,
                 com.healthmonitor.data.local.MIGRATION_7_8,
                 com.healthmonitor.data.local.MIGRATION_6_7,
-                com.healthmonitor.data.local.MIGRATION_5_6
+                com.healthmonitor.data.local.MIGRATION_5_6,
+                com.healthmonitor.data.local.MIGRATION_11_12
             )
             .build()
     }
@@ -44,6 +45,7 @@ object DatabaseModule {
             bloodPressureDao = appDatabase.bloodPressureDao(),
             bloodSugarDao = appDatabase.bloodSugarDao(),
             uricAcidDao = appDatabase.uricAcidDao(),
+            weightMeasurementDao = appDatabase.weightMeasurementDao(),
             medicationDao = appDatabase.medicationDao(),
             medicationIntakeDao = appDatabase.medicationIntakeDao(),
             settingsDao = appDatabase.settingsDao()

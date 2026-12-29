@@ -8,12 +8,14 @@ import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.local.MedicationIntakeDao
 import com.healthmonitor.data.local.SettingsDao
 import com.healthmonitor.data.local.UricAcidDao
+import com.healthmonitor.data.local.WeightMeasurementDao
 import com.healthmonitor.data.model.AppSettings
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
@@ -21,6 +23,7 @@ class DefaultHealthRepository @Inject constructor(
     private val bloodPressureDao: BloodPressureDao,
     private val bloodSugarDao: BloodSugarDao,
     private val uricAcidDao: UricAcidDao,
+    private val weightMeasurementDao: WeightMeasurementDao,
     private val medicationDao: MedicationDao,
     private val medicationIntakeDao: MedicationIntakeDao,
     private val settingsDao: SettingsDao
@@ -79,6 +82,15 @@ class DefaultHealthRepository @Inject constructor(
 
     override suspend fun getUricAcidMeasurementsByDateRange(startDate: Long, endDate: Long): List<UricAcidMeasurement> =
         uricAcidDao.getMeasurementsByDateRangeSync(startDate, endDate)
+
+    override fun getAllWeightMeasurements(): Flow<List<WeightMeasurement>> =
+        weightMeasurementDao.getAllMeasurements()
+
+    override suspend fun insertWeightMeasurement(measurement: WeightMeasurement): Long =
+        weightMeasurementDao.insert(measurement)
+
+    override suspend fun deleteWeightMeasurement(measurement: WeightMeasurement) =
+        weightMeasurementDao.delete(measurement)
 
     override fun getAllMedications(): Flow<List<Medication>> =
         medicationDao.getAllMedications()

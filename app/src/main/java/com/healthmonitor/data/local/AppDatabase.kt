@@ -13,6 +13,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -109,6 +110,28 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS weight_measurements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                weightKg REAL NOT NULL,
+                heightCm REAL NOT NULL DEFAULT 0,
+                timestamp INTEGER NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            )
+        """)
+    }
+}
+
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.addColumnIfNotExists("medications", "scheduleType", "TEXT NOT NULL DEFAULT 'daily'")
+        db.addColumnIfNotExists("medications", "scheduleDaysOfWeek", "TEXT NOT NULL DEFAULT ''")
+        db.addColumnIfNotExists("medications", "courseDays", "INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         BloodPressureMeasurement::class,
@@ -116,9 +139,10 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         Medication::class,
         MedicationIntake::class,
         UricAcidMeasurement::class,
+        WeightMeasurement::class,
         AppSettings::class
     ],
-    version = 11,
+    version = 13,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -129,6 +153,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun medicationDao(): MedicationDao
     abstract fun medicationIntakeDao(): MedicationIntakeDao
     abstract fun uricAcidDao(): UricAcidDao
+    abstract fun weightMeasurementDao(): WeightMeasurementDao
     abstract fun settingsDao(): SettingsDao
 
     companion object {
@@ -142,7 +167,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "health_monitor_database"
                 )
-                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6)
+                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

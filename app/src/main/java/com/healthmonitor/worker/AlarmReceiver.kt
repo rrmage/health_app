@@ -34,6 +34,41 @@ class AlarmReceiver : BroadcastReceiver() {
         android.util.Log.d("AlarmReceiver", "Alarm received: ${intent.action}")
 
         when (intent.action) {
+            "MEDICATION_TAKEN" -> {
+                val medicationId = intent.getLongExtra("medication_id", 0)
+                val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val db = AppDatabase.getDatabase(context)
+                        val intake = db.medicationIntakeDao().getPendingIntakes(medicationId).first().firstOrNull()
+                        if (intake != null) {
+                            db.medicationIntakeDao().update(intake.copy(isTaken = true, takenTime = System.currentTimeMillis()))
+                        }
+                        val med = db.medicationDao().getMedicationById(medicationId)
+                        if (med != null && med.stockQuantity > 0) {
+                            db.medicationDao().update(med.copy(stockQuantity = med.stockQuantity - 1))
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("AlarmReceiver", "Failed taken: ${e.message}")
+                    }
+                }
+            }
+            "MEDICATION_SNOOZE" -> {
+                val medicationId = intent.getLongExtra("medication_id", 0)
+                val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
+                val dosage = ""
+                // schedule one-time reminder after 15 min via WorkManager
+                val data = androidx.work.Data.Builder()
+                    .putString(ReminderWorker.EXTRA_TYPE, ReminderWorker.TYPE_MEDICATION)
+                    .putString("medication_name", medicationName)
+                    .putLong("medication_id", medicationId)
+                    .build()
+                val req = androidx.work.OneTimeWorkRequestBuilder<ReminderWorker>()
+                    .setInitialDelay(15, java.util.concurrent.TimeUnit.MINUTES)
+                    .setInputData(data)
+                    .build()
+                androidx.work.WorkManager.getInstance(context).enqueue(req)
+            }
             "MEDICATION_ALARM" -> {
                 val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
                 val dosage = intent.getStringExtra("dosage") ?: ""

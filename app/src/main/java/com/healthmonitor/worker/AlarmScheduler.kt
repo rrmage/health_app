@@ -17,6 +17,10 @@ object AlarmScheduler {
             cancelMedicationAlarm(context, medication.id)
             return
         }
+        if (!isAllowedToday(medication)) {
+            cancelMedicationAlarm(context, medication.id)
+            return
+        }
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -288,5 +292,34 @@ object AlarmScheduler {
         }
 
         return scheduledTime
+    }
+
+    private fun isAllowedToday(medication: Medication): Boolean {
+        val cal = java.util.Calendar.getInstance()
+        val todayDow = cal.get(java.util.Calendar.DAY_OF_WEEK) // 1=SUN .. 7=SAT
+
+        return when (medication.scheduleType) {
+            "every_other_day" -> {
+                val lastPurchase = medication.lastPurchaseDate
+                if (lastPurchase <= 0) true
+                else {
+                    val daysSince = (System.currentTimeMillis() - lastPurchase) / java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+                    daysSince % 2L == 0L
+                }
+            }
+            "weekly" -> {
+                val days = medication.scheduleDaysOfWeek.split(",").filter { it.isNotEmpty() }.map { it.toIntOrNull() }
+                days.contains(todayDow)
+            }
+            "course" -> {
+                val start = medication.lastPurchaseDate
+                if (start <= 0 || medication.courseDays <= 0) true
+                else {
+                    val daysSince = (System.currentTimeMillis() - start) / java.util.concurrent.TimeUnit.DAYS.toMillis(1)
+                    daysSince >= 0 && daysSince < medication.courseDays
+                }
+            }
+            else -> true // daily
+        }
     }
 }

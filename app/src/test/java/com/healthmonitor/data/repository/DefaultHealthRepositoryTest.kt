@@ -6,6 +6,7 @@ import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.local.MedicationIntakeDao
 import com.healthmonitor.data.local.SettingsDao
 import com.healthmonitor.data.local.UricAcidDao
+import com.healthmonitor.data.local.WeightMeasurementDao
 import com.healthmonitor.data.model.AppSettings
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
@@ -33,6 +34,7 @@ class DefaultHealthRepositoryTest {
     private lateinit var medicationDao: MedicationDao
     private lateinit var medicationIntakeDao: MedicationIntakeDao
     private lateinit var settingsDao: SettingsDao
+    private lateinit var weightMeasurementDao: WeightMeasurementDao
     private lateinit var repository: DefaultHealthRepository
 
     @Before
@@ -43,11 +45,13 @@ class DefaultHealthRepositoryTest {
         medicationDao = mock()
         medicationIntakeDao = mock()
         settingsDao = mock()
+        weightMeasurementDao = mock()
 
         repository = DefaultHealthRepository(
             bloodPressureDao = bloodPressureDao,
             bloodSugarDao = bloodSugarDao,
             uricAcidDao = uricAcidDao,
+            weightMeasurementDao = weightMeasurementDao,
             medicationDao = medicationDao,
             medicationIntakeDao = medicationIntakeDao,
             settingsDao = settingsDao

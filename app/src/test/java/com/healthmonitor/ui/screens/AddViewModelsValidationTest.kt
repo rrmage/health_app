@@ -98,14 +98,14 @@ class AddViewModelsValidationTest {
 
     @Test
     fun `medication validate accepts valid values`() {
-        val vm = AddEditMedicationViewModel(repo)
+        val vm = AddEditMedicationViewModel(repo, mock<android.content.Context>())
         val result = vm.validate("Aspirin", "100mg", 1, 30, 5, 30)
         assertTrue(result.isValid)
     }
 
     @Test
     fun `medication validate rejects blank name`() {
-        val vm = AddEditMedicationViewModel(repo)
+        val vm = AddEditMedicationViewModel(repo, mock<android.content.Context>())
         val result = vm.validate("", "100mg", 1, 30, 5, 30)
         assertFalse(result.isValid)
         assertEquals("Name is required", result.errorMessage)
@@ -113,7 +113,7 @@ class AddViewModelsValidationTest {
 
     @Test
     fun `medication validate rejects blank dosage`() {
-        val vm = AddEditMedicationViewModel(repo)
+        val vm = AddEditMedicationViewModel(repo, mock<android.content.Context>())
         val result = vm.validate("Aspirin", "", 1, 30, 5, 30)
         assertFalse(result.isValid)
         assertEquals("Dosage is required", result.errorMessage)
@@ -121,7 +121,7 @@ class AddViewModelsValidationTest {
 
     @Test
     fun `medication validate rejects times per day out of range`() {
-        val vm = AddEditMedicationViewModel(repo)
+        val vm = AddEditMedicationViewModel(repo, mock<android.content.Context>())
         val result = vm.validate("Aspirin", "100mg", 0, 30, 5, 30)
         assertFalse(result.isValid)
         assertEquals("Times per day must be between 1 and 24", result.errorMessage)
@@ -129,7 +129,7 @@ class AddViewModelsValidationTest {
 
     @Test
     fun `medication validate combines multiple errors returns first`() {
-        val vm = AddEditMedicationViewModel(repo)
+        val vm = AddEditMedicationViewModel(repo, mock<android.content.Context>())
         val result = vm.validate("", "", 0, 30, 5, 30)
         assertFalse(result.isValid)
         assertEquals("Name is required", result.errorMessage)

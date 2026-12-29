@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.healthmonitor.R
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.ui.components.MetricLineChartCard
+import com.healthmonitor.ui.components.PeriodFilterChips
 import com.healthmonitor.ui.components.MetricPoint
 import com.healthmonitor.ui.components.PullToRefreshContainer
 import com.healthmonitor.ui.utils.DateUtils
@@ -70,31 +71,11 @@ fun UricAcidHistoryScreen(
     ) { paddingValues ->
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             // Period Filter Chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                FilterChip(
-                    selected = periodFilter == "week",
-                    onClick = { periodFilter = "week" },
-                    label = { Text(stringResource(R.string.filter_week), style = MaterialTheme.typography.labelSmall) },
-                    modifier = Modifier.weight(1f)
-                )
-                FilterChip(
-                    selected = periodFilter == "month",
-                    onClick = { periodFilter = "month" },
-                    label = { Text(stringResource(R.string.filter_month), style = MaterialTheme.typography.labelSmall) },
-                    modifier = Modifier.weight(1f)
-                )
-                FilterChip(
-                    selected = periodFilter == "all",
-                    onClick = { periodFilter = "all" },
-                    label = { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelSmall) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            PeriodFilterChips(
+                selected = periodFilter,
+                onChange = { periodFilter = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            )
 
             when (val state = uiState) {
             is UricAcidHistoryViewModel.UiState.Loading -> {

@@ -2,6 +2,7 @@ package com.healthmonitor.data.export
 
 import android.content.Context
 import android.graphics.pdf.PdfDocument
+import com.healthmonitor.R
 import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
@@ -146,33 +147,33 @@ object HealthReportGenerator {
         var page = newPage()
         var canvas = page.canvas
 
-        drawText(canvas, "Health Monitor - Medical Report", 40f * density, yPos, titlePaint)
+        drawText(canvas, context.getString(R.string.pdf_title), 40f * density, yPos, titlePaint)
         yPos += 25f * density
-        drawText(canvas, "Export date: $exportDate", 40f * density, yPos, paint)
+        drawText(canvas, context.getString(R.string.pdf_export_date, exportDate), 40f * density, yPos, paint)
         yPos += 40f * density
 
-        drawText(canvas, "1. Blood Pressure Measurements", 40f * density, yPos, sectionPaint)
+        drawText(canvas, context.getString(R.string.pdf_bp_section), 40f * density, yPos, sectionPaint)
         yPos += 20f * density
 
         if (bloodPressure.isEmpty()) {
-            drawText(canvas, "No data", 40f * density, yPos, paint)
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
             yPos += 20f * density
         } else {
             val stats = calculateBloodPressureStats(bloodPressure)
             if (stats != null) {
-                drawText(canvas, "  Count: ${stats.count}", 40f * density, yPos, paint); yPos += 18f * density
-                drawText(canvas, "  Avg Systolic: ${"%.1f".format(stats.avgSystolic)} mmHg", 40f * density, yPos, paint); yPos += 18f * density
-                drawText(canvas, "  Avg Diastolic: ${"%.1f".format(stats.avgDiastolic)} mmHg", 40f * density, yPos, paint); yPos += 18f * density
-                drawText(canvas, "  Avg Pulse: ${"%.0f".format(stats.avgPulse)} bpm", 40f * density, yPos, paint); yPos += 18f * density
-                drawText(canvas, "  Min/Max Systolic: ${stats.minSystolic}/${stats.maxSystolic} mmHg", 40f * density, yPos, paint); yPos += 18f * density
-                drawText(canvas, "  Normal readings: ${stats.normalPercent}%", 40f * density, yPos, paint); yPos += 18f * density
-                drawText(canvas, "  Morning: ${stats.morningCount}, Evening: ${stats.eveningCount}", 40f * density, yPos, paint); yPos += 25f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_count, stats.count), 40f * density, yPos, paint); yPos += 18f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_avg_systolic, String.format(Locale.US, "%.1f", stats.avgSystolic)), 40f * density, yPos, paint); yPos += 18f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_avg_diastolic, String.format(Locale.US, "%.1f", stats.avgDiastolic)), 40f * density, yPos, paint); yPos += 18f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_avg_pulse, String.format(Locale.US, "%.0f", stats.avgPulse)), 40f * density, yPos, paint); yPos += 18f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_min_max_systolic, stats.minSystolic, stats.maxSystolic), 40f * density, yPos, paint); yPos += 18f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_normal_readings, stats.normalPercent), 40f * density, yPos, paint); yPos += 18f * density
+                drawText(canvas, context.getString(R.string.pdf_bp_morning_evening, stats.morningCount, stats.eveningCount), 40f * density, yPos, paint); yPos += 25f * density
             }
 
-            drawText(canvas, "  Recent readings (last 10):", 40f * density, yPos, paint); yPos += 18f * density
+            drawText(canvas, context.getString(R.string.pdf_bp_recent), 40f * density, yPos, paint); yPos += 18f * density
             bloodPressure.reversed().take(10).forEach { bp ->
                 val dt = dateFormat.format(Date(bp.timestamp))
-                drawText(canvas, "    $dt - ${bp.systolic}/${bp.diastolic} mmHg, pulse ${bp.pulse}", 40f * density, yPos, paint)
+                drawText(canvas, context.getString(R.string.pdf_bp_reading, dt, bp.systolic, bp.diastolic, bp.pulse), 40f * density, yPos, paint)
                 yPos += 16f * density
                 if (yPos > pageHeight - 60f * density) {
                     document.finishPage(page)
@@ -189,23 +190,23 @@ object HealthReportGenerator {
         page = newPage()
         yPos = 40f * density
 
-        drawText(canvas, "2. Blood Sugar Measurements", 40f * density, yPos, sectionPaint)
+        drawText(canvas, context.getString(R.string.pdf_sugar_section), 40f * density, yPos, sectionPaint)
         yPos += 20f * density
 
         if (bloodSugar.isEmpty()) {
-            drawText(canvas, "No data", 40f * density, yPos, paint)
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
             yPos += 20f * density
         } else {
             bloodSugar.reversed().take(20).forEach { bs ->
                 val dt = dateFormat.format(Date(bs.timestamp))
                 val typeLabel = when (bs.measurementType) {
-                    "fasting" -> "Fasting"
-                    "before_meal" -> "Before meal"
-                    "after_meal" -> "After meal"
-                    "random" -> "Random"
+                    "fasting" -> context.getString(R.string.pdf_type_fasting)
+                    "before_meal" -> context.getString(R.string.pdf_type_before_meal)
+                    "after_meal" -> context.getString(R.string.pdf_type_after_meal)
+                    "random" -> context.getString(R.string.pdf_type_random)
                     else -> bs.measurementType
                 }
-                drawText(canvas, "  $dt - ${bs.glucoseLevel} mmol/L ($typeLabel)", 40f * density, yPos, paint)
+                drawText(canvas, context.getString(R.string.pdf_sugar_reading, dt, bs.glucoseLevel, typeLabel), 40f * density, yPos, paint)
                 yPos += 16f * density
                 if (yPos > pageHeight - 60f * density) {
                     document.finishPage(page)
@@ -222,17 +223,17 @@ object HealthReportGenerator {
         page = newPage()
         yPos = 40f * density
 
-        drawText(canvas, "3. Uric Acid Measurements", 40f * density, yPos, sectionPaint)
+        drawText(canvas, context.getString(R.string.pdf_uric_section), 40f * density, yPos, sectionPaint)
         yPos += 20f * density
 
         if (uricAcid.isEmpty()) {
-            drawText(canvas, "No data", 40f * density, yPos, paint)
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
             yPos += 20f * density
         } else {
             uricAcid.reversed().take(20).forEach { ua ->
                 val dt = dateFormat.format(Date(ua.timestamp))
-                val unit = if (ua.uricAcidLevel > 20.0) "µmol/L" else "mg/dL"
-                drawText(canvas, "  $dt - ${ua.uricAcidLevel} $unit", 40f * density, yPos, paint)
+                val unit = if (ua.uricAcidLevel > 20.0) context.getString(R.string.pdf_unit_micromol) else context.getString(R.string.pdf_unit_mgdl)
+                drawText(canvas, context.getString(R.string.pdf_uric_reading, dt, ua.uricAcidLevel, unit), 40f * density, yPos, paint)
                 yPos += 16f * density
                 if (yPos > pageHeight - 60f * density) {
                     document.finishPage(page)
@@ -245,16 +246,16 @@ object HealthReportGenerator {
 
         yPos += 15f * density
 
-        drawText(canvas, "4. Medications", 40f * density, yPos, sectionPaint)
+        drawText(canvas, context.getString(R.string.pdf_meds_section), 40f * density, yPos, sectionPaint)
         yPos += 20f * density
 
         if (medications.isEmpty()) {
-            drawText(canvas, "No data", 40f * density, yPos, paint)
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
             yPos += 20f * density
         } else {
             medications.forEach { med ->
-                drawText(canvas, "  ${med.name} - ${med.dosage}, ${med.timesPerDay}x/day", 40f * density, yPos, paint)
-                drawText(canvas, "    Stock: ${med.stockQuantity} (min ${med.minStockThreshold}), Purchase every ${med.purchaseIntervalDays} days", 60f * density, yPos, paint)
+                drawText(canvas, context.getString(R.string.pdf_med_reading, med.name, med.dosage, med.timesPerDay), 40f * density, yPos, paint)
+                drawText(canvas, context.getString(R.string.pdf_med_stock, med.stockQuantity, med.minStockThreshold, med.purchaseIntervalDays), 60f * density, yPos, paint)
                 yPos += 28f * density
                 if (yPos > pageHeight - 60f * density) {
                     document.finishPage(page)

@@ -11,28 +11,8 @@ class HealthDataImporterTest {
 
     private val validXml = """
         <?xml version="1.0" encoding="UTF-8"?>
-        <HealthData version="1.1" exportDate="2024-01-15 10:00:00">
-            <BloodPressureMeasurements>
-                <Measurement>
-                    <Systolic>120</Systolic>
-                    <Diastolic>80</Diastolic>
-                    <Pulse>72</Pulse>
-                    <Timestamp>1705312800000</Timestamp>
-                    <Note>Morning</Note>
-                    <MedicationNote>Took Lisinopril</MedicationNote>
-                </Measurement>
-            </BloodPressureMeasurements>
-            <BloodSugarMeasurements>
-                <Measurement>
-                    <GlucoseLevel>5.5</GlucoseLevel>
-                    <MeasurementType>fasting</MeasurementType>
-                    <Timestamp>1705312800000</Timestamp>
                     <Note></Note>
                     <MedicationNote></MedicationNote>
-                    <FoodNote></FoodNote>
-                    <BreadUnits>0.0</BreadUnits>
-                </Measurement>
-            </BloodSugarMeasurements>
             <Medications>
                 <Medication>
                     <Id>1</Id>
@@ -48,11 +28,8 @@ class HealthDataImporterTest {
                 </Medication>
             </Medications>
             <UricAcidMeasurements>
-                <Measurement>
                     <UricAcidLevel>5.0</UricAcidLevel>
-                    <Timestamp>1705312800000</Timestamp>
                     <Note></Note>
-                </Measurement>
             </UricAcidMeasurements>
             <MedicationIntakes>
                 <Intake>
@@ -65,7 +42,6 @@ class HealthDataImporterTest {
                     <Note></Note>
                 </Intake>
             </MedicationIntakes>
-        </HealthData>
     """.trimIndent()
 
     private val invalidXml = """
@@ -77,7 +53,6 @@ class HealthDataImporterTest {
 
     @Test
     fun `import parses valid XML correctly`() {
-        val importer = HealthDataImporter()
         val result = importer.import(StringReader(validXml))
 
         assertEquals(1, result.bloodPressure.size)
@@ -110,9 +85,7 @@ class HealthDataImporterTest {
 
     @Test
     fun `import parses weight measurements and medication schedule fields`() {
-        val xml = """
             <?xml version="1.0" encoding="UTF-8"?>
-            <HealthData version="1.1">
                 <Medications>
                     <Medication>
                         <Id>1</Id>
@@ -161,14 +134,9 @@ class HealthDataImporterTest {
                     </Medication>
                 </Medications>
                 <WeightMeasurements>
-                    <Measurement>
                         <WeightKg>82.5</WeightKg>
                         <HeightCm>180.0</HeightCm>
-                        <Timestamp>1705312800000</Timestamp>
-                        <Note>Morning</Note>
-                    </Measurement>
                 </WeightMeasurements>
-            </HealthData>
         """.trimIndent()
 
         val result = HealthDataImporter().import(StringReader(xml))
@@ -192,7 +160,6 @@ class HealthDataImporterTest {
 
     @Test
     fun `validate returns false for invalid root element`() {
-        val importer = HealthDataImporter()
         val result = importer.validate(StringReader(invalidXml))
 
         assertFalse(result.isValid)
@@ -201,7 +168,6 @@ class HealthDataImporterTest {
 
     @Test
     fun `validate returns true for valid XML`() {
-        val importer = HealthDataImporter()
         val result = importer.validate(StringReader(validXml))
 
         assertTrue(result.isValid)
@@ -255,7 +221,6 @@ class HealthDataImporterTest {
 
         exporter.export(bp, sugar, meds, uric, intakes, writer, weight)
 
-        val importer = HealthDataImporter()
         val imported = importer.import(StringReader(writer.toString()))
 
         assertEquals(2, imported.medications.size)
@@ -331,5 +296,18 @@ class HealthDataImporterTest {
         assertEquals(1.7, imported.cholesterol[0].triglycerides, 0.001)
         assertEquals(9000L, imported.cholesterol[0].timestamp)
         assertEquals("Lab", imported.cholesterol[0].note)
+    }
+
+    @Test
+            <?xml version=\"1.0\" encoding=\"UTF-8\"?>
+            <HealthData version=\"1.2\" exportDate=\"2024-01-15 10:00:00\">
+                        <Note></Note>
+                        <MedicationNote></MedicationNote>
+        """.trimIndent()
+
+        val validation = importer.validate(StringReader(xml))
+        assertTrue(validation.isValid)
+
+        val imported = importer.import(StringReader(xml))
     }
 }

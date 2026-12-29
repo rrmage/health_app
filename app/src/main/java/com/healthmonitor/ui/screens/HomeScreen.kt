@@ -31,6 +31,7 @@ import com.healthmonitor.ui.theme.BloodOxygenColor
 import com.healthmonitor.ui.theme.BloodPressureColor
 import com.healthmonitor.ui.theme.BloodSugarColor
 import com.healthmonitor.ui.theme.CholesterolColor
+import com.healthmonitor.ui.theme.CycleColor
 import com.healthmonitor.ui.theme.SuccessColor
 import com.healthmonitor.ui.theme.TemperatureColor
 import com.healthmonitor.ui.theme.UricAcidColor
@@ -53,9 +54,11 @@ fun HomeScreen(
     onNavigateToBloodOxygen: () -> Unit,
     onNavigateToCholesterol: () -> Unit,
     onNavigateToAnalytics: () -> Unit,
-    viewModel: HomeViewModel
+    viewModel: HomeViewModel,
+    onNavigateToCycleTracker: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val cycleTrackerEnabled by viewModel.cycleTrackerEnabled.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -137,6 +140,47 @@ fun HomeScreen(
 
             item {
                 AnalyticsEntryCard(onClick = onNavigateToAnalytics)
+            }
+
+            if (cycleTrackerEnabled) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = CycleColor.copy(alpha = 0.15f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .clickable(onClick = onNavigateToCycleTracker),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CalendarMonth,
+                                contentDescription = null,
+                                tint = CycleColor
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.home_cycle_tracker_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.home_cycle_tracker_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             }
 
             item {

@@ -7,6 +7,7 @@ import com.healthmonitor.data.local.BloodPressureDao
 import com.healthmonitor.data.local.BloodSugarDao
 import com.healthmonitor.data.local.BodyTemperatureDao
 import com.healthmonitor.data.local.CholesterolDao
+import com.healthmonitor.data.local.CycleRecordDao
 import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.local.MedicationIntakeDao
 import com.healthmonitor.data.local.SettingsDao
@@ -18,12 +19,14 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.data.model.WeightMeasurement
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class DefaultHealthRepository @Inject constructor(
     private val bloodPressureDao: BloodPressureDao,
@@ -33,6 +36,7 @@ class DefaultHealthRepository @Inject constructor(
     private val bodyTemperatureDao: BodyTemperatureDao,
     private val bloodOxygenDao: BloodOxygenDao,
     private val cholesterolDao: CholesterolDao,
+    private val cycleRecordDao: CycleRecordDao,
     private val medicationDao: MedicationDao,
     private val medicationIntakeDao: MedicationIntakeDao,
     private val settingsDao: SettingsDao
@@ -128,6 +132,30 @@ class DefaultHealthRepository @Inject constructor(
     override suspend fun deleteCholesterolMeasurement(measurement: CholesterolMeasurement) =
         cholesterolDao.delete(measurement)
 
+    override fun getAllCycleRecords(): Flow<List<CycleRecord>> =
+        cycleRecordDao.getAll()
+
+    override suspend fun getCycleRecordById(id: Long): CycleRecord? =
+        cycleRecordDao.getById(id)
+
+    override suspend fun insertCycleRecord(record: CycleRecord): Long =
+        cycleRecordDao.insert(record)
+
+    override suspend fun updateCycleRecord(record: CycleRecord) =
+        cycleRecordDao.update(record)
+
+    override suspend fun deleteCycleRecord(record: CycleRecord) =
+        cycleRecordDao.delete(record)
+
+    override suspend fun deleteCycleRecordsBeforeEpochDay(beforeEpochDay: Long) =
+        cycleRecordDao.deleteBeforeEpochDay(beforeEpochDay)
+
+    override suspend fun getCycleRecordsInRangeSync(fromDay: Long, toDay: Long): List<CycleRecord> =
+        cycleRecordDao.getInRangeSync(fromDay, toDay)
+
+    override suspend fun getLatestOpenCycleRecord(): CycleRecord? =
+        cycleRecordDao.getLatestOpen()
+
     override fun getAllMedications(): Flow<List<Medication>> =
         medicationDao.getAllMedications()
 
@@ -193,4 +221,12 @@ class DefaultHealthRepository @Inject constructor(
 
     override suspend fun updateSettings(settings: AppSettings) =
         settingsDao.update(settings)
+
+    override fun getCycleTrackerEnabled(): Flow<Boolean> =
+        settingsDao.getSettings().map { it?.cycleTrackerEnabled ?: false }
+
+    override suspend fun setCycleTrackerEnabled(enabled: Boolean) {
+        val current = settingsDao.getSettingsSync() ?: AppSettings()
+        settingsDao.insert(current.copy(cycleTrackerEnabled = enabled))
+    }
 }

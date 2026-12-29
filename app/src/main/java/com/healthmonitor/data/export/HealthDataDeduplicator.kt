@@ -5,6 +5,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -25,7 +26,8 @@ data class DeduplicatedImportResult(
     val newWeight: List<WeightMeasurement> = emptyList(),
     val newTemperature: List<BodyTemperatureMeasurement> = emptyList(),
     val newBloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
-    val newCholesterol: List<CholesterolMeasurement> = emptyList()
+    val newCholesterol: List<CholesterolMeasurement> = emptyList(),
+    val newCycleRecords: List<CycleRecord> = emptyList()
 )
 
 object HealthDataDeduplicator {
@@ -40,7 +42,8 @@ object HealthDataDeduplicator {
         existingWeight: List<WeightMeasurement> = emptyList(),
         existingTemperature: List<BodyTemperatureMeasurement> = emptyList(),
         existingBloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
-        existingCholesterol: List<CholesterolMeasurement> = emptyList()
+        existingCholesterol: List<CholesterolMeasurement> = emptyList(),
+        existingCycleRecords: List<CycleRecord> = emptyList()
     ): DeduplicatedImportResult {
         val bpKeys = existingBp.map { Triple(it.timestamp, it.systolic, it.diastolic) }.toHashSet()
         val newBp = importData.bloodPressure.filter { bpKeys.add(Triple(it.timestamp, it.systolic, it.diastolic)) }
@@ -68,6 +71,9 @@ object HealthDataDeduplicator {
         val newCholesterol = importData.cholesterol.filter {
             cholesterolKeys.add(it.timestamp to it.totalCholesterol)
         }
+
+        val cycleKeys = existingCycleRecords.map { it.startEpochDay }.toHashSet()
+        val newCycleRecords = importData.cycleRecords.filter { cycleKeys.add(it.startEpochDay) }
 
         val existingMedByKey = existingMeds.associateBy { it.name.trim().lowercase() to it.dosage.trim().lowercase() }
         val existingMedIdMap = mutableMapOf<Long, Long>()
@@ -100,9 +106,11 @@ object HealthDataDeduplicator {
             importData.weight.size +
             importData.temperature.size +
             importData.bloodOxygen.size +
-            importData.cholesterol.size
+            importData.cholesterol.size +
+            importData.cycleRecords.size
         val totalKept = newBp.size + newSugar.size + newMeds.size + newUric.size + newIntakes.size +
-            newWeight.size + newTemperature.size + newOxygen.size + newCholesterol.size
+            newWeight.size + newTemperature.size + newOxygen.size + newCholesterol.size +
+            newCycleRecords.size
 
         return DeduplicatedImportResult(
             newBloodPressure = newBp,
@@ -115,7 +123,8 @@ object HealthDataDeduplicator {
             newWeight = newWeight,
             newTemperature = newTemperature,
             newBloodOxygen = newOxygen,
-            newCholesterol = newCholesterol
+            newCholesterol = newCholesterol,
+            newCycleRecords = newCycleRecords
         )
     }
 }

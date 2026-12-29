@@ -18,5 +18,6 @@ data class AppSettings(
     val notificationSoundUri: String = "default",
     val sugarReminderEnabled: Boolean = true,
     val sugarReminderTimes: List<String> = listOf("08:00"),
-    val sugarMeasurementsPerDay: Int = 1
+    val sugarMeasurementsPerDay: Int = 1,
+    val cycleTrackerEnabled: Boolean = false
 )

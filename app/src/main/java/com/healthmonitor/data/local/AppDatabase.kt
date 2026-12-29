@@ -13,6 +13,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -168,6 +169,31 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
     }
 }
 
+val MIGRATION_14_15 = object : Migration(14, 15) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS cycle_records (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                startEpochDay INTEGER NOT NULL,
+                endEpochDay INTEGER,
+                flowIntensity TEXT,
+                symptoms TEXT,
+                notes TEXT,
+                createdAt INTEGER NOT NULL
+            )
+        """)
+        db.execSQL("""
+            CREATE INDEX IF NOT EXISTS index_cycle_records_startEpochDay ON cycle_records (startEpochDay)
+        """)
+    }
+}
+
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.addColumnIfNotExists("app_settings", "cycleTrackerEnabled", "INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         BloodPressureMeasurement::class,
@@ -179,9 +205,10 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
         BodyTemperatureMeasurement::class,
         BloodOxygenMeasurement::class,
         CholesterolMeasurement::class,
+        CycleRecord::class,
         AppSettings::class
     ],
-    version = 14,
+    version = 16,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -196,6 +223,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bodyTemperatureDao(): BodyTemperatureDao
     abstract fun bloodOxygenDao(): BloodOxygenDao
     abstract fun cholesterolDao(): CholesterolDao
+    abstract fun cycleRecordDao(): CycleRecordDao
     abstract fun settingsDao(): SettingsDao
 
     companion object {
@@ -209,7 +237,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "health_monitor_database"
                 )
-                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+                .addMigrations(MIGRATION_10_11, MIGRATION_9_10, MIGRATION_8_9, MIGRATION_7_8, MIGRATION_6_7, MIGRATION_5_6, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

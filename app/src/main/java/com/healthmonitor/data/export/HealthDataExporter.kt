@@ -5,6 +5,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -26,7 +27,8 @@ class HealthDataExporter {
         weight: List<WeightMeasurement> = emptyList(),
         temperature: List<BodyTemperatureMeasurement> = emptyList(),
         bloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
-        cholesterol: List<CholesterolMeasurement> = emptyList()
+        cholesterol: List<CholesterolMeasurement> = emptyList(),
+        cycleRecords: List<CycleRecord> = emptyList()
     ) {
         val xml = KXmlSerializer()
         xml.setOutput(writer)
@@ -159,6 +161,20 @@ class HealthDataExporter {
             xml.endTag(null, "Measurement")
         }
         xml.endTag(null, "CholesterolMeasurements")
+
+        // Cycle Records
+        xml.startTag(null, "CycleRecords")
+        cycleRecords.forEach { cr ->
+            xml.startTag(null, "CycleRecord")
+            xml.startTag(null, "StartEpochDay").text(cr.startEpochDay.toString()).endTag(null, "StartEpochDay")
+            xml.startTag(null, "EndEpochDay").text(cr.endEpochDay?.toString() ?: "null").endTag(null, "EndEpochDay")
+            xml.startTag(null, "FlowIntensity").text(cr.flowIntensity ?: "").endTag(null, "FlowIntensity")
+            xml.startTag(null, "Symptoms").text(cr.symptoms ?: "").endTag(null, "Symptoms")
+            xml.startTag(null, "Notes").text(cr.notes ?: "").endTag(null, "Notes")
+            xml.startTag(null, "CreatedAt").text(cr.createdAt.toString()).endTag(null, "CreatedAt")
+            xml.endTag(null, "CycleRecord")
+        }
+        xml.endTag(null, "CycleRecords")
 
         xml.endTag(null, "HealthData")
         xml.endDocument()

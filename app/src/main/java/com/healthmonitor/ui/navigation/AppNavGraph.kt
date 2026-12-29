@@ -44,6 +44,7 @@ fun AppNavGraph(
                 onNavigateToBloodOxygen = { navController.navigate("blood_oxygen") },
                 onNavigateToCholesterol = { navController.navigate("cholesterol") },
                 onNavigateToAnalytics = { navController.navigate("analytics") },
+                onNavigateToCycleTracker = { navController.navigate("cycle_tracker") },
                 viewModel = viewModel
             )
         }
@@ -141,6 +142,14 @@ fun AppNavGraph(
             val viewModel: CholesterolHistoryViewModel = hiltViewModel()
             CholesterolHistoryScreen(
                 onAddClick = { navController.navigate("add_cholesterol") },
+                onBackClick = { navController.popBackStack() },
+                viewModel = viewModel
+            )
+        }
+
+        composable("cycle_tracker") {
+            val viewModel: CycleTrackerViewModel = hiltViewModel()
+            CycleTrackerScreen(
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )

@@ -6,6 +6,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -35,7 +36,8 @@ data class ImportData(
     val weight: List<WeightMeasurement> = emptyList(),
     val temperature: List<BodyTemperatureMeasurement> = emptyList(),
     val bloodOxygen: List<BloodOxygenMeasurement> = emptyList(),
-    val cholesterol: List<CholesterolMeasurement> = emptyList()
+    val cholesterol: List<CholesterolMeasurement> = emptyList(),
+    val cycleRecords: List<CycleRecord> = emptyList()
 )
 
 class HealthDataImporter {
@@ -62,15 +64,16 @@ class HealthDataImporter {
         val temperature = mutableListOf<BodyTemperatureMeasurement>()
         val bloodOxygen = mutableListOf<BloodOxygenMeasurement>()
         val cholesterol = mutableListOf<CholesterolMeasurement>()
+        val cycleRecords = mutableListOf<CycleRecord>()
 
         readHealthData(
             parser, bloodPressure, bloodSugar, medications, medicationOriginalIds,
-            uricAcid, intakes, weight, temperature, bloodOxygen, cholesterol
+            uricAcid, intakes, weight, temperature, bloodOxygen, cholesterol, cycleRecords
         )
 
         return ImportData(
             bloodPressure, bloodSugar, medications, medicationOriginalIds,
-            uricAcid, intakes, weight, temperature, bloodOxygen, cholesterol
+            uricAcid, intakes, weight, temperature, bloodOxygen, cholesterol, cycleRecords
         )
     }
 
@@ -114,6 +117,7 @@ class HealthDataImporter {
                     "BodyTemperatureMeasurements" -> validateBodyTemperature(parser)
                     "BloodOxygenMeasurements" -> validateBloodOxygen(parser)
                     "CholesterolMeasurements" -> validateCholesterol(parser)
+                    "CycleRecords" -> validateCycleRecords(parser)
                     else -> skip(parser)
                 }
             }
@@ -136,7 +140,8 @@ class HealthDataImporter {
         weight: MutableList<WeightMeasurement>,
         temperature: MutableList<BodyTemperatureMeasurement>,
         bloodOxygen: MutableList<BloodOxygenMeasurement>,
-        cholesterol: MutableList<CholesterolMeasurement>
+        cholesterol: MutableList<CholesterolMeasurement>,
+        cycleRecords: MutableList<CycleRecord>
     ) {
         parser.require(XmlPullParser.START_TAG, null, "HealthData")
 
@@ -156,6 +161,7 @@ class HealthDataImporter {
                 "BodyTemperatureMeasurements" -> readBodyTemperature(parser, temperature)
                 "BloodOxygenMeasurements" -> readBloodOxygen(parser, bloodOxygen)
                 "CholesterolMeasurements" -> readCholesterol(parser, cholesterol)
+                "CycleRecords" -> readCycleRecords(parser, cycleRecords)
                 else -> skip(parser)
             }
         }
@@ -676,6 +682,28 @@ class HealthDataImporter {
         parser.require(XmlPullParser.END_TAG, null, "CholesterolMeasurements")
     }
 
+    private fun validateCycleRecords(parser: XmlPullParser) {
+        parser.require(XmlPullParser.START_TAG, null, "CycleRecords")
+        var count = 0
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "CycleRecord") {
+                count++
+                var depth = 1
+                while (depth > 0) {
+                    parser.next()
+                    if (parser.eventType == XmlPullParser.START_TAG) depth++
+                    if (parser.eventType == XmlPullParser.END_TAG) depth--
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "CycleRecords") {
+                break
+            }
+        }
+
+        warnings.add("Found $count cycle records")
+        parser.require(XmlPullParser.END_TAG, null, "CycleRecords")
+    }
+
     private fun readBodyTemperature(parser: XmlPullParser, list: MutableList<BodyTemperatureMeasurement>) {
         parser.require(XmlPullParser.START_TAG, null, "BodyTemperatureMeasurements")
 
@@ -844,6 +872,61 @@ class HealthDataImporter {
             triglycerides = triglycerides,
             timestamp = timestamp,
             note = note
+        )
+    }
+
+    private fun readCycleRecords(parser: XmlPullParser, list: MutableList<CycleRecord>) {
+        parser.require(XmlPullParser.START_TAG, null, "CycleRecords")
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "CycleRecord") {
+                list.add(readCycleRecord(parser))
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "CycleRecords") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "CycleRecords")
+    }
+
+    private fun readCycleRecord(parser: XmlPullParser): CycleRecord {
+        parser.require(XmlPullParser.START_TAG, null, "CycleRecord")
+
+        var startEpochDay = 0L
+        var endEpochDay: Long? = null
+        var flowIntensity: String? = null
+        var symptoms: String? = null
+        var notes: String? = null
+        var createdAt = System.currentTimeMillis()
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG) {
+                when (parser.name) {
+                    "StartEpochDay" -> startEpochDay = readLongTag(parser)
+                    "EndEpochDay" -> {
+                        val s = readStringTag(parser)
+                        endEpochDay = if (s == "null" || s.isEmpty()) null else s.toLongOrNull()
+                    }
+                    "FlowIntensity" -> flowIntensity = readStringTag(parser).takeIf { it.isNotEmpty() }
+                    "Symptoms" -> symptoms = readStringTag(parser).takeIf { it.isNotEmpty() }
+                    "Notes" -> notes = readStringTag(parser).takeIf { it.isNotEmpty() }
+                    "CreatedAt" -> createdAt = readLongTag(parser)
+                    else -> skip(parser)
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "CycleRecord") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "CycleRecord")
+
+        return CycleRecord(
+            startEpochDay = startEpochDay,
+            endEpochDay = endEpochDay,
+            flowIntensity = flowIntensity,
+            symptoms = symptoms,
+            notes = notes,
+            createdAt = createdAt
         )
     }
 

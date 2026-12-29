@@ -253,6 +253,7 @@ fun SettingsScreen(
             // Security / App Lock Section
             var lockEnabled by remember { mutableStateOf(com.healthmonitor.security.AppLockPreferences.isLockEnabled(context)) }
             var biometricEnabled by remember { mutableStateOf(com.healthmonitor.security.AppLockPreferences.isBiometricEnabled(context)) }
+            var cycleTrackerEnabled by remember { mutableStateOf(viewModel.cycleTrackerEnabled) }
             var showPinDialog by remember { mutableStateOf(false) }
             var newPinInput by remember { mutableStateOf("") }
 
@@ -346,6 +347,18 @@ fun SettingsScreen(
                         }
                     }
                 )
+            }
+
+            // Cycle Tracker Section
+            SettingsSection(stringResource(R.string.settings_cycle_tracker)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_enable_cycle_tracker)); Switch(
+                        checked = cycleTrackerEnabled,
+                        onCheckedChange = { checked -> viewModel.updateCycleTrackerEnabled(checked) }
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.settings_cycle_tracker_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // About Section

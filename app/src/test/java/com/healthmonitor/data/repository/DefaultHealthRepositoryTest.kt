@@ -5,6 +5,7 @@ import com.healthmonitor.data.local.BloodPressureDao
 import com.healthmonitor.data.local.BloodSugarDao
 import com.healthmonitor.data.local.BodyTemperatureDao
 import com.healthmonitor.data.local.CholesterolDao
+import com.healthmonitor.data.local.CycleRecordDao
 import com.healthmonitor.data.local.MedicationDao
 import com.healthmonitor.data.local.MedicationIntakeDao
 import com.healthmonitor.data.local.SettingsDao
@@ -16,6 +17,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -44,6 +46,7 @@ class DefaultHealthRepositoryTest {
     private lateinit var bodyTemperatureDao: BodyTemperatureDao
     private lateinit var bloodOxygenDao: BloodOxygenDao
     private lateinit var cholesterolDao: CholesterolDao
+    private lateinit var cycleRecordDao: CycleRecordDao
     private lateinit var repository: DefaultHealthRepository
 
     @Before
@@ -58,6 +61,7 @@ class DefaultHealthRepositoryTest {
         bodyTemperatureDao = mock()
         bloodOxygenDao = mock()
         cholesterolDao = mock()
+        cycleRecordDao = mock()
 
         repository = DefaultHealthRepository(
             bloodPressureDao = bloodPressureDao,
@@ -67,6 +71,7 @@ class DefaultHealthRepositoryTest {
             bodyTemperatureDao = bodyTemperatureDao,
             bloodOxygenDao = bloodOxygenDao,
             cholesterolDao = cholesterolDao,
+            cycleRecordDao = cycleRecordDao,
             medicationDao = medicationDao,
             medicationIntakeDao = medicationIntakeDao,
             settingsDao = settingsDao

@@ -5,6 +5,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -156,5 +157,45 @@ class HealthDataDeduplicatorTest {
         assertEquals(1, result.newCholesterol.size)
         assertEquals(5.6, result.newCholesterol.first().totalCholesterol, 0.001)
         assertEquals(3, result.skippedCount)
+    }
+
+    @Test
+    fun `deduplicate filters cycle records by startEpochDay`() {
+        val existingCycleRecords = listOf(
+            CycleRecord(
+                id = 1L, startEpochDay = 19590L, endEpochDay = 19594L,
+                flowIntensity = "MEDIUM", symptoms = null, notes = null, createdAt = 1000L
+            ), // Jan 1, 2023
+            CycleRecord(
+                id = 2L, startEpochDay = 19618L, endEpochDay = 19621L,
+                flowIntensity = "LIGHT", symptoms = null, notes = null, createdAt = 1000L
+            ) // Jan 29, 2023
+        )
+        val importData = ImportData(
+            bloodPressure = emptyList(),
+            bloodSugar = emptyList(),
+            medications = emptyList(),
+            medicationOriginalIds = emptyList(),
+            uricAcid = emptyList(),
+            intakes = emptyList(),
+            cycleRecords = listOf(
+                CycleRecord(startEpochDay = 19590L, endEpochDay = 19594L, flowIntensity = "HEAVY"), // dup -> skipped
+                CycleRecord(startEpochDay = 19646L, endEpochDay = 19650L, flowIntensity = "LIGHT")   // new -> kept
+            )
+        )
+
+        val result = HealthDataDeduplicator.deduplicate(
+            importData = importData,
+            existingBp = emptyList(),
+            existingSugar = emptyList(),
+            existingMeds = emptyList(),
+            existingUricAcid = emptyList(),
+            existingIntakes = emptyList(),
+            existingCycleRecords = existingCycleRecords
+        )
+
+        assertEquals(1, result.newCycleRecords.size)
+        assertEquals(19646L, result.newCycleRecords.first().startEpochDay)
+        assertEquals(1, result.skippedCount)
     }
 }

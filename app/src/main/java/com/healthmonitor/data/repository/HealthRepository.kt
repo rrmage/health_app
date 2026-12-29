@@ -6,6 +6,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.BodyTemperatureMeasurement
 import com.healthmonitor.data.model.CholesterolMeasurement
+import com.healthmonitor.data.model.CycleRecord
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
@@ -58,6 +59,16 @@ interface HealthRepository {
     suspend fun insertCholesterolMeasurement(measurement: CholesterolMeasurement): Long
     suspend fun deleteCholesterolMeasurement(measurement: CholesterolMeasurement)
 
+    // Cycle
+    fun getAllCycleRecords(): Flow<List<CycleRecord>>
+    suspend fun getCycleRecordById(id: Long): CycleRecord?
+    suspend fun insertCycleRecord(record: CycleRecord): Long
+    suspend fun updateCycleRecord(record: CycleRecord)
+    suspend fun deleteCycleRecord(record: CycleRecord)
+    suspend fun deleteCycleRecordsBeforeEpochDay(beforeEpochDay: Long)
+    suspend fun getCycleRecordsInRangeSync(fromDay: Long, toDay: Long): List<CycleRecord>
+    suspend fun getLatestOpenCycleRecord(): CycleRecord?
+
     // Medications
     fun getAllMedications(): Flow<List<Medication>>
     suspend fun getMedicationById(id: Long): Medication?
@@ -85,4 +96,8 @@ interface HealthRepository {
     suspend fun getSettingsSync(): AppSettings?
     suspend fun insertSettings(settings: AppSettings)
     suspend fun updateSettings(settings: AppSettings)
+
+    // Cycle tracker setting
+    fun getCycleTrackerEnabled(): Flow<Boolean>
+    suspend fun setCycleTrackerEnabled(enabled: Boolean)
 }

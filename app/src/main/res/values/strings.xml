@@ -166,6 +166,31 @@
     <string name="settings_test_bp_notification">Test BP Notification</string>
     <string name="settings_test_low_stock_notification">Test Low Stock Notification</string>
 
+    <!-- Cycle Tracker -->
+    <string name="settings_cycle_tracker">Цикл (менструация)</string>
+    <string name="settings_enable_cycle_tracker">Включить трекер цикла</string>
+    <string name="settings_cycle_tracker_desc">При включении на главном экране появится плитка трекера цикла и раздел в аналитике.</string>
+
+    <!-- Cycle Tracker Screen -->
+    <string name="cycle_tracker_title">Трекер цикла</string>
+    <string name="cycle_action_start_today">Началось сегодня</string>
+    <string name="cycle_action_end_today">Закончилось сегодня</string>
+    <string name="cycle_forecast_title">Прогноз</string>
+    <string name="cycle_confidence_high">Высокая</string>
+    <string name="cycle_confidence_medium">Средняя</string>
+    <string name="cycle_confidence_low">Низкая</string>
+    <string name="cycle_forecast_next_start">Следующее начало</string>
+    <string name="cycle_forecast_cycle_length">Длина цикла</string>
+    <string name="cycle_forecast_period_length">Длина менструации</string>
+    <string name="cycle_forecast_ovulation">Овуляция</string>
+    <string name="cycle_forecast_fertile_window">Фертильное окно</string>
+    <string name="cycle_forecast_days">дней</string>
+    <string name="cycle_forecast_disclaimer">Расчёт ориентировочный, не предназначен для контрацепции.</string>
+
+    <!-- Home Screen - Cycle Tracker -->
+    <string name="home_cycle_tracker_title">Трекер цикла</string>
+    <string name="home_cycle_tracker_subtitle">Отслеживайте менструальный цикл</string>
+
     <!-- Common -->
     <string name="common_delete_short">Delete</string>
     <string name="common_time">Time</string>

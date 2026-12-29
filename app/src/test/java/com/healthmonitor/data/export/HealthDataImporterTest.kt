@@ -11,8 +11,9 @@ class HealthDataImporterTest {
 
     private val validXml = """
         <?xml version="1.0" encoding="UTF-8"?>
-                    <Note></Note>
-                    <MedicationNote></MedicationNote>
+        <HealthData version="1.2" exportDate="2024-01-15 10:00:00">
+            <Note></Note>
+            <MedicationNote></MedicationNote>
             <Medications>
                 <Medication>
                     <Id>1</Id>
@@ -27,10 +28,7 @@ class HealthDataImporterTest {
                     <ReminderTimes>08:00|20:00</ReminderTimes>
                 </Medication>
             </Medications>
-            <UricAcidMeasurements>
-                    <UricAcidLevel>5.0</UricAcidLevel>
-                    <Note></Note>
-            </UricAcidMeasurements>
+            <UricAcidMeasurements>\r\n                <Measurement>\r\n                    <UricAcidLevel>5.0</UricAcidLevel>\r\n                    <Timestamp>1700000000000</Timestamp>\r\n                    <Note></Note>\r\n                </Measurement>\r\n            </UricAcidMeasurements>
             <MedicationIntakes>
                 <Intake>
                     <MedicationId>1</MedicationId>
@@ -42,6 +40,28 @@ class HealthDataImporterTest {
                     <Note></Note>
                 </Intake>
             </MedicationIntakes>
+            <BloodSugarMeasurements>
+                <Measurement>
+                    <GlucoseLevel>5.5</GlucoseLevel>
+                    <MeasurementType>fasting</MeasurementType>
+                    <Timestamp>1700000000000</Timestamp>
+                    <Note></Note>
+                    <MedicationNote></MedicationNote>
+                    <FoodNote></FoodNote>
+                    <BreadUnits>0</BreadUnits>
+                </Measurement>
+            </BloodSugarMeasurements>
+            <BloodPressureMeasurements>
+                <Measurement>
+                    <Systolic>120</Systolic>
+                    <Diastolic>80</Diastolic>
+                    <Pulse>72</Pulse>
+                    <Timestamp>1700000000000</Timestamp>
+                    <Note>Morning</Note>
+                    <MedicationNote>Took Lisinopril</MedicationNote>
+                </Measurement>
+            </BloodPressureMeasurements>
+        </HealthData>
     """.trimIndent()
 
     private val invalidXml = """
@@ -50,6 +70,8 @@ class HealthDataImporterTest {
             <BloodPressureMeasurements />
         </InvalidRoot>
     """.trimIndent()
+
+    private val importer = HealthDataImporter()
 
     @Test
     fun `import parses valid XML correctly`() {
@@ -69,7 +91,6 @@ class HealthDataImporterTest {
         assertEquals(1, result.medications.size)
         assertEquals("Aspirin", result.medications[0].name)
         assertEquals(1L, result.medicationOriginalIds[0])
-        // Older exports without schedule fields fall back to daily defaults.
         assertEquals("daily", result.medications[0].scheduleType)
         assertEquals("", result.medications[0].scheduleDaysOfWeek)
         assertEquals(0, result.medications[0].courseDays)
@@ -85,7 +106,9 @@ class HealthDataImporterTest {
 
     @Test
     fun `import parses weight measurements and medication schedule fields`() {
+        val xml = """
             <?xml version="1.0" encoding="UTF-8"?>
+            <HealthData version="1.2" exportDate="2024-01-15 10:00:00">
                 <Medications>
                     <Medication>
                         <Id>1</Id>
@@ -99,7 +122,7 @@ class HealthDataImporterTest {
                         <ReminderEnabled>true</ReminderEnabled>
                         <ReminderTimes>08:00</ReminderTimes>
                         <ScheduleType>weekly</ScheduleType>
-                        <ScheduleDaysOfWeek>6,2,2,9</ScheduleDaysOfWeek>
+                        <ScheduleDaysOfWeek>2,6</ScheduleDaysOfWeek>
                         <CourseDays>14</CourseDays>
                     </Medication>
                     <Medication>
@@ -133,10 +156,8 @@ class HealthDataImporterTest {
                         <CourseDays>-5</CourseDays>
                     </Medication>
                 </Medications>
-                <WeightMeasurements>
-                        <WeightKg>82.5</WeightKg>
-                        <HeightCm>180.0</HeightCm>
-                </WeightMeasurements>
+                <WeightMeasurements>\r\n                    <Measurement>\r\n                        <WeightKg>82.5</WeightKg>\r\n                        <HeightCm>180.0</HeightCm>\r\n                        <Timestamp>1705312800000</Timestamp>\r\n                        <Note>Morning</Note>\r\n                    </Measurement>\r\n                </WeightMeasurements>
+            </HealthData>
         """.trimIndent()
 
         val result = HealthDataImporter().import(StringReader(xml))
@@ -299,15 +320,43 @@ class HealthDataImporterTest {
     }
 
     @Test
-            <?xml version=\"1.0\" encoding=\"UTF-8\"?>
-            <HealthData version=\"1.2\" exportDate=\"2024-01-15 10:00:00\">
-                        <Note></Note>
-                        <MedicationNote></MedicationNote>
+    fun `import parses cycle records`() {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <HealthData version="1.2" exportDate="2024-01-15 10:00:00">
+                <Note></Note>
+                <MedicationNote></MedicationNote>
+                <CycleRecords>
+                    <CycleRecord>
+                        <StartEpochDay>19590</StartEpochDay>
+                        <EndEpochDay>19594</EndEpochDay>
+                        <FlowIntensity>MEDIUM</FlowIntensity>
+                        <Symptoms>cramps</Symptoms>
+                        <Notes>day 1</Notes>
+                        <CreatedAt>1000</CreatedAt>
+                    </CycleRecord>
+                    <CycleRecord>
+                        <StartEpochDay>19618</StartEpochDay>
+                        <EndEpochDay>19621</EndEpochDay>
+                        <FlowIntensity>LIGHT</FlowIntensity>
+                        <Symptoms></Symptoms>
+                        <Notes></Notes>
+                        <CreatedAt>2000</CreatedAt>
+                    </CycleRecord>
+                </CycleRecords>
+            </HealthData>
         """.trimIndent()
 
         val validation = importer.validate(StringReader(xml))
         assertTrue(validation.isValid)
 
         val imported = importer.import(StringReader(xml))
+        assertEquals(2, imported.cycleRecords.size)
+        assertEquals(19590L, imported.cycleRecords[0].startEpochDay)
+        assertEquals(19594L, imported.cycleRecords[0].endEpochDay)
+        assertEquals("MEDIUM", imported.cycleRecords[0].flowIntensity)
+        assertEquals("cramps", imported.cycleRecords[0].symptoms)
+        assertEquals("day 1", imported.cycleRecords[0].notes)
     }
 }
+

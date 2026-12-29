@@ -1,6 +1,7 @@
 package com.healthmonitor
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -31,6 +32,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private var isUnlocked by mutableStateOf(false)
+    private var pendingStartRoute by mutableStateOf<String?>(null)
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -63,7 +65,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val initialRoute = intent?.getStringExtra("start_route")
+        pendingStartRoute = intent?.getStringExtra("start_route")
 
         setContent {
             val appSettingsViewModel: AppSettingsViewModel = hiltViewModel()
@@ -84,9 +86,11 @@ class MainActivity : ComponentActivity() {
                         AppLockScreen(onUnlocked = { isUnlocked = true })
                     } else {
                         val navController = rememberNavController()
-                        LaunchedEffect(initialRoute) {
-                            if (!initialRoute.isNullOrBlank()) {
-                                navController.navigate(initialRoute)
+                        LaunchedEffect(pendingStartRoute) {
+                            val route = pendingStartRoute
+                            if (!route.isNullOrBlank()) {
+                                navController.navigate(route)
+                                pendingStartRoute = null
                             }
                         }
                         AppNavGraph(
@@ -95,6 +99,15 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val route = intent.getStringExtra("start_route")
+        if (!route.isNullOrBlank()) {
+            pendingStartRoute = route
         }
     }
 

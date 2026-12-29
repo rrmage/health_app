@@ -5,6 +5,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -71,5 +72,39 @@ class HealthDataDeduplicatorTest {
         assertEquals(1, result.newUricAcid.size)
         assertEquals(1, result.newIntakes.size)
         assertEquals(5, result.skippedCount)
+    }
+
+    @Test
+    fun `deduplicate filters existing weight records and keeps new ones`() {
+        val existingWeight = listOf(
+            WeightMeasurement(id = 1, weightKg = 70.0, heightCm = 175.0, timestamp = 1000L)
+        )
+        val importData = ImportData(
+            bloodPressure = emptyList(),
+            bloodSugar = emptyList(),
+            medications = emptyList(),
+            medicationOriginalIds = emptyList(),
+            uricAcid = emptyList(),
+            intakes = emptyList(),
+            weight = listOf(
+                WeightMeasurement(weightKg = 70.0, heightCm = 175.0, timestamp = 1000L), // dup
+                WeightMeasurement(weightKg = 71.0, heightCm = 175.0, timestamp = 2000L)  // new
+            )
+        )
+
+        val result = HealthDataDeduplicator.deduplicate(
+            importData = importData,
+            existingBp = emptyList(),
+            existingSugar = emptyList(),
+            existingMeds = emptyList(),
+            existingUricAcid = emptyList(),
+            existingIntakes = emptyList(),
+            existingWeight = existingWeight
+        )
+
+        assertEquals(1, result.newWeight.size)
+        assertEquals(71.0, result.newWeight.first().weightKg, 0.001)
+        assertEquals(2000L, result.newWeight.first().timestamp)
+        assertEquals(1, result.skippedCount)
     }
 }

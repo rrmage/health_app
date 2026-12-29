@@ -34,6 +34,12 @@ fun AddUricAcidScreen(
     var selectedDateTime by remember { mutableStateOf(Calendar.getInstance()) }
     var showDatePicker by remember { mutableStateOf(false) }
 
+    LaunchedEffect(uiState) {
+        if (uiState is AddUricAcidViewModel.UiState.Saved) {
+            onSaveClick()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -47,9 +53,8 @@ fun AddUricAcidScreen(
                                 note,
                                 selectedDateTime.timeInMillis
                             )
-                            onSaveClick()
                         },
-                        enabled = uricAcidLevel.isNotEmpty()
+                        enabled = uricAcidLevel.isNotEmpty() && uiState !is AddUricAcidViewModel.UiState.Saved
                     ) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
                 }
             )

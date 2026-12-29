@@ -42,6 +42,12 @@ fun AddEditMedicationScreen(
     }
 
     LaunchedEffect(uiState) {
+        if (uiState is AddEditMedicationViewModel.UiState.Saved) {
+            onSaveClick()
+        }
+    }
+
+    LaunchedEffect(uiState) {
         if (uiState is AddEditMedicationViewModel.UiState.Loaded && medicationId != null) {
             val med = (uiState as AddEditMedicationViewModel.UiState.Loaded).medication
             name = med.name; dosage = med.dosage; timesPerDay = med.timesPerDay.toString()
@@ -87,9 +93,8 @@ fun AddEditMedicationScreen(
                                 selectedDaysOfWeek.sorted().joinToString(","),
                                 courseDays.toIntOrNull() ?: 0
                             )
-                            onSaveClick()
                         },
-                        enabled = name.isNotBlank() && dosage.isNotBlank()
+                        enabled = name.isNotBlank() && dosage.isNotBlank() && uiState !is AddEditMedicationViewModel.UiState.Saved
                     ) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
                 }
             )

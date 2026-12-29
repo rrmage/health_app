@@ -1,10 +1,13 @@
 package com.healthmonitor.ui.screens
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.healthmonitor.data.repository.HealthRepository
 import com.healthmonitor.data.model.Medication
+import com.healthmonitor.worker.AlarmScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MedicationsViewModel @Inject constructor(
-    private val repository: HealthRepository
+    private val repository: HealthRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     sealed class UiState {
@@ -44,6 +48,7 @@ class MedicationsViewModel @Inject constructor(
     fun deleteMedication(medication: Medication) {
         viewModelScope.launch {
             repository.deleteMedication(medication)
+            AlarmScheduler.cancelMedicationAlarm(context, medication.id)
         }
     }
 }

@@ -49,24 +49,26 @@ class ReminderWorker(
         try {
             when (notificationType) {
                 TYPE_MEDICATION -> {
+                    val name = medicationName.ifBlank { applicationContext.getString(R.string.notification_med_fallback) }
                     sendNotification(
-                        title = "Time to take $medicationName",
-                        message = "It's time to take your medication",
+                        title = applicationContext.getString(R.string.notification_med_title, name),
+                        message = applicationContext.getString(R.string.notification_med_message),
                         soundUri = notificationSound,
-                        medicationId = medicationId
+                        medicationId = medicationId,
+                        medicationName = name
                     )
                 }
                 TYPE_BP -> {
                     sendNotification(
-                        title = "Blood Pressure Measurement",
-                        message = "It's time to measure your blood pressure",
+                        title = applicationContext.getString(R.string.notification_bp_title),
+                        message = applicationContext.getString(R.string.notification_bp_message),
                         soundUri = notificationSound
                     )
                 }
                 TYPE_SUGAR -> {
                     sendNotification(
-                        title = "Blood Sugar Measurement",
-                        message = "It's time to measure your blood sugar",
+                        title = applicationContext.getString(R.string.notification_sugar_title),
+                        message = applicationContext.getString(R.string.notification_sugar_message),
                         soundUri = notificationSound
                     )
                 }
@@ -76,7 +78,7 @@ class ReminderWorker(
                         val medNames = lowStockMeds.joinToString(", ") { it.name }
                         sendNotification(
                             title = applicationContext.getString(R.string.home_low_stock_alert),
-                            message = "Low stock: $medNames",
+                            message = applicationContext.getString(R.string.notification_low_stock_message, medNames),
                             soundUri = notificationSound
                         )
                     }
@@ -105,7 +107,13 @@ class ReminderWorker(
         }
     }
 
-    private fun sendNotification(title: String, message: String, soundUri: Uri?, medicationId: Long = 0L) {
+    private fun sendNotification(
+        title: String,
+        message: String,
+        soundUri: Uri?,
+        medicationId: Long = 0L,
+        medicationName: String = ""
+    ) {
         createNotificationChannel()
 
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
@@ -134,7 +142,7 @@ class ReminderWorker(
             val takenIntent = Intent(applicationContext, com.healthmonitor.worker.AlarmReceiver::class.java).apply {
                 action = "MEDICATION_TAKEN"
                 putExtra("medication_id", medicationId)
-                putExtra("medication_name", title.removePrefix("Time to take "))
+                putExtra("medication_name", medicationName)
                 putExtra("notification_id", notificationId)
             }
             val takenPending = PendingIntent.getBroadcast(
@@ -152,7 +160,7 @@ class ReminderWorker(
             val snoozeIntent = Intent(applicationContext, com.healthmonitor.worker.AlarmReceiver::class.java).apply {
                 action = "MEDICATION_SNOOZE"
                 putExtra("medication_id", medicationId)
-                putExtra("medication_name", title.removePrefix("Time to take "))
+                putExtra("medication_name", medicationName)
                 putExtra("notification_id", notificationId)
             }
             val snoozePending = PendingIntent.getBroadcast(
@@ -194,10 +202,10 @@ class ReminderWorker(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Health Monitor Reminders",
+                applicationContext.getString(R.string.notification_channel_general),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications for medication and health reminders"
+                description = applicationContext.getString(R.string.notification_channel_description)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 250, 250, 250)
             }

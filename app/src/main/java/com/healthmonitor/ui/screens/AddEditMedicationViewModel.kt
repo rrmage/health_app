@@ -83,6 +83,22 @@ class AddEditMedicationViewModel @Inject constructor(
             _uiState.value = UiState.Error(validation.errorMessage)
             return
         }
+        if (scheduleType == "weekly" && scheduleDaysOfWeek
+                .split(",")
+                .mapNotNull { it.trim().toIntOrNull() }
+                .none { it in 1..7 }
+        ) {
+            _uiState.value = UiState.Error("Select at least one day of the week")
+            return
+        }
+        if (scheduleType == "course" && courseDays !in 1..365) {
+            _uiState.value = UiState.Error("Course duration must be between 1 and 365 days")
+            return
+        }
+        if (reminderEnabled && reminderTimes.any { !AlarmScheduler.isValidTime(it) }) {
+            _uiState.value = UiState.Error("Reminder times must use HH:mm format")
+            return
+        }
 
         viewModelScope.launch {
             try {
@@ -103,16 +119,15 @@ class AddEditMedicationViewModel @Inject constructor(
                     scheduleDaysOfWeek = if (scheduleType == "weekly") scheduleDaysOfWeek else "",
                     courseDays = if (scheduleType == "course") courseDays else 0
                 )
-                repository.insertMedication(medication)
-
-                // Schedule alarm immediately after saving
-                if (reminderEnabled && reminderTimes.isNotEmpty()) {
-                    AlarmScheduler.scheduleMedicationAlarm(context, medication)
-                    android.util.Log.d("AddEditMedicationViewModel", "Alarm scheduled for ${medication.name}")
-                } else {
-                    AlarmScheduler.cancelMedicationAlarm(context, medication.id)
-                    android.util.Log.d("AddEditMedicationViewModel", "Alarm cancelled for ${medication.name}")
+                // Room assigns a generated id for new medications; use it for the alarm
+                // and intake records instead of the transient id = 0.
+                val savedId = repository.insertMedication(medication).let { insertedId ->
+                    if (insertedId > 0L) insertedId else id
                 }
+                val savedMedication = medication.copy(id = savedId)
+
+                // Schedule (or cancel, when reminders are disabled) alarms for the saved id.
+                AlarmScheduler.scheduleMedicationAlarm(context, savedMedication)
 
                 _uiState.value = UiState.Saved
             } catch (e: Exception) {

@@ -10,6 +10,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.healthmonitor.ui.screens.*
 
+/**
+ * Returns to [targetRoute] after a successful save. If the screen was opened directly
+ * (for example from a widget deep link), the target route is not on the back stack yet:
+ * replace the add screen with the target history screen instead of doing nothing.
+ */
+private fun NavHostController.navigateAfterSave(targetRoute: String) {
+    if (!popBackStack(targetRoute, false)) {
+        popBackStack()
+        navigate(targetRoute)
+    }
+}
+
 @Composable
 fun AppNavGraph(
     navController: NavHostController
@@ -53,7 +65,7 @@ fun AppNavGraph(
         composable("add_blood_pressure") {
             val viewModel: AddBloodPressureViewModel = hiltViewModel()
             AddBloodPressureScreen(
-                onSaveClick = { navController.popBackStack("blood_pressure", false) },
+                onSaveClick = { navController.navigateAfterSave("blood_pressure") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )
@@ -71,7 +83,7 @@ fun AppNavGraph(
         composable("add_weight") {
             val viewModel: AddWeightViewModel = hiltViewModel()
             AddWeightScreen(
-                onSaveClick = { navController.popBackStack("weight", false) },
+                onSaveClick = { navController.navigateAfterSave("weight") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )
@@ -89,7 +101,7 @@ fun AppNavGraph(
         composable("add_blood_sugar") {
             val viewModel: AddBloodSugarViewModel = hiltViewModel()
             AddBloodSugarScreen(
-                onSaveClick = { navController.popBackStack("blood_sugar", false) },
+                onSaveClick = { navController.navigateAfterSave("blood_sugar") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )
@@ -109,7 +121,7 @@ fun AppNavGraph(
             val viewModel: AddEditMedicationViewModel = hiltViewModel()
             AddEditMedicationScreen(
                 medicationId = null,
-                onSaveClick = { navController.popBackStack("medications", false) },
+                onSaveClick = { navController.navigateAfterSave("medications") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )
@@ -123,7 +135,7 @@ fun AppNavGraph(
             val viewModel: AddEditMedicationViewModel = hiltViewModel()
             AddEditMedicationScreen(
                 medicationId = medicationId,
-                onSaveClick = { navController.popBackStack("medications", false) },
+                onSaveClick = { navController.navigateAfterSave("medications") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )
@@ -158,7 +170,7 @@ fun AppNavGraph(
         composable("add_uric_acid") {
             val viewModel: AddUricAcidViewModel = hiltViewModel()
             AddUricAcidScreen(
-                onSaveClick = { navController.popBackStack("uric_acid", false) },
+                onSaveClick = { navController.navigateAfterSave("uric_acid") },
                 onBackClick = { navController.popBackStack() },
                 viewModel = viewModel
             )

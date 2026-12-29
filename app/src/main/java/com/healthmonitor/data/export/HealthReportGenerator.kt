@@ -7,6 +7,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import java.io.File
 import java.io.FileOutputStream
 import java.io.Writer
@@ -64,7 +65,8 @@ object HealthReportGenerator {
         bloodSugar: List<BloodSugarMeasurement>,
         uricAcid: List<UricAcidMeasurement>,
         medications: List<Medication>,
-        writer: Writer
+        writer: Writer,
+        weight: List<WeightMeasurement> = emptyList()
     ) {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
         writer.appendLine("Category,DateTime,Value1,Value2,Value3,Note")
@@ -80,6 +82,10 @@ object HealthReportGenerator {
         uricAcid.sortedByDescending { it.timestamp }.forEach { ua ->
             val dt = dateFormat.format(Date(ua.timestamp))
             writer.appendLine("UricAcid,$dt,${ua.uricAcidLevel},,,${escapeCsv(ua.note)}")
+        }
+        weight.sortedByDescending { it.timestamp }.forEach { w ->
+            val dt = dateFormat.format(Date(w.timestamp))
+            writer.appendLine("Weight,$dt,${w.weightKg},${w.heightCm},,${escapeCsv(w.note)}")
         }
         medications.forEach { med ->
             writer.appendLine("Medication,,${escapeCsv(med.name)},${escapeCsv(med.dosage)},${med.timesPerDay}/day,stock=${med.stockQuantity}")
@@ -100,7 +106,8 @@ object HealthReportGenerator {
         bloodSugar: List<BloodSugarMeasurement>,
         uricAcid: List<UricAcidMeasurement>,
         medications: List<Medication>,
-        outputFile: File
+        outputFile: File,
+        weight: List<WeightMeasurement> = emptyList()
     ) {
         val density = context.resources.displayMetrics.density
         val pageWidth = (595.0f * density).toInt()
@@ -255,6 +262,35 @@ object HealthReportGenerator {
                 drawText(canvas, context.getString(R.string.pdf_med_reading, med.name, med.dosage, med.timesPerDay), 40f * density, yPos, paint)
                 drawText(canvas, context.getString(R.string.pdf_med_stock, med.stockQuantity, med.minStockThreshold, med.purchaseIntervalDays), 60f * density, yPos, paint)
                 yPos += 28f * density
+                if (yPos > pageHeight - 60f * density) {
+                    document.finishPage(page)
+                    page = newPage()
+                    canvas = page.canvas
+                    yPos = 40f * density
+                }
+            }
+        }
+
+        yPos += 15f * density
+        if (yPos > pageHeight - 90f * density) {
+            document.finishPage(page)
+            page = newPage()
+            canvas = page.canvas
+            yPos = 40f * density
+        }
+
+        drawText(canvas, context.getString(R.string.pdf_weight_section), 40f * density, yPos, sectionPaint)
+        yPos += 20f * density
+
+        if (weight.isEmpty()) {
+            drawText(canvas, context.getString(R.string.pdf_no_data), 40f * density, yPos, paint)
+            yPos += 20f * density
+        } else {
+            weight.reversed().take(20).forEach { w ->
+                val dt = dateFormat.format(Date(w.timestamp))
+                val bmi = if (w.bmi > 0.0) String.format(Locale.US, "%.1f", w.bmi) else "-"
+                drawText(canvas, context.getString(R.string.pdf_weight_reading, dt, w.weightKg, bmi), 40f * density, yPos, paint)
+                yPos += 16f * density
                 if (yPos > pageHeight - 60f * density) {
                     document.finishPage(page)
                     page = newPage()

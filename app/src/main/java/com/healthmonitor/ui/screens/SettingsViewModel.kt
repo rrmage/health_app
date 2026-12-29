@@ -147,19 +147,27 @@ class SettingsViewModel @Inject constructor(
                     repository.insertSettings(settings)
                 }
 
-                // Reschedule BP and Sugar alarms
-                AlarmScheduler.cancelBloodPressureAlarm(context)
-                AlarmScheduler.cancelBloodSugarAlarm(context)
+                // Reschedule BP and Sugar alarms with a distinct alarm id per time slot
+                AlarmScheduler.cancelBloodPressureAlarms(context)
+                AlarmScheduler.cancelBloodSugarAlarms(context)
 
                 if (bpReminderEnabled) {
-                    bpReminderTimes.forEach { time ->
-                        AlarmScheduler.scheduleBloodPressureAlarm(context, time)
+                    bpReminderTimes.take(AlarmScheduler.MAX_DAILY_REMINDERS).forEachIndexed { index, time ->
+                        AlarmScheduler.scheduleBloodPressureAlarm(
+                            context,
+                            time,
+                            AlarmScheduler.BP_ALARM_BASE_ID + index
+                        )
                     }
                 }
 
                 if (sugarReminderEnabled) {
-                    sugarReminderTimes.forEach { time ->
-                        AlarmScheduler.scheduleBloodSugarAlarm(context, time)
+                    sugarReminderTimes.take(AlarmScheduler.MAX_DAILY_REMINDERS).forEachIndexed { index, time ->
+                        AlarmScheduler.scheduleBloodSugarAlarm(
+                            context,
+                            time,
+                            AlarmScheduler.SUGAR_ALARM_BASE_ID + index
+                        )
                     }
                 }
 

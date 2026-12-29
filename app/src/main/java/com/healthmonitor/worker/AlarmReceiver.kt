@@ -59,7 +59,8 @@ class AlarmReceiver : BroadcastReceiver() {
             }
             "MEDICATION_SNOOZE" -> {
                 val medicationId = intent.getLongExtra("medication_id", 0)
-                val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
+                val medicationName = intent.getStringExtra("medication_name")
+                    ?: context.getString(R.string.notification_med_fallback)
                 val notificationId = intent.getIntExtra("notification_id", 2001)
                 NotificationManagerCompat.from(context).cancel(notificationId)
                 // schedule one-time reminder after 15 min via WorkManager
@@ -75,15 +76,18 @@ class AlarmReceiver : BroadcastReceiver() {
                 androidx.work.WorkManager.getInstance(context).enqueue(req)
             }
             "MEDICATION_ALARM" -> {
-                val medicationName = intent.getStringExtra("medication_name") ?: "Medication"
+                val medicationName = intent.getStringExtra("medication_name")
+                    ?: context.getString(R.string.notification_med_fallback)
                 val dosage = intent.getStringExtra("dosage") ?: ""
                 val medicationId = intent.getLongExtra("medication_id", 0)
 
+                sendMedicationNotification(context, medicationId, medicationName, dosage)
+
                 val pendingResult = goAsync()
-                // Create intake record
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
-                        val intakeDao = AppDatabase.getDatabase(context).medicationIntakeDao()
+                        val db = AppDatabase.getDatabase(context)
+                        val intakeDao = db.medicationIntakeDao()
                         val intake = MedicationIntake(
                             medicationId = medicationId,
                             medicationName = medicationName,
@@ -93,20 +97,34 @@ class AlarmReceiver : BroadcastReceiver() {
                             isTaken = false
                         )
                         intakeDao.insert(intake)
+
+                        // Schedule the next occurrence for this medication.
+                        val medication = db.medicationDao().getMedicationById(medicationId)
+                        if (medication != null) {
+                            AlarmScheduler.scheduleMedicationAlarm(context, medication)
+                        }
                     } catch (e: Exception) {
-                        android.util.Log.e("AlarmReceiver", "Failed to create intake record: ${e.message}")
+                        android.util.Log.e("AlarmReceiver", "Failed to process medication alarm: ${e.message}")
                     } finally {
                         pendingResult.finish()
                     }
                 }
-
-                sendMedicationNotification(context, medicationId, medicationName, dosage)
             }
             "BP_ALARM" -> {
                 sendBloodPressureNotification(context)
+                val time = intent.getStringExtra("time")
+                if (!time.isNullOrBlank()) {
+                    val alarmId = intent.getIntExtra("alarm_id", AlarmScheduler.BP_ALARM_BASE_ID)
+                    AlarmScheduler.scheduleBloodPressureAlarm(context, time, alarmId)
+                }
             }
             "SUGAR_ALARM" -> {
                 sendBloodSugarNotification(context)
+                val time = intent.getStringExtra("time")
+                if (!time.isNullOrBlank()) {
+                    val alarmId = intent.getIntExtra("alarm_id", AlarmScheduler.SUGAR_ALARM_BASE_ID)
+                    AlarmScheduler.scheduleBloodSugarAlarm(context, time, alarmId)
+                }
             }
             "LOW_STOCK_CHECK" -> {
                 sendLowStockNotification(context)
@@ -115,10 +133,19 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 
     private fun sendMedicationNotification(context: Context, medicationId: Long, name: String, dosage: String) {
-        createNotificationChannel(context, MEDICATION_CHANNEL_ID, "Medication Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
+        createNotificationChannel(
+            context,
+            MEDICATION_CHANNEL_ID,
+            context.getString(R.string.notification_channel_medication),
+            NotificationManagerCompat.IMPORTANCE_HIGH
+        )
 
-        val title = "Time to take $name"
-        val message = if (dosage.isNotEmpty()) "Take: $dosage" else "It's time to take your medication"
+        val title = context.getString(R.string.notification_med_title, name)
+        val message = if (dosage.isNotEmpty()) {
+            context.getString(R.string.notification_med_message_dosage, dosage)
+        } else {
+            context.getString(R.string.notification_med_message)
+        }
         val notificationId = if (medicationId > 0) 2001 + medicationId.toInt() else 2001
 
         sendNotification(
@@ -133,31 +160,46 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 
     private fun sendBloodPressureNotification(context: Context) {
-        createNotificationChannel(context, BP_CHANNEL_ID, "Blood Pressure Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
+        createNotificationChannel(
+            context,
+            BP_CHANNEL_ID,
+            context.getString(R.string.notification_channel_bp),
+            NotificationManagerCompat.IMPORTANCE_HIGH
+        )
 
         sendNotification(
             context,
             BP_CHANNEL_ID,
-            "Blood Pressure Measurement",
-            "It's time to measure your blood pressure",
+            context.getString(R.string.notification_bp_title),
+            context.getString(R.string.notification_bp_message),
             2002
         )
     }
 
     private fun sendBloodSugarNotification(context: Context) {
-        createNotificationChannel(context, SUGAR_CHANNEL_ID, "Blood Sugar Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
+        createNotificationChannel(
+            context,
+            SUGAR_CHANNEL_ID,
+            context.getString(R.string.notification_channel_sugar),
+            NotificationManagerCompat.IMPORTANCE_HIGH
+        )
 
         sendNotification(
             context,
             SUGAR_CHANNEL_ID,
-            "Blood Sugar Measurement",
-            "It's time to measure your blood sugar",
+            context.getString(R.string.notification_sugar_title),
+            context.getString(R.string.notification_sugar_message),
             2003
         )
     }
 
     private fun sendLowStockNotification(context: Context) {
-        createNotificationChannel(context, MEDICATION_CHANNEL_ID, "Medication Reminders", NotificationManagerCompat.IMPORTANCE_HIGH)
+        createNotificationChannel(
+            context,
+            MEDICATION_CHANNEL_ID,
+            context.getString(R.string.notification_channel_medication),
+            NotificationManagerCompat.IMPORTANCE_HIGH
+        )
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -171,8 +213,8 @@ class AlarmReceiver : BroadcastReceiver() {
                     sendNotification(
                         context,
                         MEDICATION_CHANNEL_ID,
-                        "Low Stock Alert",
-                        "Low stock: $medNames",
+                        context.getString(R.string.notification_low_stock_title),
+                        context.getString(R.string.notification_low_stock_message, medNames),
                         2005
                     )
                 }
@@ -268,7 +310,7 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun createNotificationChannel(context: Context, channelId: String, channelName: String, importance: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = android.app.NotificationChannel(channelId, channelName, importance).apply {
-                description = "Reminders for health monitoring"
+                description = context.getString(R.string.notification_channel_description)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 500, 250, 500, 250, 500)
             }

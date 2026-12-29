@@ -1,34 +1,224 @@
-# Health Monitor - Android Application
+# Health Monitor 🩺
 
-Health tracking app for blood pressure, blood sugar, uric acid monitoring, and medication management.
+**Health Monitor** — Android-приложение для ведения дневника здоровья: артериальное давление, уровень сахара в крови, мочевая кислота, вес и ИМТ, а также учёт лекарств с расписанием приёма, остатками и напоминаниями.
 
-## Features
-- Blood pressure, blood sugar, and uric acid tracking with history and date-range search
-- Medication management with stock tracking and intake history
-- Low stock, purchase, and scheduled measurement reminders
-- Multi-language support (English, Russian, Ukrainian, Korean, Chinese) and theme customization
-- XML data export and import with validation
+Приложение полностью работает офлайн: все данные хранятся локально в базе Room, не отправляются на серверы и могут быть выгружены в XML, CSV или PDF.
 
-## Requirements
-- **JDK 17** (`sourceCompatibility = JavaVersion.VERSION_17`)
-- **Android SDK**: `compileSdk = 36` (`compileSdkMinor = 1`), `buildToolsVersion = "36.1.0"`, `targetSdk = 34`, `minSdk = 26`
-- Set `sdk.dir` in `local.properties` (e.g. `sdk.dir=D\:\\AndroidSdk`)
+---
 
-## Build & Run (Android)
-```bash
-.\gradlew.bat assembleDebug
-.\gradlew.bat testDebugUnitTest
+## ✨ Возможности
+
+### 📊 Показатели здоровья
+- **Артериальное давление** — систолическое, диастолическое, пульс, заметки, быстрые шаблоны значений, история с фильтром по дате и графиком.
+- **Сахар в крови** — уровень в ммоль/л, тип замера (`fasting`, `before_meal`, `after_meal`, `random`), хлебные единицы, заметки о еде и лекарствах, история и график.
+- **Мочевая кислота** — значения, заметки, история и график.
+- **Вес и ИМТ** — вес, рост, автоматический расчёт ИМТ, целевой диапазон по ИМТ на графике, история измерений.
+- **Главный экран** — сетка быстрых плиток 2×2 с последними показателями, индикаторами нормы и переходом к нужному разделу.
+- **Экран «Сегодня»** — сводка приёмов лекарств и запланированных измерений на текущий день.
+
+### 💊 Лекарства и напоминания
+- Учёт лекарств: название, дозировка, количество приёмов в день, остаток на складе, минимальный порог, дата покупки и интервал пополнения.
+- Гибкие расписания приёма: **ежедневно**, **по дням недели**, **через день**, **курсом** с заданной длительностью.
+- История приёмов с отметками о выполнении.
+- Уведомления о приёмах с действиями **«Принял»** и **«Отложить»**.
+- Напоминания о низком остатке и необходимости покупки.
+- Напоминания об измерении давления и сахара с несколькими временами в день.
+- Восстановление всех будильников после перезагрузки устройства, смены времени или часового пояса (`BootReceiver`).
+- Уникальные ID будильников для каждого лекарства, слота приёма и времени измерения; fallback на неточные будильники при отсутствии разрешения на точные.
+
+### 🔄 Экспорт, импорт и отчёты
+- **Полный экспорт/импорт XML** всех данных: давление, сахар, лекарства, приёмы, мочевая кислота, вес, расписания лекарств.
+- Валидация импортируемых значений, нормализация дней недели, поддержка старых файлов без новых полей.
+- **Дедупликация** записей при импорте — существующие данные не дублируются.
+- **CSV-отчёт** для таблиц и врача.
+- **PDF-отчёт** с разделами по давлению, сахару, мочевой кислоте, лекарствам и весу/ИМТ; отправка через `FileProvider`.
+- **Ежедневный автобэкап XML** через WorkManager и Storage Access Framework (SAF) с ротацией последних 7 копий.
+
+### ❤️ Health Connect
+- Экспорт и импорт измерений давления, сахара и веса через **Health Connect**.
+- Запрос разрешений чтения/записи через `PermissionController`.
+- Rationale-экран (`HealthConnectRationaleActivity`) для Android 13 и Android 14+.
+- Импорт из Health Connect проходит через дедупликацию.
+- Примечание: Health Connect не хранит пульс в записи давления и не сохраняет пользовательские заметки — при импорте эти поля будут пустыми/нулевыми.
+
+### 🔐 Безопасность и приватность
+- Блокировка входа по **PIN-коду** (4 цифры) с автоблокировкой при уходе в фон.
+- Хранение PIN через **PBKDF2-HMAC-SHA256** (120 000 итераций, случайная соль) и сравнение за постоянное время; прозрачная миграция старых SHA-256 хешей.
+- Разблокировка по **биометрии** (`BiometricPrompt`, Android 9+).
+- Исключение локальной БД и security/backup-настроек из облачного бэкапа и переноса между устройствами (`backup_rules.xml`, `data_extraction_rules.xml`).
+- Нет сетевых запросов и облачной синхронизации — данные остаются на устройстве.
+
+### 🎨 Интерфейс и локализация
+- Material 3 / Jetpack Compose, палитра Teal / Slate, динамические цвета на Android 12+.
+- Светлая, тёмная или системная тема, выбор фонового градиента.
+- Локализация на **5 языках**: English, Русский, Українська, 한국어, 中文.
+- Выбор звука уведомлений.
+- **Виджет на рабочий стол**: последние давление, сахар и вес, быстрые кнопки добавления замера с deep-link в приложение (работает и на холодном, и на тёплом старте).
+
+---
+
+## 🛠 Технологический стек
+
+| Слой | Технологии |
+|------|------------|
+| Язык | Kotlin 1.9.20 |
+| UI | Jetpack Compose, Material 3, Navigation Compose |
+| Архитектура | MVVM, StateFlow, Hilt DI |
+| Хранилище | Room 2.6.1 (SQLite), миграции до v13 |
+| Фон | WorkManager 2.9, AlarmManager, BroadcastReceiver |
+| Health Connect | `androidx.health.connect:connect-client:1.1.0-alpha07` |
+| Криптография | PBKDF2-HMAC-SHA256 (`javax.crypto`) |
+| XML | KXmlSerializer / KXmlParser (`kxml2`) |
+| Тесты | JUnit 4, Mockito-Kotlin, kotlinx-coroutines-test |
+| Сборка | Android Gradle Plugin 8.13.2, KSP |
+
+**Параметры сборки:** `minSdk = 26`, `targetSdk = 34`, `compileSdk = 36`, JDK 17.
+
+---
+
+## 🏗 Архитектура и структура проекта
+
+```
+app/src/main/java/com/healthmonitor/
+├── HealthMonitorApp.kt          # Application, инициализация WorkManager
+├── MainActivity.kt              # Точка входа, тема, PIN-блокировка, deep-link
+├── HealthConnectRationaleActivity.kt
+├── data/
+│   ├── model/                   # Room-сущности: BP, сахар, мочевая кислота, вес, лекарства, приёмы, настройки
+│   ├── local/                   # AppDatabase, DAO, миграции
+│   ├── repository/              # HealthRepository / DefaultHealthRepository
+│   ├── export/                  # XML-экспорт/импорт, дедупликация, CSV/PDF-отчёты
+│   └── healthconnect/           # HealthConnectManager: маппинг, чтение/запись
+├── di/                          # Hilt-модули (Room, репозиторий)
+├── security/                    # AppLockPreferences (PIN, биометрия)
+├── worker/                      # AlarmScheduler, AlarmReceiver, BootReceiver, ReminderWorker, AutoBackupWorker
+├── widget/                      # HealthSummaryWidgetProvider
+├── ui/
+│   ├── navigation/              # AppNavGraph
+│   ├── screens/                 # Экраны и ViewModel для всех разделов
+│   ├── theme/                   # Цвета, типографика, темы, фоны
+│   └── utils/                   # Валидаторы
+└── res/
+    ├── values/                  # Строки EN
+    ├── values-ru|uk|ko|zh/      # Локализации
+    └── xml/                     # Backup rules, FileProvider, виджет
 ```
 
-### Emulator Tip (Windows / Intel Iris Xe)
-If the Android emulator hangs on a black screen or splash screen with the default `gfxstream` backend, start it with ANGLE/auto fallback or restart it cleanly:
-```bash
-emulator -avd <avd_name> -gpu angle_indirect -no-snapshot-load
+Поток данных: `Compose Screen → ViewModel (StateFlow) → HealthRepository → Room DAO`; уведомления и фоновые задачи работают через `AlarmScheduler` / `WorkManager`, а экспорт/импорт — через `HealthDataExporter`, `HealthDataImporter`, `HealthDataDeduplicator` и `HealthReportGenerator`.
+
+---
+
+## 🚀 Сборка и запуск
+
+### Требования
+- **JDK 17**
+- **Android SDK** с `compileSdk = 36` и `buildToolsVersion = "36.1.0"`
+- Укажите путь к SDK в `local.properties`:
+  ```properties
+  sdk.dir=D\:\\AndroidSdk
+  ```
+
+### Команды (Windows PowerShell)
+
+```powershell
+# Сборка debug APK
+.\gradlew.bat :app:assembleDebug
+
+# Запуск unit-тестов
+.\gradlew.bat :app:testDebugUnitTest --rerun --console=plain
+
+# Установка на подключённое устройство/эмулятор
+.\gradlew.bat :app:installDebug
 ```
 
-## Web Prototype (Optional)
-The repository root also contains a Vite + React web prototype (`package.json`):
+Для macOS/Linux используйте `./gradlew` вместо `.\gradlew.bat`.
+
+### Запуск на эмуляторе
+```powershell
+adb devices
+adb shell am start -n "com.healthmonitor/.MainActivity"
+```
+
+Deep-link на конкретный экран (используется виджетом):
+```powershell
+adb shell am start -n "com.healthmonitor/.MainActivity" --es start_route add_blood_sugar
+```
+
+### Совет для эмулятора (Windows / Intel Iris Xe)
+Если эмулятор зависает на чёрном экране или splash с backend `gfxstream`, запустите его с программной отрисовкой:
+```powershell
+emulator -avd <avd_name> -gpu swiftshader_indirect -no-snapshot-load
+```
+
+Подробные заметки по окружению и отладке — в [RUNBOOK.md](RUNBOOK.md).
+
+---
+
+## ✅ Тестирование
+
+В проекте **89 JUnit-тестов** в 12 наборах:
+
+| Набор | Что проверяет |
+|-------|---------------|
+| `DefaultHealthRepositoryTest` | CRUD и выборки репозитория |
+| `MedicationScheduleAndWeightTest` | расписания лекарств, расчёт ИМТ, уникальность ID будильников, расчёт следующего времени, валидация `HH:mm` |
+| `HealthConnectManagerTest` | разрешения, маппинг записей BP/сахара/веса, чтение, запись, фильтрация |
+| `HealthDataImporterTest` | импорт XML, вес, расписания, старые файлы, валидация |
+| `HealthDataExporterTest` | экспорт XML и roundtrip |
+| `HealthDataDeduplicatorTest` | дедупликация всех типов записей, включая вес |
+| `HealthReportGeneratorTest` | CSV/PDF-отчёты, включая вес |
+| `AddViewModelsValidationTest`, `ValidatorTest` | валидация ввода |
+| `AddScreenViewModelStateTest` | состояния `Idle/Saved/Error`, сохранение, удаление лекарства |
+| `SettingsViewModelTest`, `HomeViewModelTest` | настройки и главный экран |
+
+Запуск:
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --rerun --console=plain
+```
+
+---
+
+## 📱 Разрешения приложения
+
+| Разрешение | Назначение |
+|------------|------------|
+| `POST_NOTIFICATIONS` | напоминания о лекарствах и измерениях (Android 13+) |
+| `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM` | точные будильники напоминаний |
+| `RECEIVE_BOOT_COMPLETED` | восстановление расписаний после перезагрузки |
+| `VIBRATE`, `WAKE_LOCK` | вибрация и пробуждение для уведомлений |
+| `USE_BIOMETRIC` | разблокировка по отпечатку/лицу |
+| `health.READ/WRITE_BLOOD_PRESSURE` | Health Connect: давление |
+| `health.READ/WRITE_BLOOD_GLUCOSE` | Health Connect: сахар |
+| `health.READ/WRITE_WEIGHT` | Health Connect: вес |
+
+---
+
+## 🌐 Веб-прототип (опционально)
+
+В корне репозитория находится экспериментальный прототип на Vite + React:
+
 ```bash
 npm install
 npm run dev
 ```
+
+Он не является основной версией приложения; основной продукт — Android-приложение в каталоге `app/`.
+
+---
+
+## 🗺 План развития
+
+Актуальный backlog и статус выполнения ведутся в [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md). Основные направления:
+
+- Новые метрики: температура тела, SpO₂, холестерин.
+- Аналитика: недельный/месячный дайджест, тренды «эта неделя vs прошлая», предупреждения об аномалиях.
+- Приверженность терапии: процент выполненных приёмов за 7/30 дней, быстрое пополнение запаса, причины пропусков.
+- UX: быстрый `+` на плитках главного экрана, единый `EmptyState`, статус последнего автобэкапа, тёмная тема для виджета.
+- Миграции API: обновление Kotlin/Compose BOM, `PullToRefreshBox`, `AppCompatDelegate.setApplicationLocales`.
+- Расширение тестов: `AppLockPreferences`, `AutoBackupPreferences`, миграции Room.
+
+---
+
+## ⚠️ Дисклеймер
+
+Health Monitor предназначен для личного учёта показателей и напоминаний. Приложение не является медицинским изделием и не заменяет консультацию врача; не используйте его для постановки диагноза или коррекции лечения без специалиста.

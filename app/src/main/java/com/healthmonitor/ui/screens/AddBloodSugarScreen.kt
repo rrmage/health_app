@@ -47,6 +47,13 @@ fun AddBloodSugarScreen(
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
+    LaunchedEffect(uiState) {
+        if (uiState is AddBloodSugarViewModel.UiState.Saved) {
+            com.healthmonitor.widget.HealthSummaryWidgetProvider.refreshAll(context)
+            onSaveClick()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -64,10 +71,8 @@ fun AddBloodSugarScreen(
                                 breadUnits.toDoubleOrNull() ?: 0.0,
                                 selectedDateTime.timeInMillis
                             )
-                            com.healthmonitor.widget.HealthSummaryWidgetProvider.refreshAll(context)
-                            onSaveClick()
                         },
-                        enabled = glucoseLevel.isNotEmpty()
+                        enabled = glucoseLevel.isNotEmpty() && uiState !is AddBloodSugarViewModel.UiState.Saved
                     ) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
                 }
             )

@@ -105,7 +105,7 @@ fun AddWeightScreen(
             }
             Button(
                 onClick = { viewModel.saveWeight(parsedWeight, parsedHeight, note) },
-                enabled = parsedWeight != null,
+                enabled = parsedWeight != null && uiState !is AddWeightViewModel.UiState.Saved,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.common_save))

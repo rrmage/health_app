@@ -5,6 +5,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import org.kxml2.io.KXmlSerializer
 import java.io.Writer
 import java.text.SimpleDateFormat
@@ -18,7 +19,8 @@ class HealthDataExporter {
         medications: List<Medication>,
         uricAcid: List<UricAcidMeasurement>,
         intakes: List<MedicationIntake>,
-        writer: Writer
+        writer: Writer,
+        weight: List<WeightMeasurement> = emptyList()
     ) {
         val xml = KXmlSerializer()
         xml.setOutput(writer)
@@ -70,6 +72,9 @@ class HealthDataExporter {
             xml.startTag(null, "PurchaseIntervalDays").text(med.purchaseIntervalDays.toString()).endTag(null, "PurchaseIntervalDays")
             xml.startTag(null, "ReminderEnabled").text(med.reminderEnabled.toString()).endTag(null, "ReminderEnabled")
             xml.startTag(null, "ReminderTimes").text(med.reminderTimes.joinToString("|")).endTag(null, "ReminderTimes")
+            xml.startTag(null, "ScheduleType").text(med.scheduleType).endTag(null, "ScheduleType")
+            xml.startTag(null, "ScheduleDaysOfWeek").text(med.scheduleDaysOfWeek).endTag(null, "ScheduleDaysOfWeek")
+            xml.startTag(null, "CourseDays").text(med.courseDays.toString()).endTag(null, "CourseDays")
             xml.endTag(null, "Medication")
         }
         xml.endTag(null, "Medications")
@@ -99,6 +104,18 @@ class HealthDataExporter {
             xml.endTag(null, "Intake")
         }
         xml.endTag(null, "MedicationIntakes")
+
+        // Weight / BMI
+        xml.startTag(null, "WeightMeasurements")
+        weight.forEach { w ->
+            xml.startTag(null, "Measurement")
+            xml.startTag(null, "WeightKg").text(w.weightKg.toString()).endTag(null, "WeightKg")
+            xml.startTag(null, "HeightCm").text(w.heightCm.toString()).endTag(null, "HeightCm")
+            xml.startTag(null, "Timestamp").text(w.timestamp.toString()).endTag(null, "Timestamp")
+            xml.startTag(null, "Note").text(w.note).endTag(null, "Note")
+            xml.endTag(null, "Measurement")
+        }
+        xml.endTag(null, "WeightMeasurements")
 
         xml.endTag(null, "HealthData")
         xml.endDocument()

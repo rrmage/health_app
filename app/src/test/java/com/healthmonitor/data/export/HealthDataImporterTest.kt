@@ -94,6 +94,10 @@ class HealthDataImporterTest {
         assertEquals(1, result.medications.size)
         assertEquals("Aspirin", result.medications[0].name)
         assertEquals(1L, result.medicationOriginalIds[0])
+        // Older exports without schedule fields fall back to daily defaults.
+        assertEquals("daily", result.medications[0].scheduleType)
+        assertEquals("", result.medications[0].scheduleDaysOfWeek)
+        assertEquals(0, result.medications[0].courseDays)
 
         assertEquals(1, result.uricAcid.size)
         assertEquals(5.0, result.uricAcid[0].uricAcidLevel, 0.001)
@@ -101,6 +105,89 @@ class HealthDataImporterTest {
         assertEquals(1, result.intakes.size)
         assertEquals("Aspirin", result.intakes[0].medicationName)
         assertEquals(false, result.intakes[0].isTaken)
+        assertTrue(result.weight.isEmpty())
+    }
+
+    @Test
+    fun `import parses weight measurements and medication schedule fields`() {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <HealthData version="1.1">
+                <Medications>
+                    <Medication>
+                        <Id>1</Id>
+                        <Name>WeeklyMed</Name>
+                        <Dosage>5mg</Dosage>
+                        <TimesPerDay>1</TimesPerDay>
+                        <StockQuantity>10</StockQuantity>
+                        <MinStockThreshold>2</MinStockThreshold>
+                        <LastPurchaseDate>1000</LastPurchaseDate>
+                        <PurchaseIntervalDays>30</PurchaseIntervalDays>
+                        <ReminderEnabled>true</ReminderEnabled>
+                        <ReminderTimes>08:00</ReminderTimes>
+                        <ScheduleType>weekly</ScheduleType>
+                        <ScheduleDaysOfWeek>6,2,2,9</ScheduleDaysOfWeek>
+                        <CourseDays>14</CourseDays>
+                    </Medication>
+                    <Medication>
+                        <Id>2</Id>
+                        <Name>CourseMed</Name>
+                        <Dosage>10mg</Dosage>
+                        <TimesPerDay>2</TimesPerDay>
+                        <StockQuantity>20</StockQuantity>
+                        <MinStockThreshold>5</MinStockThreshold>
+                        <LastPurchaseDate>2000</LastPurchaseDate>
+                        <PurchaseIntervalDays>30</PurchaseIntervalDays>
+                        <ReminderEnabled>true</ReminderEnabled>
+                        <ReminderTimes>08:00|20:00</ReminderTimes>
+                        <ScheduleType>course</ScheduleType>
+                        <ScheduleDaysOfWeek>1,2</ScheduleDaysOfWeek>
+                        <CourseDays>14</CourseDays>
+                    </Medication>
+                    <Medication>
+                        <Id>3</Id>
+                        <Name>UnknownMed</Name>
+                        <Dosage>1mg</Dosage>
+                        <TimesPerDay>1</TimesPerDay>
+                        <StockQuantity>5</StockQuantity>
+                        <MinStockThreshold>1</MinStockThreshold>
+                        <LastPurchaseDate>3000</LastPurchaseDate>
+                        <PurchaseIntervalDays>30</PurchaseIntervalDays>
+                        <ReminderEnabled>false</ReminderEnabled>
+                        <ReminderTimes></ReminderTimes>
+                        <ScheduleType>hourly</ScheduleType>
+                        <ScheduleDaysOfWeek></ScheduleDaysOfWeek>
+                        <CourseDays>-5</CourseDays>
+                    </Medication>
+                </Medications>
+                <WeightMeasurements>
+                    <Measurement>
+                        <WeightKg>82.5</WeightKg>
+                        <HeightCm>180.0</HeightCm>
+                        <Timestamp>1705312800000</Timestamp>
+                        <Note>Morning</Note>
+                    </Measurement>
+                </WeightMeasurements>
+            </HealthData>
+        """.trimIndent()
+
+        val result = HealthDataImporter().import(StringReader(xml))
+
+        assertEquals(3, result.medications.size)
+        assertEquals("weekly", result.medications[0].scheduleType)
+        assertEquals("2,6", result.medications[0].scheduleDaysOfWeek)
+        assertEquals(0, result.medications[0].courseDays)
+        assertEquals("course", result.medications[1].scheduleType)
+        assertEquals("", result.medications[1].scheduleDaysOfWeek)
+        assertEquals(14, result.medications[1].courseDays)
+        assertEquals("daily", result.medications[2].scheduleType)
+        assertEquals(0, result.medications[2].courseDays)
+
+        assertEquals(1, result.weight.size)
+        assertEquals(82.5, result.weight[0].weightKg, 0.001)
+        assertEquals(180.0, result.weight[0].heightCm, 0.001)
+        assertEquals(1705312800000L, result.weight[0].timestamp)
+        assertEquals("Morning", result.weight[0].note)
     }
 
     @Test
@@ -139,7 +226,19 @@ class HealthDataImporterTest {
             com.healthmonitor.data.model.Medication(
                 id = 42L, name = "TestMed", dosage = "10mg", timesPerDay = 1,
                 stockQuantity = 30, minStockThreshold = 5, lastPurchaseDate = 3000L,
-                purchaseIntervalDays = 30, reminderEnabled = true, reminderTimes = listOf("08:00")
+                purchaseIntervalDays = 30, reminderEnabled = true, reminderTimes = listOf("08:00"),
+                scheduleType = "weekly", scheduleDaysOfWeek = "2,4"
+            ),
+            com.healthmonitor.data.model.Medication(
+                id = 43L, name = "CourseMed", dosage = "5mg", timesPerDay = 2,
+                stockQuantity = 10, minStockThreshold = 2, lastPurchaseDate = 3500L,
+                purchaseIntervalDays = 14, reminderEnabled = true, reminderTimes = listOf("08:00", "20:00"),
+                scheduleType = "course", courseDays = 14
+            )
+        )
+        val weight = listOf(
+            com.healthmonitor.data.model.WeightMeasurement(
+                weightKg = 72.5, heightCm = 178.0, timestamp = 6000L, note = "Check"
             )
         )
         val uric = listOf(
@@ -154,15 +253,25 @@ class HealthDataImporterTest {
             )
         )
 
-        exporter.export(bp, sugar, meds, uric, intakes, writer)
+        exporter.export(bp, sugar, meds, uric, intakes, writer, weight)
 
         val importer = HealthDataImporter()
         val imported = importer.import(StringReader(writer.toString()))
 
-        assertEquals(1, imported.medications.size)
+        assertEquals(2, imported.medications.size)
         assertEquals(42L, imported.medicationOriginalIds[0])
         assertEquals("TestMed", imported.medications[0].name)
+        assertEquals("weekly", imported.medications[0].scheduleType)
+        assertEquals("2,4", imported.medications[0].scheduleDaysOfWeek)
+        assertEquals("course", imported.medications[1].scheduleType)
+        assertEquals(14, imported.medications[1].courseDays)
         assertEquals(1, imported.intakes.size)
         assertEquals(42L, imported.intakes[0].medicationId)
+
+        assertEquals(1, imported.weight.size)
+        assertEquals(72.5, imported.weight[0].weightKg, 0.001)
+        assertEquals(178.0, imported.weight[0].heightCm, 0.001)
+        assertEquals(6000L, imported.weight[0].timestamp)
+        assertEquals("Check", imported.weight[0].note)
     }
 }

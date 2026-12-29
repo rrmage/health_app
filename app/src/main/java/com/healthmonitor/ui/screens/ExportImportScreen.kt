@@ -18,12 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
 import com.healthmonitor.R
 import com.healthmonitor.data.export.HealthDataDeduplicator
 import com.healthmonitor.data.export.HealthDataExporter
 import com.healthmonitor.data.export.HealthDataImporter
 import com.healthmonitor.data.export.HealthReportGenerator
+import com.healthmonitor.data.export.ImportData
 import com.healthmonitor.data.export.ValidationResult
+import com.healthmonitor.data.healthconnect.HealthConnectManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -33,11 +37,14 @@ import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
 
+private enum class HealthConnectAction { EXPORT, IMPORT }
+
 data class AllHealthData(
     val bloodPressure: List<com.healthmonitor.data.model.BloodPressureMeasurement>,
     val bloodSugar: List<com.healthmonitor.data.model.BloodSugarMeasurement>,
     val medications: List<com.healthmonitor.data.model.Medication>,
-    val uricAcid: List<com.healthmonitor.data.model.UricAcidMeasurement>
+    val uricAcid: List<com.healthmonitor.data.model.UricAcidMeasurement>,
+    val weight: List<com.healthmonitor.data.model.WeightMeasurement> = emptyList()
 )
 
 suspend fun loadAllHealthData(database: com.healthmonitor.data.local.AppDatabase): AllHealthData {
@@ -45,7 +52,8 @@ suspend fun loadAllHealthData(database: com.healthmonitor.data.local.AppDatabase
         bloodPressure = database.bloodPressureDao().getAllMeasurements().first(),
         bloodSugar = database.bloodSugarDao().getAllMeasurements().first(),
         medications = database.medicationDao().getAllMedications().first(),
-        uricAcid = database.uricAcidDao().getAllMeasurements().first()
+        uricAcid = database.uricAcidDao().getAllMeasurements().first(),
+        weight = database.weightMeasurementDao().getAllMeasurements().first()
     )
 }
 
@@ -66,6 +74,144 @@ fun ExportImportScreen(
 
     val scope = rememberCoroutineScope()
     var isImporting by remember { mutableStateOf(false) }
+
+    val hcClient = remember { HealthConnectManager.getClient(context) }
+    val hcSdkStatus = remember { HealthConnectClient.getSdkStatus(context) }
+    val hcAvailable = hcSdkStatus == HealthConnectClient.SDK_AVAILABLE && hcClient != null
+    var hcBusy by remember { mutableStateOf(false) }
+    var hcResult by remember { mutableStateOf<String?>(null) }
+    var hcResultSuccess by remember { mutableStateOf(false) }
+    var pendingHcAction by remember { mutableStateOf<HealthConnectAction?>(null) }
+
+    fun runHcExport() {
+        val client = hcClient ?: return
+        scope.launch {
+            hcBusy = true
+            hcResult = null
+            try {
+                val data = loadAllHealthData(database)
+                val counts = withContext(Dispatchers.IO) {
+                    HealthConnectManager.writeAll(
+                        client = client,
+                        bloodPressure = data.bloodPressure,
+                        bloodSugar = data.bloodSugar,
+                        weight = data.weight
+                    )
+                }
+                hcResult = context.getString(
+                    R.string.health_connect_export_success,
+                    counts.bloodPressure,
+                    counts.bloodSugar,
+                    counts.weight
+                )
+                hcResultSuccess = true
+            } catch (e: Exception) {
+                hcResult = context.getString(
+                    R.string.health_connect_export_failed,
+                    e.message ?: "unknown error"
+                )
+                hcResultSuccess = false
+            } finally {
+                hcBusy = false
+            }
+        }
+    }
+
+    fun runHcImport() {
+        val client = hcClient ?: return
+        scope.launch {
+            hcBusy = true
+            hcResult = null
+            try {
+                val counts = withContext(Dispatchers.IO) {
+                    val hcData = HealthConnectManager.readAll(client)
+                    val importData = ImportData(
+                        bloodPressure = hcData.bloodPressure,
+                        bloodSugar = hcData.bloodSugar,
+                        medications = emptyList(),
+                        medicationOriginalIds = emptyList(),
+                        uricAcid = emptyList(),
+                        intakes = emptyList(),
+                        weight = hcData.weight
+                    )
+                    val existingData = loadAllHealthData(database)
+                    val existingIntakes = database.medicationIntakeDao().getAllIntakesSync()
+                    val dedup = HealthDataDeduplicator.deduplicate(
+                        importData = importData,
+                        existingBp = existingData.bloodPressure,
+                        existingSugar = existingData.bloodSugar,
+                        existingMeds = existingData.medications,
+                        existingUricAcid = existingData.uricAcid,
+                        existingIntakes = existingIntakes,
+                        existingWeight = existingData.weight
+                    )
+                    dedup.newBloodPressure.forEach { database.bloodPressureDao().insert(it) }
+                    dedup.newBloodSugar.forEach { database.bloodSugarDao().insert(it) }
+                    dedup.newWeight.forEach { database.weightMeasurementDao().insert(it) }
+                    intArrayOf(
+                        dedup.newBloodPressure.size,
+                        dedup.newBloodSugar.size,
+                        dedup.newWeight.size,
+                        dedup.skippedCount
+                    )
+                }
+                hcResult = context.getString(
+                    R.string.health_connect_import_success,
+                    counts[0], counts[1], counts[2], counts[3]
+                )
+                hcResultSuccess = true
+            } catch (e: Exception) {
+                hcResult = context.getString(
+                    R.string.health_connect_import_failed,
+                    e.message ?: "unknown error"
+                )
+                hcResultSuccess = false
+            } finally {
+                hcBusy = false
+            }
+        }
+    }
+
+    val hcPermissionLauncher = rememberLauncherForActivityResult(
+        contract = PermissionController.createRequestPermissionResultContract()
+    ) { granted ->
+        val action = pendingHcAction
+        pendingHcAction = null
+        when {
+            action == null -> Unit
+            granted.containsAll(HealthConnectManager.permissions) -> {
+                if (action == HealthConnectAction.EXPORT) runHcExport() else runHcImport()
+            }
+            else -> {
+                hcResult = context.getString(R.string.health_connect_permission_denied)
+                hcResultSuccess = false
+            }
+        }
+    }
+
+    fun startHcAction(action: HealthConnectAction) {
+        val client = hcClient ?: return
+        scope.launch {
+            val granted = try {
+                withContext(Dispatchers.IO) {
+                    client.permissionController.getGrantedPermissions()
+                }
+            } catch (e: Exception) {
+                hcResult = context.getString(
+                    R.string.health_connect_sync_failed,
+                    e.message ?: "unknown error"
+                )
+                hcResultSuccess = false
+                return@launch
+            }
+            if (granted.containsAll(HealthConnectManager.permissions)) {
+                if (action == HealthConnectAction.EXPORT) runHcExport() else runHcImport()
+            } else {
+                pendingHcAction = action
+                hcPermissionLauncher.launch(HealthConnectManager.permissions)
+            }
+        }
+    }
 
     var autoBackupEnabled by remember { mutableStateOf(com.healthmonitor.worker.AutoBackupPreferences.isEnabled(context)) }
     var autoBackupFolderUri by remember { mutableStateOf(com.healthmonitor.worker.AutoBackupPreferences.getFolderUri(context)) }
@@ -112,12 +258,13 @@ fun ExportImportScreen(
                     val sugarList = data.bloodSugar
                     val medsList = data.medications
                     val uaList = data.uricAcid
+                    val weightList = data.weight
                     val intakesList = database.medicationIntakeDao().getAllIntakesSync()
 
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(it)?.use { outputStream ->
                             val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
-                            HealthDataExporter().export(bpList, sugarList, medsList, uaList, intakesList, writer)
+                            HealthDataExporter().export(bpList, sugarList, medsList, uaList, intakesList, writer, weightList)
                             writer.close()
                         }
                     }
@@ -143,11 +290,12 @@ fun ExportImportScreen(
                     val sugarList = data.bloodSugar
                     val medsList = data.medications
                     val uaList = data.uricAcid
+                    val weightList = data.weight
 
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(it)?.use { outputStream ->
                             val writer = OutputStreamWriter(outputStream, Charsets.UTF_8)
-                            HealthReportGenerator.exportCsv(bpList, sugarList, uaList, medsList, writer)
+                            HealthReportGenerator.exportCsv(bpList, sugarList, uaList, medsList, writer, weightList)
                             writer.flush()
                         }
                     }
@@ -251,6 +399,7 @@ fun ExportImportScreen(
                                     val sugarList = data.bloodSugar
                                     val medsList = data.medications
                                     val uaList = data.uricAcid
+                                    val weightList = data.weight
 
                                     val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
                                     val tempFile = File(reportsDir, "health_report_share_${System.currentTimeMillis()}.pdf")
@@ -261,7 +410,8 @@ fun ExportImportScreen(
                                             bloodSugar = sugarList,
                                             uricAcid = uaList,
                                             medications = medsList,
-                                            outputFile = tempFile
+                                            outputFile = tempFile,
+                                            weight = weightList
                                         )
                                     }
 
@@ -404,6 +554,7 @@ fun ExportImportScreen(
                                                     val existingSugar = existingData.bloodSugar
                                                     val existingMeds = existingData.medications
                                                     val existingUa = existingData.uricAcid
+                                                    val existingWeight = existingData.weight
                                                     val existingIntakes = database.medicationIntakeDao().getAllIntakesSync()
 
                                                     val dedup = HealthDataDeduplicator.deduplicate(
@@ -412,7 +563,8 @@ fun ExportImportScreen(
                                                         existingSugar = existingSugar,
                                                         existingMeds = existingMeds,
                                                         existingUricAcid = existingUa,
-                                                        existingIntakes = existingIntakes
+                                                        existingIntakes = existingIntakes,
+                                                        existingWeight = existingWeight
                                                     )
 
                                                     val idMap = dedup.existingMedicationIdMap.toMutableMap()
@@ -424,6 +576,7 @@ fun ExportImportScreen(
                                                     dedup.newBloodPressure.forEach { database.bloodPressureDao().insert(it) }
                                                     dedup.newBloodSugar.forEach { database.bloodSugarDao().insert(it) }
                                                     dedup.newUricAcid.forEach { database.uricAcidDao().insert(it) }
+                                                    dedup.newWeight.forEach { database.weightMeasurementDao().insert(it) }
 
                                                     dedup.newIntakes.forEach { intake ->
                                                         val newMedId = idMap[intake.medicationId] ?: intake.medicationId
@@ -436,15 +589,16 @@ fun ExportImportScreen(
                                                         dedup.newMedications.size,
                                                         dedup.newUricAcid.size,
                                                         dedup.newIntakes.size,
+                                                        dedup.newWeight.size,
                                                         dedup.skippedCount
                                                     )
-                                                } ?: intArrayOf(0, 0, 0, 0, 0, 0)
+                                                } ?: intArrayOf(0, 0, 0, 0, 0, 0, 0)
                                             }
                                             isImporting = false
                                             val c = counts
                                             importResult = context.getString(
                                                 R.string.import_success,
-                                                c[0], c[1], c[2], c[3], c[4], c[5]
+                                                c[0], c[1], c[2], c[3], c[4], c[5], c[6]
                                             )
                                             importResultSuccess = true
                                         } catch (e: Exception) {
@@ -461,6 +615,63 @@ fun ExportImportScreen(
                         if (isImporting) {
                             Spacer(Modifier.height(8.dp))
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+
+            // Health Connect Section
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Sync, contentDescription = null)
+                        Text(stringResource(R.string.health_connect_title), style = MaterialTheme.typography.titleMedium)
+                    }
+                    if (!hcAvailable) {
+                        Text(
+                            stringResource(
+                                if (hcSdkStatus == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
+                                    R.string.health_connect_update_required
+                                } else {
+                                    R.string.health_connect_unavailable
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            stringResource(R.string.health_connect_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = { startHcAction(HealthConnectAction.EXPORT) },
+                            enabled = !hcBusy,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.health_connect_export_button))
+                        }
+                        OutlinedButton(
+                            onClick = { startHcAction(HealthConnectAction.IMPORT) },
+                            enabled = !hcBusy,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.health_connect_import_button))
+                        }
+                        if (hcBusy) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        hcResult?.let { msg ->
+                            Text(
+                                msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (hcResultSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            )
                         }
                     }
                 }

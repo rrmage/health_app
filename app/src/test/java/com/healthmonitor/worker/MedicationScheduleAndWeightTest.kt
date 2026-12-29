@@ -12,6 +12,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -79,6 +82,98 @@ class MedicationScheduleAndWeightTest {
         assertTrue(AlarmScheduler.isAllowedToday(med, start))
         assertTrue(AlarmScheduler.isAllowedToday(med, start + TimeUnit.DAYS.toMillis(4)))
         assertFalse(AlarmScheduler.isAllowedToday(med, start + TimeUnit.DAYS.toMillis(5)))
+    }
+
+    @Test
+    fun `medication alarm ids are unique per id and slot and avoid bp and sugar ranges`() {
+        val first = AlarmScheduler.medicationAlarmId(1L, 0)
+        val secondSlot = AlarmScheduler.medicationAlarmId(1L, 1)
+        val otherMed = AlarmScheduler.medicationAlarmId(2L, 0)
+
+        assertNotEquals(first, secondSlot)
+        assertNotEquals(first, otherMed)
+        assertNotEquals(secondSlot, otherMed)
+        assertFalse(first in AlarmScheduler.BP_ALARM_BASE_ID until AlarmScheduler.BP_ALARM_BASE_ID + 100)
+        assertFalse(first in AlarmScheduler.SUGAR_ALARM_BASE_ID until AlarmScheduler.SUGAR_ALARM_BASE_ID + 100)
+    }
+
+    @Test
+    fun `time validation accepts 24 hour values and rejects malformed strings`() {
+        assertTrue(AlarmScheduler.isValidTime("08:00"))
+        assertTrue(AlarmScheduler.isValidTime("8:05"))
+        assertTrue(AlarmScheduler.isValidTime("23:59"))
+        assertTrue(AlarmScheduler.isValidTime("00:00"))
+        assertFalse(AlarmScheduler.isValidTime("24:00"))
+        assertFalse(AlarmScheduler.isValidTime("12:60"))
+        assertFalse(AlarmScheduler.isValidTime("abc"))
+        assertFalse(AlarmScheduler.isValidTime(""))
+    }
+
+    @Test
+    fun `next allowed alarm time stays today when reminder time is in future`() {
+        val now = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 29, 10, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val med = sampleMedication(scheduleType = "daily")
+
+        val next = AlarmScheduler.calculateNextAllowedAlarmTime(med, 11, 30, now)
+        assertNotNull(next)
+        val nextCal = Calendar.getInstance().apply { timeInMillis = next!! }
+        assertEquals(2026, nextCal.get(Calendar.YEAR))
+        assertEquals(Calendar.DECEMBER, nextCal.get(Calendar.MONTH))
+        assertEquals(29, nextCal.get(Calendar.DAY_OF_MONTH))
+        assertEquals(11, nextCal.get(Calendar.HOUR_OF_DAY))
+        assertEquals(30, nextCal.get(Calendar.MINUTE))
+    }
+
+    @Test
+    fun `next allowed alarm time moves to next day when time has passed`() {
+        val now = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 29, 10, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val med = sampleMedication(scheduleType = "daily")
+
+        val next = AlarmScheduler.calculateNextAllowedAlarmTime(med, 8, 0, now)
+        assertNotNull(next)
+        val nextCal = Calendar.getInstance().apply { timeInMillis = next!! }
+        assertEquals(30, nextCal.get(Calendar.DAY_OF_MONTH))
+        assertEquals(8, nextCal.get(Calendar.HOUR_OF_DAY))
+    }
+
+    @Test
+    fun `next allowed alarm time skips days disallowed by weekly schedule`() {
+        // Tuesday, 29 December 2026 10:00; weekly schedule allows only Friday.
+        val now = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 29, 10, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val med = sampleMedication(
+            scheduleType = "weekly",
+            scheduleDaysOfWeek = Calendar.FRIDAY.toString()
+        )
+
+        val next = AlarmScheduler.calculateNextAllowedAlarmTime(med, 8, 0, now)
+        assertNotNull(next)
+        val nextCal = Calendar.getInstance().apply { timeInMillis = next!! }
+        assertEquals(Calendar.FRIDAY, nextCal.get(Calendar.DAY_OF_WEEK))
+        assertEquals(2027, nextCal.get(Calendar.YEAR))
+        assertEquals(Calendar.JANUARY, nextCal.get(Calendar.MONTH))
+        assertEquals(1, nextCal.get(Calendar.DAY_OF_MONTH))
+        assertEquals(8, nextCal.get(Calendar.HOUR_OF_DAY))
+    }
+
+    @Test
+    fun `next allowed alarm time is null when course is over`() {
+        val start = 1_700_000_000_000L
+        val med = sampleMedication(
+            scheduleType = "course",
+            courseDays = 5,
+            lastPurchaseDate = start
+        )
+        val afterCourse = start + TimeUnit.DAYS.toMillis(10)
+        assertNull(AlarmScheduler.calculateNextAllowedAlarmTime(med, 8, 0, afterCourse))
     }
 
     @Test

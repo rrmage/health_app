@@ -6,6 +6,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import org.xmlpull.v1.XmlPullParser
 import java.io.Reader
 import java.text.SimpleDateFormat
@@ -27,7 +28,8 @@ data class ImportData(
      */
     val medicationOriginalIds: List<Long>,
     val uricAcid: List<UricAcidMeasurement>,
-    val intakes: List<MedicationIntake>
+    val intakes: List<MedicationIntake>,
+    val weight: List<WeightMeasurement> = emptyList()
 )
 
 class HealthDataImporter {
@@ -50,10 +52,11 @@ class HealthDataImporter {
         val medicationOriginalIds = mutableListOf<Long>()
         val uricAcid = mutableListOf<UricAcidMeasurement>()
         val intakes = mutableListOf<MedicationIntake>()
+        val weight = mutableListOf<WeightMeasurement>()
 
-        readHealthData(parser, bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes)
+        readHealthData(parser, bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes, weight)
 
-        return ImportData(bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes)
+        return ImportData(bloodPressure, bloodSugar, medications, medicationOriginalIds, uricAcid, intakes, weight)
     }
 
     fun validate(reader: Reader): ValidationResult {
@@ -92,6 +95,7 @@ class HealthDataImporter {
                     "Medications" -> validateMedications(parser)
                     "UricAcidMeasurements" -> validateUricAcid(parser)
                     "MedicationIntakes" -> validateIntakes(parser)
+                    "WeightMeasurements" -> validateWeight(parser)
                     else -> skip(parser)
                 }
             }
@@ -110,7 +114,8 @@ class HealthDataImporter {
         medications: MutableList<Medication>,
         medicationOriginalIds: MutableList<Long>,
         uricAcid: MutableList<UricAcidMeasurement>,
-        intakes: MutableList<MedicationIntake>
+        intakes: MutableList<MedicationIntake>,
+        weight: MutableList<WeightMeasurement>
     ) {
         parser.require(XmlPullParser.START_TAG, null, "HealthData")
 
@@ -126,6 +131,7 @@ class HealthDataImporter {
                 "Medications" -> readMedications(parser, medications, medicationOriginalIds)
                 "UricAcidMeasurements" -> readUricAcid(parser, uricAcid)
                 "MedicationIntakes" -> readIntakes(parser, intakes)
+                "WeightMeasurements" -> readWeight(parser, weight)
                 else -> skip(parser)
             }
         }
@@ -301,6 +307,9 @@ class HealthDataImporter {
         var purchaseIntervalDays = 30
         var reminderEnabled = true
         var reminderTimes = emptyList<String>()
+        var scheduleType = "daily"
+        var scheduleDaysOfWeek = ""
+        var courseDays = 0
 
         while (parser.next() != XmlPullParser.END_DOCUMENT) {
             if (parser.eventType == XmlPullParser.START_TAG) {
@@ -315,6 +324,9 @@ class HealthDataImporter {
                     "PurchaseIntervalDays" -> purchaseIntervalDays = readIntTag(parser)
                     "ReminderEnabled" -> reminderEnabled = readStringTag(parser).toBoolean()
                     "ReminderTimes" -> reminderTimes = readStringTag(parser).split("|").filter { it.isNotEmpty() }
+                    "ScheduleType" -> scheduleType = readStringTag(parser)
+                    "ScheduleDaysOfWeek" -> scheduleDaysOfWeek = readStringTag(parser)
+                    "CourseDays" -> courseDays = readIntTag(parser)
                     else -> skip(parser)
                 }
             } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "Medication") {
@@ -329,13 +341,21 @@ class HealthDataImporter {
             warnings.add("Medication with empty name, skipping")
             name = "Unknown"
         }
-        if (timesPerDay <= 0 || timesPerDay > 10) {
+        if (timesPerDay <= 0 || timesPerDay > 24) {
             warnings.add("Invalid times per day for $name: $timesPerDay")
-            timesPerDay = timesPerDay.coerceIn(1, 10)
+            timesPerDay = timesPerDay.coerceIn(1, 24)
         }
         if (stockQuantity < 0) {
             warnings.add("Invalid stock quantity for $name: $stockQuantity")
             stockQuantity = 0
+        }
+        if (scheduleType !in listOf("daily", "every_other_day", "weekly", "course")) {
+            warnings.add("Invalid schedule type for $name: $scheduleType")
+            scheduleType = "daily"
+        }
+        if (courseDays < 0) {
+            warnings.add("Invalid course duration for $name: $courseDays")
+            courseDays = 0
         }
 
         return Medication(
@@ -348,7 +368,18 @@ class HealthDataImporter {
             lastPurchaseDate = lastPurchaseDate,
             purchaseIntervalDays = purchaseIntervalDays,
             reminderEnabled = reminderEnabled,
-            reminderTimes = reminderTimes
+            reminderTimes = reminderTimes,
+            scheduleType = scheduleType,
+            scheduleDaysOfWeek = if (scheduleType == "weekly") {
+                scheduleDaysOfWeek
+                    .split(",")
+                    .mapNotNull { it.trim().toIntOrNull() }
+                    .filter { it in 1..7 }
+                    .distinct()
+                    .sorted()
+                    .joinToString(",")
+            } else "",
+            courseDays = if (scheduleType == "course") courseDays else 0
         )
     }
 
@@ -476,6 +507,83 @@ class HealthDataImporter {
 
         warnings.add("Found $count uric acid measurements")
         parser.require(XmlPullParser.END_TAG, null, "UricAcidMeasurements")
+    }
+
+    private fun validateWeight(parser: XmlPullParser) {
+        parser.require(XmlPullParser.START_TAG, null, "WeightMeasurements")
+        var count = 0
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                count++
+                var depth = 1
+                while (depth > 0) {
+                    parser.next()
+                    if (parser.eventType == XmlPullParser.START_TAG) depth++
+                    if (parser.eventType == XmlPullParser.END_TAG) depth--
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "WeightMeasurements") {
+                break
+            }
+        }
+
+        warnings.add("Found $count weight measurements")
+        parser.require(XmlPullParser.END_TAG, null, "WeightMeasurements")
+    }
+
+    private fun readWeight(parser: XmlPullParser, list: MutableList<WeightMeasurement>) {
+        parser.require(XmlPullParser.START_TAG, null, "WeightMeasurements")
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "Measurement") {
+                list.add(readWeightMeasurement(parser))
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "WeightMeasurements") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "WeightMeasurements")
+    }
+
+    private fun readWeightMeasurement(parser: XmlPullParser): WeightMeasurement {
+        parser.require(XmlPullParser.START_TAG, null, "Measurement")
+
+        var weightKg = 0.0
+        var heightCm = 0.0
+        var timestamp = 0L
+        var note = ""
+
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG) {
+                when (parser.name) {
+                    "WeightKg" -> weightKg = readDoubleTag(parser)
+                    "HeightCm" -> heightCm = readDoubleTag(parser)
+                    "Timestamp" -> timestamp = readLongTag(parser)
+                    "Note" -> note = readStringTag(parser)
+                    else -> skip(parser)
+                }
+            } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "Measurement") {
+                break
+            }
+        }
+
+        parser.require(XmlPullParser.END_TAG, null, "Measurement")
+
+        if (weightKg <= 0.0 || weightKg > 500.0) {
+            warnings.add("Invalid weight value: $weightKg")
+            weightKg = weightKg.coerceIn(0.1, 500.0)
+        }
+        if (heightCm != 0.0 && (heightCm < 30.0 || heightCm > 260.0)) {
+            warnings.add("Invalid height value: $heightCm")
+            heightCm = 0.0
+        }
+
+        return WeightMeasurement(
+            weightKg = weightKg,
+            heightCm = heightCm,
+            timestamp = timestamp,
+            note = note
+        )
     }
 
     private fun validateIntakes(parser: XmlPullParser) {

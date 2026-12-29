@@ -99,12 +99,13 @@ d:\AndroidSdk\platform-tools\adb.exe shell am start -n "com.healthmonitor/.MainA
 - Ежедневный автобэкап XML через WorkManager + SAF (`AutoBackupWorker`, `AutoBackupScheduler`, UI в `ExportImportScreen`).
 - Блокировка входа PIN + системный `BiometricPrompt` (`AppLockPreferences`, `AppLockScreen`, настройки в `SettingsScreen`).
 - Виджет на рабочий стол (`HealthSummaryWidgetProvider` с последними BP/сахар/вес и быстрыми кнопками).
+- Синхронизация с Health Connect: разрешения в манифесте, rationale-активити, `HealthConnectManager`, экспорт/импорт BP/сахара/веса в `ExportImportScreen`.
+- Стабилизация: будильники и `BootReceiver`, навигация после сохранения, экспорт/импорт веса и расписаний лекарств, PBKDF2 для PIN, backup-исключения, локализация уведомлений.
 
 Осталось в backlog:
 - Новые метрики: температура, SpO₂, холестерин.
 - Миграции API: `Theme.kt` (`enableEdgeToEdge()`, `LocaleManager`), `PullToRefreshBox`.
-- Синхронизация с Health Connect.
-- Мелкая чистка: `HealthReportGenerator.kt:272`, неиспользуемый `pdfExportLauncher` в `ExportImportScreen`, индикатор прогресса импорта XML, обновление виджета после сохранения новых измерений.
+- Мелкая чистка: `HealthReportGenerator.kt:272`, неиспользуемый `pdfExportLauncher` в `ExportImportScreen`, индикатор прогресса импорта XML.
 
 ---
 

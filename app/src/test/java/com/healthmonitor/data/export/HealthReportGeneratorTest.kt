@@ -4,6 +4,7 @@ import com.healthmonitor.data.model.BloodPressureMeasurement
 import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -50,12 +51,18 @@ class HealthReportGeneratorTest {
             )
         )
 
-        HealthReportGenerator.exportCsv(bp, sugar, ua, meds, writer)
+        val weight = listOf(
+            WeightMeasurement(weightKg = 72.5, heightCm = 175.0, timestamp = 1705302000000L, note = "Check")
+        )
+
+        HealthReportGenerator.exportCsv(bp, sugar, ua, meds, writer, weight)
         val output = writer.toString()
         assertTrue(output.startsWith("Category,DateTime,Value1,Value2,Value3,Note"))
         assertTrue(output.contains("\"Morning, rest\""))
         assertTrue(output.contains("BloodSugar"))
         assertTrue(output.contains("UricAcid"))
         assertTrue(output.contains("Medication"))
+        assertTrue(output.contains("Weight,"))
+        assertTrue(output.contains("72.5"))
     }
 }

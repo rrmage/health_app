@@ -63,7 +63,8 @@ fun AddBloodPressureScreen(
                                 selectedDateTime.timeInMillis
                             )
                         },
-                        enabled = systolic.isNotBlank() && diastolic.isNotBlank() && pulse.isNotBlank()
+                        enabled = systolic.isNotBlank() && diastolic.isNotBlank() && pulse.isNotBlank() &&
+                            uiState !is AddBloodPressureViewModel.UiState.Saved
                     ) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
                 }
             )

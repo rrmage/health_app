@@ -5,6 +5,7 @@ import com.healthmonitor.data.model.BloodSugarMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.MedicationIntake
 import com.healthmonitor.data.model.UricAcidMeasurement
+import com.healthmonitor.data.model.WeightMeasurement
 
 /**
  * Result of filtering out records that already exist in the local database
@@ -17,7 +18,8 @@ data class DeduplicatedImportResult(
     val existingMedicationIdMap: Map<Long, Long>,
     val newUricAcid: List<UricAcidMeasurement>,
     val newIntakes: List<MedicationIntake>,
-    val skippedCount: Int
+    val skippedCount: Int,
+    val newWeight: List<WeightMeasurement> = emptyList()
 )
 
 object HealthDataDeduplicator {
@@ -28,7 +30,8 @@ object HealthDataDeduplicator {
         existingSugar: List<BloodSugarMeasurement>,
         existingMeds: List<Medication>,
         existingUricAcid: List<UricAcidMeasurement>,
-        existingIntakes: List<MedicationIntake>
+        existingIntakes: List<MedicationIntake>,
+        existingWeight: List<WeightMeasurement> = emptyList()
     ): DeduplicatedImportResult {
         val bpKeys = existingBp.map { Triple(it.timestamp, it.systolic, it.diastolic) }.toHashSet()
         val newBp = importData.bloodPressure.filter { bpKeys.add(Triple(it.timestamp, it.systolic, it.diastolic)) }
@@ -38,6 +41,9 @@ object HealthDataDeduplicator {
 
         val uricKeys = existingUricAcid.map { it.timestamp to it.uricAcidLevel }.toHashSet()
         val newUric = importData.uricAcid.filter { uricKeys.add(it.timestamp to it.uricAcidLevel) }
+
+        val weightKeys = existingWeight.map { it.timestamp to it.weightKg }.toHashSet()
+        val newWeight = importData.weight.filter { weightKeys.add(it.timestamp to it.weightKg) }
 
         val existingMedByKey = existingMeds.associateBy { it.name.trim().lowercase() to it.dosage.trim().lowercase() }
         val existingMedIdMap = mutableMapOf<Long, Long>()
@@ -66,8 +72,9 @@ object HealthDataDeduplicator {
             importData.bloodSugar.size +
             importData.medications.size +
             importData.uricAcid.size +
-            importData.intakes.size
-        val totalKept = newBp.size + newSugar.size + newMeds.size + newUric.size + newIntakes.size
+            importData.intakes.size +
+            importData.weight.size
+        val totalKept = newBp.size + newSugar.size + newMeds.size + newUric.size + newIntakes.size + newWeight.size
 
         return DeduplicatedImportResult(
             newBloodPressure = newBp,
@@ -76,7 +83,8 @@ object HealthDataDeduplicator {
             existingMedicationIdMap = existingMedIdMap,
             newUricAcid = newUric,
             newIntakes = newIntakes,
-            skippedCount = totalImported - totalKept
+            skippedCount = totalImported - totalKept,
+            newWeight = newWeight
         )
     }
 }

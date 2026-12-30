@@ -1,62 +1,43 @@
 # План улучшений и развития Health Monitor
 
-Последнее обновление: 2026-12-29.
+Последнее обновление: 2026-12-30.
 
 ## ✅ Выполнено
 - **Окружение и сборка**: установлен JDK 17 и Android SDK (`D:\AndroidSdk`), создан AVD `health_pixel`, устранены ошибки компиляции Kotlin и недостающие ресурсы в `strings.xml`.
-- **Дизайн-система и UI/UX**:
-  - `Color.kt`, `Theme.kt`, `Type.kt`: спокойная медицинская палитра `Teal / Slate` (светлая и тёмная темы), семантические цвета метрик, моноширинные цифры (`tnum`), исправлена инверсия иконок статус-бара (`isAppearanceLightStatusBars = !darkTheme`).
-  - `HomeScreen.kt`: убран `LogoCard`, `NavigationBar` сокращён до 5 вкладок, `QuickStatsCard` заменён на сетку **2×2 кликабельных плиток** с индикатором нормы и датой, полная локализация.
-  - `MetricLineChartCard.kt`: добавлен полупрозрачный зелёный коридор нормы (`normalMin..normalMax`), подписи min/max и дат, подсветка точек вне нормы.
-  - Быстрый ввод: чипы быстрых заметок на `AddBloodPressureScreen.kt` (плюс фикс возврата `onSaveClick`), компактная сетка 2×2 `FilterChip` на `AddBloodSugarScreen.kt`.
-- **Локализация**: синхронизированы все ключи (включая `pdf_*`, `notification_action_*`, `weight_*`, `med_schedule_*`, `day_*`, `home_*`, `bp_preset_*`, `auto_backup_*`, `lock_*`, `widget_*`) во всех 5 локалях (`values`, `values-ru`, `values-uk`, `values-ko`, `values-zh`).
-- **Экспорт CSV/PDF и автобэкап XML**:
-  - `HealthReportGenerator.kt` (CSV + локализованный PDF), Share PDF (`FileProvider`, суженный путь `reports/`, удаление старых PDF > 24 ч), `loadAllHealthData()` во всех 4 операциях `ExportImportScreen.kt`.
-  - Ежедневный автобэкап XML через WorkManager + SAF (`AutoBackupPreferences`, `AutoBackupWorker`, `AutoBackupScheduler`, карточка в `ExportImportScreen.kt`).
-- **Безопасность (PIN + биометрия)**:
-  - `AppLockPreferences.kt` (солёный SHA-256 хэш PIN-кода без хранения в открытом виде).
-  - `AppLockScreen.kt` (цифровая клавиатура + системный `BiometricPrompt` на Android 9+).
-  - Блокировка в `MainActivity.kt` (с автоблокировкой в `onStop()`), управление PIN и биометрией в `SettingsScreen.kt`.
-- **Виджет на рабочий стол (`AppWidgetProvider`)**:
-  - `HealthSummaryWidgetProvider.kt` + `widget_health_summary.xml` + `widget_health_summary_info.xml`: показывает последние показания давления, сахара и веса, кнопки быстрого перехода к добавлению BP/сахара (`start_route` в `MainActivity`).
-- **Вес и ИМТ (полный цикл)**:
-  - `WeightMeasurement` + `WeightMeasurementDao` + `MIGRATION_11_12`, `AddWeightViewModel`, `AddWeightScreen`, `WeightHistoryViewModel`, `WeightHistoryScreen` (график с расчётом целевого диапазона по ИМТ), интеграция на `HomeScreen`.
-- **Гибкие графики приёма лекарств**:
-  - Поля `scheduleType`, `scheduleDaysOfWeek`, `courseDays` в `Medication`, `MIGRATION_12_13` (зарегистрирована в `AppDatabase` и `DatabaseModule`), UI выбора расписания в `AddEditMedicationScreen`, логика `AlarmScheduler.isAllowedToday()`.
-- **Интерактивные уведомления**:
-  - `MEDICATION_TAKEN` и `MEDICATION_SNOOZE` с `goAsync()`, закрытием уведомления и локализацией в `AlarmReceiver.kt` и `ReminderWorker.kt`.
-- **Unit-тесты**: проходят все 102 unit-теста в 12 наборах (включая `MedicationScheduleAndWeightTest`, обновлённые `HomeViewModelTest`, `DefaultHealthRepositoryTest`, тесты импорта/экспорта/дедупликации/отчётов для новых метрик).
-- **Синхронизация с Health Connect**:
-  - Разрешения `READ/WRITE` для давления, глюкозы и веса в манифесте, `<queries>` для Health Connect на Android 13 и ниже.
-  - `HealthConnectManager`: преобразование моделей в записи Health Connect и обратно, запись/чтение с пагинацией и фильтрацией некорректных значений.
-  - Карточка синхронизации в `ExportImportScreen`: запрос разрешений через `PermissionController`, экспорт и импорт BP, сахара и веса с дедупликацией.
-  - `HealthConnectRationaleActivity` и activity-alias для rationale-экрана Health Connect (Android 13 и Android 14+).
-- **Стабилизация по итогам ревью**: исправлены будильники лекарств/BP/сахара, `BootReceiver`, навигация после сохранения, экспорт/импорт веса и расписаний лекарств, PBKDF2 для PIN, backup-исключения, локализация уведомлений, обработка `start_route` на тёплом старте.
-- **Новые метрики (полный цикл)**:
-  - `BodyTemperatureMeasurement` (температура, °C), `BloodOxygenMeasurement` (SpO₂ %, пульс), `CholesterolMeasurement` (общий, LDL, HDL, триглицериды, ммоль/л) + DAO и `MIGRATION_13_14` (БД v14).
-  - Экраны добавления и истории с графиком, нормальным коридором, валидацией и удалением для каждой метрики; маршруты в `AppNavGraph`.
-  - Плитки «Последняя температура», «Последний SpO₂», «Последний холестерин» на `HomeScreen` с цветовым индикатором нормы.
-  - Полная интеграция в XML-экспорт/импорт (версия 1.2, обратная совместимость с 1.0/1.1), дедупликацию, CSV/PDF-отчёты, автобэкап, а также строки на всех 5 языках.
+- **Дизайн-система и UI/UX**: спокойная медицинская палитра `Teal / Slate`, `HomeScreen` с сеткой 2×2 плиток, `MetricLineChartCard` с коридором нормы, чипы быстрых заметок, полная локализация.
+- **Локализация**: синхронизированы все ключи во всех 5 локалях.
+- **Экспорт CSV/PDF и автобэкап XML**: `HealthReportGenerator`, Share PDF, автобэкап через WorkManager + SAF.
+- **Безопасность (PIN + биометрия)**: `AppLockPreferences` (солёный SHA-256), `AppLockScreen`, блокировка в `MainActivity`.
+- **Виджет на рабочий стол**: `HealthSummaryWidgetProvider` с кнопками быстрого перехода.
+- **Вес и ИМТ (полный цикл)**: `WeightMeasurement` + DAO + `MIGRATION_11_12`, экраны, график ИМТ.
+- **Гибкие графики приёма лекарств**: `scheduleType`, `scheduleDaysOfWeek`, `courseDays`, `MIGRATION_12_13`, `AlarmScheduler.isAllowedToday()`.
+- **Интерактивные уведомления**: `MEDICATION_TAKEN` / `MEDICATION_SNOOZE` с `goAsync()`.
+- **Unit-тесты**: 102 теста в 12 наборах.
+- **Синхронизация с Health Connect**: разрешения, `HealthConnectManager`, карточка в `ExportImportScreen`.
+- **Новые метрики (полный цикл)**: температура, SpO₂, холестерин — модели, DAO, `MIGRATION_13_14`, экраны, плитки на HomeScreen, экспорт/импорт/CSV/PDF.
+- **Трекер цикла**: `CycleRecord`, `MIGRATION_14_15`, `CycleTrackerScreen` с календарём, прогнозом, списком записей.
+- **Стабилизация**: исправлены будильники, навигация, экспорт/импорт, PBKDF2, backup-исключения, локализация уведомлений.
+
+## ✅ Выполнено (сессия 2026-12-30 — ревью и исправления)
+- **Баги**: stray `\n` в `strings.xml:474`; `MIGRATION_15_16` (таблица `app_settings` → `settings`, колонка `cycleTrackerEnabled`); список циклов не показывался (все записи + empty-state); `note.trim()` в `AddUricAcidViewModel`.
+- **Проверка миграции**: апгрейд v15→v16 на реальных данных — колонка добавляется, hash совпадает, без crash.
+- **Эмулятор**: приложение запускается на `health_pixel` с `-gpu swiftshader_indirect` (Intel Iris), без ошибок Room/SQLite.
+- **Ревью экранов**: Add* (5), History* (4), SettingsViewModel — проверены, логика корректна.
+
+## ✅ Выполнено (сессия 2026-12-30 — производительность)
+- **R8 (ProGuard) для release**: `isMinifyEnabled = true`, `isShrinkResources = true` в `build.gradle.kts`. Расширен `proguard-rules.pro`: keep для Room, Hilt, Compose, корутин, Health Connect, WorkManager, DataStore, kxml2, моделей, enum. Добавлены `-dontwarn` для конфликта kxml2/XmlResourceParser.
+- **Baseline Profile**: создан `app/src/main/baseline-prof.txt` с правилами для старта, Compose runtime, Room DAO, Hilt, Navigation, ViewModels, WorkManager. Формат `HSPL...**->**(**)**`.
+- **WorkManager конфликт**: удалён `WorkManagerInitializer` из манифеста (on-demand через `Configuration.Provider`), добавлен `tools:node="remove"`.
+- **Lint**: отключён `checkReleaseBuilds` для ускорения сборки.
 
 ## 🔜 Оставшиеся задачи (актуальный backlog)
-1. **Аналитика и тренды**:
-   - Недельный/месячный дайджест для врача прямо в приложении (сравнение «эта неделя vs прошлая»).
-   - Определение аномалий и мягкие предупреждения (например, 3 подряд замера BP > 140/90).
-   - Среднее утреннее / вечернее давление и динамика веса за 30 дней.
-2. **Лекарства и приверженность терапии (adherence)**:
-   - Процент выполненных приёмов за 7/30 дней на экране `Today` / `Medications`.
-   - Пополнение запаса одной кнопкой («+30 шт.» с автообновлением `lastPurchaseDate`).
-   - Отметка пропуска с причиной («забыл / побочный эффект / врач отменил»).
-3. **UX и качество**:
-   - Кнопка быстрого `+` прямо на плитках 2×2 на `HomeScreen` (добавление в 1 тап).
-   - Единый `EmptyState` с кнопкой первого действия на всех экранах истории.
-   - Автобэкап: показывать статус/ошибку последнего фонового запуска WorkManager и хранить максимум N последних файлов (ротация).
-   - Подсказка о забытом PIN / сброс через биометрию или повторный вход (при включённой биометрии).
-   - Виджет: тёмная/светлая адаптация под системную тему (`drawable-night`) и отображение времени последнего замера.
-4. **Миграции API (потребует онлайн-обновления Kotlin/Compose)**:
-   - Обновить Kotlin + Compose Compiler + Compose BOM → заменить `PullToRefreshContainer` на Material 3 `PullToRefreshBox`.
-   - Полностью убрать fallback `updateConfiguration` после поднятия `minSdk` или через `AppCompatDelegate.setApplicationLocales`.
-5. **Проверка на устройстве и тесты**:
-   - Проверка тёмной темы на всех экранах (контраст карточек/текста/диалогов).
-   - Unit-тесты для `AppLockPreferences.hashPin`, `AutoBackupPreferences`, и расчёта статусных цветов на `HomeScreen`.
-   - Снапшот/инструментальные тесты миграций Room (v11 → v12 → v13 → v14).
+1. **Веб-прототип** (React/Vite в `src/`): разработка в AI Studio (отдельно от Android).
+2. **Аналитика и тренды**: недельный/месячный дайджест; определение аномалий (3 подряд BP > 140/90); среднее утреннее/вечернее давление и динамика веса за 30 дней.
+3. **Лекарства и приверженность**: процент выполненных приёмов; пополнение запаса одной кнопкой; отметка пропуска с причиной.
+4. **UX и качество**: быстрый `+` на плитках HomeScreen; единый `EmptyState`; статус автобэкапа + ротация; подсказка о забытом PIN; виджет тёмная/светлая тема + время замера.
+5. **Миграции API**: обновить Kotlin/Compose → `PullToRefreshBox`; убрать `updateConfiguration` через `AppCompatDelegate.setApplicationLocales`.
+6. **Проверка на устройстве и тесты**: тёмная тема; unit-тесты `AppLockPreferences.hashPin`, `AutoBackupPreferences`, статусных цветов; снапшот-тесты миграций Room.
+7. **Производительность (осталось)**:
+   - Заменить ручной `baseline-prof.txt` на сгенерированный через Macrobenchmark.
+   - Включить R8 full mode (`-android.enableR8.fullMode=true`).
+   - Проверить размер release-APK после R8.

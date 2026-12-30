@@ -29,6 +29,8 @@ class CycleTrackerViewModel @Inject constructor(
         private set
     var cycleRecords by mutableStateOf(emptyList<CycleRecord>())
         private set
+    var allCycleRecords by mutableStateOf(emptyList<CycleRecord>())
+        private set
     var forecast by mutableStateOf<CycleForecast?>(null)
         private set
     var isLoading by mutableStateOf(false)
@@ -40,6 +42,7 @@ class CycleTrackerViewModel @Inject constructor(
 
     init {
         loadRecords()
+        loadAllRecords()
         recomputeForecast()
     }
 
@@ -62,6 +65,16 @@ class CycleTrackerViewModel @Inject constructor(
             } finally {
                 isLoading = false
             }
+        }
+    }
+
+    fun loadAllRecords() {
+        viewModelScope.launch {
+            val records = repository.getCycleRecordsInRangeSync(
+                0L,
+                LocalDate.now().toEpochDay()
+            )
+            allCycleRecords = records.sortedByDescending { it.startEpochDay }
         }
     }
 
@@ -114,6 +127,7 @@ class CycleTrackerViewModel @Inject constructor(
             )
             openCycleStartEpochDay = today
             loadRecords()
+            loadAllRecords()
             recomputeForecast()
         }
     }
@@ -129,6 +143,7 @@ class CycleTrackerViewModel @Inject constructor(
                 }
                 openCycleStartEpochDay = null
                 loadRecords()
+                loadAllRecords()
                 recomputeForecast()
             }
         }
@@ -138,6 +153,7 @@ class CycleTrackerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.updateCycleRecord(record)
             loadRecords()
+            loadAllRecords()
             recomputeForecast()
         }
     }
@@ -146,6 +162,7 @@ class CycleTrackerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.insertCycleRecord(record)
             loadRecords()
+            loadAllRecords()
             recomputeForecast()
         }
     }
@@ -154,6 +171,7 @@ class CycleTrackerViewModel @Inject constructor(
         viewModelScope.launch {
             repository.deleteCycleRecord(record)
             loadRecords()
+            loadAllRecords()
             recomputeForecast()
         }
     }

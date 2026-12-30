@@ -67,6 +67,7 @@ fun CycleTrackerScreen(
     val isLoading = viewModel.isLoading
     val selectedYearMonth = viewModel.selectedYearMonth
     val cycleRecords = viewModel.cycleRecords
+    val allCycleRecords = viewModel.allCycleRecords
     val forecast = viewModel.forecast
     val openCycleStartEpochDay = viewModel.openCycleStartEpochDay
 
@@ -152,7 +153,12 @@ fun CycleTrackerScreen(
                 }
 
                 Button(
-                    onClick = { showRecordsList = !showRecordsList }
+                    onClick = {
+                        showRecordsList = !showRecordsList
+                        if (showRecordsList) {
+                            viewModel.loadAllRecords()
+                        }
+                    }
                 ) {
                     Text(
                         text = if (showRecordsList) stringResource(R.string.cycle_hide_records_list) else stringResource(R.string.cycle_show_records_list)
@@ -349,7 +355,7 @@ fun CycleTrackerScreen(
                 }
 
                 // --- All records list ---
-                if (showRecordsList && cycleRecords.isNotEmpty()) {
+                if (showRecordsList) {
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.cycle_records_list_title),
@@ -357,18 +363,26 @@ fun CycleTrackerScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(Modifier.height(8.dp))
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(
-                            items = cycleRecords.sortedByDescending { it.startEpochDay },
-                            key = { it.id }
-                        ) { record ->
-                            RecordItem(
-                                record = record,
-                                onEdit = { openEditDialog(record, LocalDate.ofEpochDay(record.startEpochDay)) },
-                                onDelete = { viewModel.deleteCycleRecord(record) }
-                            )
+                    if (allCycleRecords.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.cycle_records_list_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(
+                                items = allCycleRecords,
+                                key = { it.id }
+                            ) { record ->
+                                RecordItem(
+                                    record = record,
+                                    onEdit = { openEditDialog(record, LocalDate.ofEpochDay(record.startEpochDay)) },
+                                    onDelete = { viewModel.deleteCycleRecord(record) }
+                                )
+                            }
                         }
                     }
                 }

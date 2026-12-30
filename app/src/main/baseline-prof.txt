@@ -1,0 +1,30 @@
+# Baseline Profile for Health Monitor
+# Generated manually — replace with Macrobenchmark-generated profile for optimal results
+# Format: <flags><class>**->**(**)**  (all methods) or explicit signatures
+
+# App startup
+HSPLcom/healthmonitor/MainActivity**->**(**)**
+HSPLcom/healthmonitor/HealthMonitorApp**->**(**)**
+HSPLcom/healthmonitor/ui/navigation/AppNavGraph**->**(**)**
+
+# Compose runtime startup
+HSPLandroidx/compose/runtime/ComposerImpl**->**(**)**
+HSPLandroidx/compose/ui/platform/AndroidComposeView**->**(**)**
+
+# Room database
+HSPLcom/healthmonitor/data/local/AppDatabase**->**(**)**
+HSPLcom/healthmonitor/data/local/*Dao**->**(**)**
+
+# Hilt
+HSPLdagger/hilt/android/HiltAndroidApp**->**(**)**
+HSPLdagger/hilt/android/AndroidEntryPoint**->**(**)**
+
+# Navigation
+HSPLandroidx/navigation/NavHostController**->**(**)**
+HSPLandroidx/navigation/compose/NavHost**->**(**)**
+
+# ViewModels
+HSPLcom/healthmonitor/ui/screens/*ViewModel**->**(**)**
+
+# WorkManager
+HSPLandroidx/work/WorkManager**->**(**)**

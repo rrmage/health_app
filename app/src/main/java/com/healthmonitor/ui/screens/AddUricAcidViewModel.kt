@@ -44,7 +44,7 @@ class AddUricAcidViewModel @Inject constructor(
                 val measurement = UricAcidMeasurement(
                     uricAcidLevel = uricAcidLevel,
                     timestamp = timestamp,
-                    note = note
+                    note = note.trim()
                 )
                 repository.insertUricAcidMeasurement(measurement)
                 _uiState.value = UiState.Saved

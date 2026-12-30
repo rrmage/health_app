@@ -207,6 +207,7 @@
 
     <!-- Cycle Tracker Records List -->
     <string name="cycle_records_list_title">All cycle records</string>
+    <string name="cycle_records_list_empty">No cycle records yet</string>
     <string name="cycle_record_range">%1$s – %2$s</string>
     <string name="cycle_show_records_list">Show records list</string>
     <string name="cycle_hide_records_list">Hide records list</string>

@@ -127,6 +127,9 @@ app/src/main/java/com/healthmonitor/
 # Сборка debug APK
 .\gradlew.bat :app:assembleDebug
 
+# Сборка release APK (без подписи; R8 minify + shrink)
+.\gradlew.bat :app:assembleRelease
+
 # Запуск unit-тестов
 .\gradlew.bat :app:testDebugUnitTest --rerun --console=plain
 

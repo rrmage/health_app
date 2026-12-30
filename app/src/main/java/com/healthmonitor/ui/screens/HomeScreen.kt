@@ -27,6 +27,8 @@ import com.healthmonitor.data.model.CholesterolMeasurement
 import com.healthmonitor.data.model.Medication
 import com.healthmonitor.data.model.UricAcidMeasurement
 import com.healthmonitor.data.model.WeightMeasurement
+import com.healthmonitor.ui.model.MetricStatus
+import com.healthmonitor.ui.model.MetricStatusRules
 import com.healthmonitor.ui.theme.BloodOxygenColor
 import com.healthmonitor.ui.theme.BloodPressureColor
 import com.healthmonitor.ui.theme.BloodSugarColor
@@ -261,11 +263,9 @@ private fun MetricsGridSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val bpStatusColor = when {
-                lastBp == null -> null
-                lastBp.systolic < 130 && lastBp.diastolic < 85 -> SuccessColor
-                lastBp.systolic < 140 && lastBp.diastolic < 90 -> WarningColor
-                else -> BloodPressureColor
+            val bpStatusColor = lastBp?.let {
+                MetricStatusRules.bloodPressure(it.systolic, it.diastolic)
+                    .toColor(SuccessColor, WarningColor, BloodPressureColor)
             }
                 MetricTileCard(
                     title = stringResource(R.string.home_last_bp),
@@ -280,11 +280,9 @@ private fun MetricsGridSection(
                     modifier = Modifier.weight(1f)
                 )
 
-            val sugarStatusColor = when {
-                lastSugar == null -> null
-                lastSugar.glucoseLevel in 3.9..6.1 -> SuccessColor
-                lastSugar.glucoseLevel in 6.1..7.8 -> WarningColor
-                else -> BloodPressureColor
+            val sugarStatusColor = lastSugar?.let {
+                MetricStatusRules.glucose(it.glucoseLevel)
+                    .toColor(SuccessColor, WarningColor, BloodPressureColor)
             }
             val sugarTypeLabel = lastSugar?.let {
                 when (it.measurementType) {
@@ -314,10 +312,9 @@ private fun MetricsGridSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             val uaUnit = if (lastUricAcid != null && lastUricAcid.uricAcidLevel > 20.0) "µmol/L" else "mg/dL"
-            val uaStatusColor = when {
-                lastUricAcid == null -> null
-                lastUricAcid.uricAcidLevel > 20.0 -> if (lastUricAcid.uricAcidLevel <= 420.0) SuccessColor else WarningColor
-                else -> if (lastUricAcid.uricAcidLevel <= 7.0) SuccessColor else WarningColor
+            val uaStatusColor = lastUricAcid?.let {
+                MetricStatusRules.uricAcid(it.uricAcidLevel)
+                    .toColor(SuccessColor, WarningColor, WarningColor)
             }
             MetricTileCard(
                 title = stringResource(R.string.ua_last),
@@ -332,11 +329,9 @@ private fun MetricsGridSection(
                 modifier = Modifier.weight(1f)
             )
 
-            val bmiStatusColor = when {
-                lastWeight == null || lastWeight.bmi <= 0.0 -> null
-                lastWeight.bmi in 18.5..24.9 -> SuccessColor
-                lastWeight.bmi in 25.0..29.9 -> WarningColor
-                else -> BloodPressureColor
+            val bmiStatusColor = lastWeight?.let {
+                MetricStatusRules.bmi(it.bmi)
+                    .toColor(SuccessColor, WarningColor, BloodPressureColor)
             }
             MetricTileCard(
                 title = stringResource(R.string.weight_last),
@@ -360,11 +355,9 @@ private fun MetricsGridSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val temperatureStatusColor = when {
-                lastTemperature == null -> null
-                lastTemperature.temperatureC in 36.0..37.3 -> SuccessColor
-                lastTemperature.temperatureC in 37.3..38.0 -> WarningColor
-                else -> BloodPressureColor
+            val temperatureStatusColor = lastTemperature?.let {
+                MetricStatusRules.temperature(it.temperatureC)
+                    .toColor(SuccessColor, WarningColor, BloodPressureColor)
             }
             MetricTileCard(
                 title = stringResource(R.string.temperature_last),
@@ -383,11 +376,9 @@ private fun MetricsGridSection(
                 modifier = Modifier.weight(1f)
             )
 
-            val oxygenStatusColor = when {
-                lastBloodOxygen == null -> null
-                lastBloodOxygen.spo2Percent >= 95 -> SuccessColor
-                lastBloodOxygen.spo2Percent >= 90 -> WarningColor
-                else -> BloodPressureColor
+            val oxygenStatusColor = lastBloodOxygen?.let {
+                MetricStatusRules.oxygenSaturation(it.spo2Percent)
+                    .toColor(SuccessColor, WarningColor, BloodPressureColor)
             }
             MetricTileCard(
                 title = stringResource(R.string.oxygen_last),
@@ -409,12 +400,10 @@ private fun MetricsGridSection(
             )
         }
 
-        val cholesterolStatusColor = when {
-            lastCholesterol == null -> null
-            lastCholesterol.totalCholesterol <= 5.2 -> SuccessColor
-            lastCholesterol.totalCholesterol <= 6.2 -> WarningColor
-            else -> BloodPressureColor
-        }
+        val cholesterolStatusColor = lastCholesterol?.let {
+                MetricStatusRules.cholesterol(it.totalCholesterol)
+                    .toColor(SuccessColor, WarningColor, BloodPressureColor)
+            }
         val cholesterolLdl = lastCholesterol?.let { if (it.ldl > 0.0) stringResource(R.string.cholesterol_ldl_short, String.format(Locale.US, "%.1f", it.ldl)) else null }
         val cholesterolHdl = lastCholesterol?.let { if (it.hdl > 0.0) stringResource(R.string.cholesterol_hdl_short, String.format(Locale.US, "%.1f", it.hdl)) else null }
         val cholesterolSubtitle = when {
@@ -621,6 +610,13 @@ private fun MedicationsSummaryCard(
             }
         }
     }
+}
+
+private fun MetricStatus.toColor(normal: Color, warning: Color, high: Color): Color? = when (this) {
+    MetricStatus.NONE -> null
+    MetricStatus.NORMAL -> normal
+    MetricStatus.WARNING -> warning
+    MetricStatus.HIGH -> high
 }
 
 @Composable

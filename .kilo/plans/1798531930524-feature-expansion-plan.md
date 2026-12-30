@@ -49,3 +49,5 @@
 
 ## Итог
 Все пункты бэклога реализованы: локализация PDF (5 языков), единый фильтр BP (ручной диапазон + чипы), loadAllHealthData в ExportImportScreen, тесты статистики/дедупликации/CSV, удалены неиспользуемые импорты, заменены !!, убран лишний начальный поиск, filepaths.xml сужен, новые метрики (вес/ИМТ), гибкие графики приёма, автобэкап, PIN/биометрия, виджет, Health Connect, миграции API. Сборка и тесты - SUCCESS.
+
+Обновление 2026-12-30: `:app:assembleRelease` — BUILD SUCCESSFUL (APK без подписи, ~8.5 МБ); WorkManagerInitializer удалён из манифеста. Правила статусов вынесены в `ui/model/MetricStatus.kt`, добавлен `MetricStatusTest` (7 тестов), полный `testDebugUnitTest` — SUCCESS. Осталось: baseline-profile через Macrobenchmark, R8 full mode, snapshot-тесты миграций Room.

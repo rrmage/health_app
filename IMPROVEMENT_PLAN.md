@@ -65,3 +65,9 @@
 
 ## Выполнено (сессия 2026-12-30 - Тесты AutoBackupPreferences)
 - Добавлен AutoBackupPreferencesTest (10 тестов): enable/dee-начальное значение, setFolderUri/null-пусто, getLastBackupTimestamp/default 0, verify через Mockito SharedPreferences. Все тесты проходят.
+
+## Заметка (2026-12-30 — release-сборка и рефакторинг статусов)
+- `:app:assembleRelease` теперь проходит: BUILD SUCCESSFUL (15m 39s), APK `app/build/outputs/apk/release/app-release-unsigned.apk` (~8.5 МБ, без подписи). Блокировка снята: `WorkManagerInitializer` удалён из манифеста через `tools:node="remove"`, WorkManager инициализируется на-demand.
+- Полный набор unit-тестов (`:app:testDebugUnitTest`) — BUILD SUCCESSFUL.
+- Рефакторинг: `ui/model/MetricStatus.kt` (enum `MetricStatus` + `MetricStatusRules`) вынес правила статусов из `HomeScreen.kt` (BP, глюкоза, ураты, ИМТ, температура, SpO2, холестерин); `HomeScreen` только мапит статус в цвет. Тесты `MetricStatusTest` (7) покрывают границы.
+- Осталось: генерация `baseline-prof.txt` через Macrobenchmark (модуля нет), R8 full mode, snapshot-тесты миграций Room (нужен `room-testing`/Robolectric).

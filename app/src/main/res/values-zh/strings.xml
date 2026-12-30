@@ -94,6 +94,11 @@
     <string name="settings_cycle_tracker">月经周期</string>
     <string name="settings_enable_cycle_tracker">启用周期追踪器</string>
     <string name="settings_cycle_tracker_desc">启用后，主屏幕将出现周期追踪器卡片和分析部分。</string>
+    <string name="cycle_records_list_title">所有周期记录</string>
+    <string name="cycle_show_records_list">显示记录</string>
+    <string name="cycle_hide_records_list">隐藏记录</string>
+    <string name="cycle_record_range">%1$s – %2$s</string>
+    <string name="cycle_records_list_empty">暂无周期记录</string>
     
     <!-- Blood Sugar Screen -->
     <string name="bs_title">血糖历史</string>

@@ -41,3 +41,5 @@
    - Заменить ручной `baseline-prof.txt` на сгенерированный через Macrobenchmark.
    - Включить R8 full mode (`-android.enableR8.fullMode=true`).
    - Проверить размер release-APK после R8.
+## ✅ Выполнено (сессия 2026-12-30 — локализация)
+- **Локализация циклов**: добавлены переводы cycle_records_list_title, cycle_show_records_list, cycle_hide_records_list, cycle_record_range, cycle_records_list_empty во все 4 локали (ru, uk, ko, zh). Пустое состояние списка реализовано (текст + кнопка). Компиляция и тесты проходят.

@@ -98,6 +98,11 @@
     <string name="settings_cycle_tracker">Цикл (менструация)</string>
     <string name="settings_enable_cycle_tracker">Включить трекер цикла</string>
     <string name="settings_cycle_tracker_desc">При включении на главном экране появится плитка трекера цикла и раздел в аналитике.</string>
+    <string name="cycle_records_list_title">Все записи цикла</string>
+    <string name="cycle_show_records_list">Показать записи</string>
+    <string name="cycle_hide_records_list">Скрыть записи</string>
+    <string name="cycle_record_range">%1$s — %2$s</string>
+    <string name="cycle_records_list_empty">Нет записей цикла</string>
     
     <!-- Blood Sugar Screen -->
     <string name="bs_title">Сахар в крови</string>

@@ -94,6 +94,11 @@
     <string name="settings_cycle_tracker">생리 주기</string>
     <string name="settings_enable_cycle_tracker">생리 주기 추적기 사용</string>
     <string name="settings_cycle_tracker_desc">사용하면 홈 화면에 주기 추적기 타일과 분석 섹션이 나타납니다.</string>
+    <string name="cycle_records_list_title">모든 주기 기록</string>
+    <string name="cycle_show_records_list">기록 표시</string>
+    <string name="cycle_hide_records_list">기록 숨기기</string>
+    <string name="cycle_record_range">%1$s ~ %2$s</string>
+    <string name="cycle_records_list_empty">주기 기록이 없습니다</string>
     
     <!-- Blood Sugar Screen -->
     <string name="bs_title">혈당 기록</string>

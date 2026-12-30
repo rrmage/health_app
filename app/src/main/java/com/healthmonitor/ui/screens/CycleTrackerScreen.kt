@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -75,6 +77,7 @@ fun CycleTrackerScreen(
     var editEndDate by remember { mutableStateOf<LocalDate?>(null) }
     var editFlowIntensity by remember { mutableStateOf<String?>(null) }
     var editNotes by remember { mutableStateOf("") }
+    var showRecordsList by remember { mutableStateOf(false) }
 
     fun closeEditDialog() {
         showEditDialog = false
@@ -146,6 +149,14 @@ fun CycleTrackerScreen(
                     ) {
                         Icon(Icons.Default.ChevronRight, contentDescription = null)
                     }
+                }
+
+                Button(
+                    onClick = { showRecordsList = !showRecordsList }
+                ) {
+                    Text(
+                        text = if (showRecordsList) stringResource(R.string.cycle_hide_records_list) else stringResource(R.string.cycle_show_records_list)
+                    )
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -336,6 +347,31 @@ fun CycleTrackerScreen(
                     Spacer(Modifier.height(16.dp))
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
+
+                // --- All records list ---
+                if (showRecordsList && cycleRecords.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.cycle_records_list_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(
+                            items = cycleRecords.sortedByDescending { it.startEpochDay },
+                            key = { it.id }
+                        ) { record ->
+                            RecordItem(
+                                record = record,
+                                onEdit = { openEditDialog(record, LocalDate.ofEpochDay(record.startEpochDay)) },
+                                onDelete = { viewModel.deleteCycleRecord(record) }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -522,4 +558,83 @@ fun CycleTrackerScreen(
     }
 }
 
+@Composable
+private fun RecordItem(
+    record: CycleRecord,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = LocalDate.ofEpochDay(record.startEpochDay)
+                        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault())),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                val endText = record.endEpochDay?.let {
+                    LocalDate.ofEpochDay(it)
+                        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
+                } ?: stringResource(R.string.cycle_dialog_open)
+                Text(
+                    text = stringResource(R.string.cycle_record_range,
+                        LocalDate.ofEpochDay(record.startEpochDay)
+                            .format(DateTimeFormatter.ofPattern("dd.MM", Locale.getDefault())),
+                        endText
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (record.flowIntensity != null) {
+                    Text(
+                        text = when (record.flowIntensity) {
+                            "LIGHT" -> stringResource(R.string.cycle_flow_light)
+                            "MEDIUM" -> stringResource(R.string.cycle_flow_medium)
+                            "HEAVY" -> stringResource(R.string.cycle_flow_heavy)
+                            else -> record.flowIntensity
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                if (record.notes != null && record.notes.isNotEmpty()) {
+                    Text(
+                        text = record.notes,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        maxLines = 2
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = onEdit,
+                ) {
+                    Text(stringResource(R.string.common_edit))
+                }
+                IconButton(
+                    onClick = onDelete,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = "")
+                }
+            }
+        }
+        Divider(modifier = Modifier.fillMaxWidth())
+    }
+}
 

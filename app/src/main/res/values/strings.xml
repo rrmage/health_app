@@ -205,6 +205,12 @@
     <string name="cycle_dialog_notes">Notes</string>
     <string name="cycle_dialog_error_end_before_start">End date must be after start date</string>
 
+    <!-- Cycle Tracker Records List -->
+    <string name="cycle_records_list_title">All cycle records</string>
+    <string name="cycle_record_range">%1$s – %2$s</string>
+    <string name="cycle_show_records_list">Show records list</string>
+    <string name="cycle_hide_records_list">Hide records list</string>
+
     <!-- Common -->
     <string name="common_delete_short">Delete</string>
     <string name="common_time">Time</string>

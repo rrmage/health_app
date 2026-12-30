@@ -13,7 +13,7 @@ data class AppSettings(
     val lowStockAlertEnabled: Boolean = true,
     val purchaseReminderEnabled: Boolean = true,
     val themeMode: String = "SYSTEM",
-    val backgroundMode: String = "GRADIENT_BLUE_PURPLE",
+    val backgroundMode: String = "SOLID_WARM",
     val languageCode: String = "system",
     val notificationSoundUri: String = "default",
     val sugarReminderEnabled: Boolean = true,

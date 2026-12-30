@@ -2,12 +2,9 @@ package com.healthmonitor.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,10 +14,12 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,7 +31,9 @@ import com.healthmonitor.data.local.CycleForecastCalculator
 import com.healthmonitor.data.local.ForecastConfidence
 import com.healthmonitor.ui.theme.CycleColor
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -79,6 +80,8 @@ fun CycleTrackerScreen(
     var editFlowIntensity by remember { mutableStateOf<String?>(null) }
     var editNotes by remember { mutableStateOf("") }
     var showRecordsList by remember { mutableStateOf(false) }
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
 
     fun closeEditDialog() {
         showEditDialog = false
@@ -87,6 +90,8 @@ fun CycleTrackerScreen(
         editEndDate = null
         editFlowIntensity = null
         editNotes = ""
+        showStartPicker = false
+        showEndPicker = false
     }
 
     fun openEditDialog(record: CycleRecord?, clickedDate: LocalDate) {
@@ -129,6 +134,7 @@ fun CycleTrackerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -152,18 +158,20 @@ fun CycleTrackerScreen(
                     }
                 }
 
-                Button(
-                    onClick = {
-                        showRecordsList = !showRecordsList
-                        if (showRecordsList) {
-                            viewModel.loadAllRecords()
-                        }
-                    }
-                ) {
-                    Text(
-                        text = if (showRecordsList) stringResource(R.string.cycle_hide_records_list) else stringResource(R.string.cycle_show_records_list)
-                    )
-                }
+TextButton(
+    onClick = {
+        showRecordsList = !showRecordsList
+        if (showRecordsList) {
+            viewModel.loadAllRecords()
+        }
+    }
+) {
+    Icon(Icons.Default.List, contentDescription = null)
+    Spacer(Modifier.width(8.dp))
+    Text(
+        text = if (showRecordsList) stringResource(R.string.cycle_hide_records_list) else stringResource(R.string.cycle_show_records_list)
+    )
+}
 
                 Spacer(Modifier.height(16.dp))
 
@@ -184,62 +192,65 @@ fun CycleTrackerScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(7),
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    repeat(daysInMonth) { dayIndex ->
-                        val day = dayIndex + 1
-                        val clickedDate = LocalDate.of(selectedYearMonth.year, selectedYearMonth.month, day)
-                        val isToday = clickedDate == LocalDate.now()
-                        val dayRecords = viewModel.getRecordsForDay(day)
-                        val isCycleDay = viewModel.isDayInCycle(day)
-                        val isPredicted = viewModel.isDayPredicted(day)
-
-                        item {
-                            Card(
-                                modifier = Modifier
-                                    .aspectRatio(1f)
-                                    .clickable {
-                                        val existingRecord = cycleRecords.find { cr ->
-                                            cr.startEpochDay == clickedDate.toEpochDay() ||
-                                                (cr.endEpochDay != null && cr.endEpochDay == clickedDate.toEpochDay())
+val weeks = (daysInMonth + 6) / 7
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (w in 0 until weeks) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            for (d in 0..6) {
+                                val day = w * 7 + d + 1
+                                if (day in 1..daysInMonth) {
+                                    val clickedDate = LocalDate.of(selectedYearMonth.year, selectedYearMonth.month, day)
+                                    val isToday = clickedDate == LocalDate.now()
+                                    val dayRecords = viewModel.getRecordsForDay(day)
+                                    val isCycleDay = viewModel.isDayInCycle(day)
+                                    val isPredicted = viewModel.isDayPredicted(day)
+                                    Card(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .aspectRatio(1f)
+                                            .clickable {
+                                                val existingRecord = cycleRecords.find { cr ->
+                                                    cr.startEpochDay == clickedDate.toEpochDay() ||
+                                                        (cr.endEpochDay != null && cr.endEpochDay == clickedDate.toEpochDay())
+                                                }
+                                                openEditDialog(existingRecord, clickedDate)
+                                            },
+                                        shape = RoundedCornerShape(8.dp),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (isPredicted) CycleColor.copy(alpha = 0.15f)
+                                            else if (isCycleDay) CycleColor.copy(alpha = 0.25f)
+                                            else if (isToday) MaterialTheme.colorScheme.surfaceVariant
+                                            else MaterialTheme.colorScheme.background
+                                        )
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxSize(),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.Center
+                                        ) {
+                                            Text(
+                                                text = day.toString(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            dayRecords.forEach { cr ->
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(6.dp)
+                                                        .background(CycleColor, CircleShape)
+                                                )
+                                            }
+                                            if (isPredicted && dayRecords.isEmpty()) {
+                                                Text(
+                                                    text = "•",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = CycleColor.copy(alpha = 0.5f)
+                                                )
+                                            }
                                         }
-                                        openEditDialog(existingRecord, clickedDate)
-                                    },
-                                shape = RoundedCornerShape(8.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isPredicted) CycleColor.copy(alpha = 0.15f)
-                                    else if (isCycleDay) CycleColor.copy(alpha = 0.25f)
-                                    else if (isToday) MaterialTheme.colorScheme.surfaceVariant
-                                    else MaterialTheme.colorScheme.background
-                                )
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(
-                                        text = day.toString(),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    dayRecords.forEach { cr ->
-                                        Box(
-                                            modifier = Modifier
-                                                .size(6.dp)
-                                                .background(CycleColor, CircleShape)
-                                        )
                                     }
-                                    if (isPredicted && dayRecords.isEmpty()) {
-                                        Text(
-                                            text = "•",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = CycleColor.copy(alpha = 0.5f)
-                                        )
-                                    }
+                                } else {
+                                    Spacer(Modifier.weight(1f).aspectRatio(1f))
                                 }
                             }
                         }
@@ -370,13 +381,8 @@ fun CycleTrackerScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            items(
-                                items = allCycleRecords,
-                                key = { it.id }
-                            ) { record ->
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            allCycleRecords.forEach { record ->
                                 RecordItem(
                                     record = record,
                                     onEdit = { openEditDialog(record, LocalDate.ofEpochDay(record.startEpochDay)) },
@@ -415,24 +421,25 @@ fun CycleTrackerScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        Text(
-                            text = editStartDate?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault())) ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                    Text(
+                        text = editStartDate?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault())) ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { showStartPicker = true }
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { editStartDate = editStartDate?.minusDays(1) }) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = null)
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(onClick = { editStartDate = editStartDate?.minusDays(1) }, modifier = Modifier.weight(1f)) {
-                            Text("←")
-                        }
-                        Button(onClick = { editStartDate = editStartDate?.plusDays(1) }, modifier = Modifier.weight(1f)) {
-                            Text("→")
-                        }
+                    IconButton(onClick = { editStartDate = editStartDate?.plusDays(1) }) {
+                        Icon(Icons.Default.ChevronRight, contentDescription = null)
                     }
+                }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -443,40 +450,34 @@ fun CycleTrackerScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        Text(
-                            text = editEndDate?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
-                                ?: stringResource(R.string.cycle_dialog_open),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                    Text(
+                        text = editEndDate?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
+                            ?: stringResource(R.string.cycle_dialog_open),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { showEndPicker = true }
+                    )
+                }
+                if (editEndDate == null) {
+                    TextButton(onClick = { showEndPicker = true }) {
+                        Text(stringResource(R.string.cycle_action_set_end_date))
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            onClick = { editEndDate = editEndDate?.minusDays(1) },
-                            enabled = editEndDate != null,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("←")
-                        }
-                        Button(
-                            onClick = { editEndDate = editEndDate?.plusDays(1) },
-                            enabled = editEndDate != null,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("→")
-                        }
-                        Button(
-                            onClick = { editEndDate = null },
-                            enabled = editEndDate != null,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(stringResource(R.string.cycle_dialog_clear_end))
-                        }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { editEndDate = editEndDate?.minusDays(1) }, enabled = editEndDate != null) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = null)
                     }
+                    IconButton(onClick = { editEndDate = editEndDate?.plusDays(1) }, enabled = editEndDate != null) {
+                        Icon(Icons.Default.ChevronRight, contentDescription = null)
+                    }
+TextButton(onClick = { editEndDate = null }, enabled = editEndDate != null) {
+    Text(stringResource(R.string.cycle_dialog_clear_end))
+}
+                }
                     // Flow intensity
                     Text(
                         text = stringResource(R.string.cycle_dialog_flow_intensity),
@@ -492,11 +493,17 @@ fun CycleTrackerScreen(
                             Button(
                                 onClick = { editFlowIntensity = value },
                                 enabled = true,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isSelected) CycleColor else MaterialTheme.colorScheme.secondaryContainer
+                                    containerColor = if (isSelected) CycleColor else MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
                                 )
                             ) {
-                                Text(stringResource(stringRes))
+                                Text(
+                                    text = stringResource(stringRes),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                             if (index < intensities.lastIndex) Spacer(Modifier.width(4.dp))
                         }
@@ -569,7 +576,53 @@ fun CycleTrackerScreen(
                 }
             }
         )
-    }
+
+        if (showStartPicker) {
+            val initial = editStartDate?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+            val state = rememberDatePickerState(initialSelectedDateMillis = initial)
+            DatePickerDialog(
+                onDismissRequest = { showStartPicker = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        state.selectedDateMillis?.let { ms ->
+                            editStartDate = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
+                        }
+                        showStartPicker = false
+                    }) { Text(stringResource(R.string.common_save)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showStartPicker = false }) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                }
+            ) {
+                DatePicker(state = state)
+            }
+        }
+
+        if (showEndPicker) {
+            val initial = editEndDate?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+            val state = rememberDatePickerState(initialSelectedDateMillis = initial)
+            DatePickerDialog(
+                onDismissRequest = { showEndPicker = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        state.selectedDateMillis?.let { ms ->
+                            editEndDate = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
+                        }
+                        showEndPicker = false
+                    }) { Text(stringResource(R.string.common_save)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showEndPicker = false }) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                }
+            ) {
+                DatePicker(state = state)
+            }
+        }
+}
 }
 
 @Composable
@@ -633,6 +686,11 @@ private fun RecordItem(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (record.endEpochDay == null) {
+                    TextButton(onClick = onEdit) {
+                        Text(stringResource(R.string.cycle_action_set_end_date))
+                    }
+                }
                 TextButton(
                     onClick = onEdit,
                 ) {

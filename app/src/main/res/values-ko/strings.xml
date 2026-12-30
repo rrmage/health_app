@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">건강 모니터</string>
+    <string name="app_name">OneWhoCares</string>
     
     <!-- Navigation -->
     <string name="nav_home">홈</string>
@@ -86,8 +86,8 @@
     <string name="settings_purchase">구매 알림</string>
     <string name="settings_alerts_info">구매 간격 종료 5 일 전 알림</string>
     <string name="settings_about">정보</string>
-    <string name="settings_version">건강 모니터 v1.0</string>
-    <string name="settings_description">혈압 모니터링 및 약 관리</string>
+    <string name="settings_version">OneWhoCares v1.0</string>
+    <string name="settings_description">오프라인 건강 일지입니다. 모든 데이터는 기기에만 저장됩니다.</string>
     <string name="settings_save">저장</string>
     <string name="settings_cancel">취소</string>
     <!-- Cycle Tracker -->

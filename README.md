@@ -67,7 +67,7 @@
 | Язык | Kotlin 1.9.20 |
 | UI | Jetpack Compose, Material 3, Navigation Compose |
 | Архитектура | MVVM, StateFlow, Hilt DI |
-| Хранилище | Room 2.6.1 (SQLite), миграции до v14 |
+| Хранилище | Room 2.6.1 (SQLite), схема v16, 11 миграций v5→16 |
 | Фон | WorkManager 2.9, AlarmManager, BroadcastReceiver |
 | Health Connect | `androidx.health.connect:connect-client:1.1.0-alpha07` |
 | Криптография | PBKDF2-HMAC-SHA256 (`javax.crypto`) |
@@ -162,7 +162,7 @@ emulator -avd <avd_name> -gpu swiftshader_indirect -no-snapshot-load
 
 ## ✅ Тестирование
 
-В проекте **102 JUnit-теста** в 12 наборах:
+В проекте **144 JUnit-теста** в 18 наборах (0 failures/errors):
 
 | Набор | Что проверяет |
 |-------|---------------|

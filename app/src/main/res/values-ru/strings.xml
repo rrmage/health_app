@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Монитор Здоровья</string>
+    <string name="app_name">OneWhoCares</string>
     
     <!-- Navigation -->
     <string name="nav_home">Главная</string>
@@ -90,8 +90,8 @@
     <string name="settings_purchase">Напоминания о покупке</string>
     <string name="settings_alerts_info">Уведомлять за 5 дней до конца интервала</string>
     <string name="settings_about">О приложении</string>
-    <string name="settings_version">Монитор Здоровья v1.0</string>
-    <string name="settings_description">Контроль давления и учёт лекарств</string>
+    <string name="settings_version">OneWhoCares v1.0</string>
+    <string name="settings_description">Ваш офлайн-дневник здоровья. Все данные остаются на устройстве.</string>
     <string name="settings_save">Сохранить</string>
     <string name="settings_cancel">Отмена</string>
     <!-- Cycle Tracker -->

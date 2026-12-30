@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">健康监测</string>
+    <string name="app_name">OneWhoCares</string>
     
     <!-- Navigation -->
     <string name="nav_home">首页</string>
@@ -86,8 +86,8 @@
     <string name="settings_purchase">购买提醒</string>
     <string name="settings_alerts_info">在购买间隔结束前 5 天提醒</string>
     <string name="settings_about">关于</string>
-    <string name="settings_version">健康监测 v1.0</string>
-    <string name="settings_description">监测血压，管理药物</string>
+    <string name="settings_version">OneWhoCares v1.0</string>
+    <string name="settings_description">您的离线健康日记。所有数据都保存在设备上。</string>
     <string name="settings_save">保存</string>
     <string name="settings_cancel">取消</string>
     <!-- Cycle Tracker -->

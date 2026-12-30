@@ -35,7 +35,7 @@ class SettingsViewModel @Inject constructor(
         private set
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
         private set
-    var backgroundMode by mutableStateOf("GRADIENT_BLUE_PURPLE")
+    var backgroundMode by mutableStateOf("SOLID_WARM")
         private set
     var languageCode by mutableStateOf("system")
         private set

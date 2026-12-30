@@ -27,35 +27,37 @@ import androidx.core.view.WindowCompat
 import java.util.Locale
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TealPrimaryDark,
-    onPrimary = TealOnPrimaryDark,
-    primaryContainer = TealPrimaryContainerDark,
-    onPrimaryContainer = TealOnPrimaryContainerDark,
-    secondary = SlateSecondaryDark,
-    secondaryContainer = SlateSecondaryContainerDark,
-    onSecondaryContainer = SlateOnSecondaryContainerDark,
-    tertiary = Pink80,
+    primary = PrimaryDark,
+    onPrimary = OnPrimaryDark,
+    primaryContainer = PrimaryContainerDark,
+    onPrimaryContainer = OnPrimaryContainerDark,
+    secondary = SecondaryDark,
+    secondaryContainer = SecondaryContainerDark,
+    onSecondaryContainer = OnSecondaryContainerDark,
+    tertiary = TertiaryDark,
     background = SurfaceDark,
     surface = SurfaceDark,
     surfaceVariant = SurfaceVariantDark,
     onSurface = OnSurfaceDark,
-    onSurfaceVariant = OnSurfaceVariantDark
+    onSurfaceVariant = OnSurfaceVariantDark,
+    outline = OutlineDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = TealPrimaryLight,
-    onPrimary = TealOnPrimaryLight,
-    primaryContainer = TealPrimaryContainerLight,
-    onPrimaryContainer = TealOnPrimaryContainerLight,
-    secondary = SlateSecondaryLight,
-    secondaryContainer = SlateSecondaryContainerLight,
-    onSecondaryContainer = SlateOnSecondaryContainerLight,
-    tertiary = Pink40,
+    primary = PrimaryLight,
+    onPrimary = OnPrimaryLight,
+    primaryContainer = PrimaryContainerLight,
+    onPrimaryContainer = OnPrimaryContainerLight,
+    secondary = SecondaryLight,
+    secondaryContainer = SecondaryContainerLight,
+    onSecondaryContainer = OnSecondaryContainerLight,
+    tertiary = TertiaryLight,
     background = SurfaceLight,
     surface = SurfaceLight,
     surfaceVariant = SurfaceVariantLight,
     onSurface = OnSurfaceLight,
-    onSurfaceVariant = OnSurfaceVariantLight
+    onSurfaceVariant = OnSurfaceVariantLight,
+    outline = OutlineLight
 )
 
 enum class ThemeMode {
@@ -191,13 +193,11 @@ fun getBackgroundBrush(backgroundMode: String): Brush {
             colors = listOf(Color(0xFF0F2027), Color(0xFF2C5364)),
             start = start, end = end
         )
+        "SOLID_WARM" -> Brush.verticalGradient(listOf(Color(0xFFF6F3EE), Color(0xFFF6F3EE)))
         "SOLID_BLUE" -> Brush.verticalGradient(listOf(Color(0xFF1976D2), Color(0xFF1976D2)))
         "SOLID_GREEN" -> Brush.verticalGradient(listOf(Color(0xFF388E3C), Color(0xFF388E3C)))
         "SOLID_PURPLE" -> Brush.verticalGradient(listOf(Color(0xFF7B1FA2), Color(0xFF7B1FA2)))
         "SOLID_TEAL" -> Brush.verticalGradient(listOf(Color(0xFF00796B), Color(0xFF00796B)))
-        else -> Brush.linearGradient(
-            colors = listOf(Color(0xFF1976D2), Color(0xFF7B1FA2)),
-            start = start, end = end
-        )
+        else -> Brush.verticalGradient(listOf(Color(0xFFF6F3EE), Color(0xFFF6F3EE)))
     }
 }

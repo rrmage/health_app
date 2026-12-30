@@ -191,6 +191,20 @@
     <string name="home_cycle_tracker_title">Cycle Tracker</string>
     <string name="home_cycle_tracker_subtitle">Track your menstrual cycle</string>
 
+    <!-- Cycle Tracker Dialog -->
+    <string name="cycle_dialog_new_record">New cycle record</string>
+    <string name="cycle_dialog_edit_record">Edit cycle record</string>
+    <string name="cycle_dialog_start_date">Start date</string>
+    <string name="cycle_dialog_end_date">End date</string>
+    <string name="cycle_dialog_open">Open</string>
+    <string name="cycle_dialog_clear_end">Clear</string>
+    <string name="cycle_dialog_flow_intensity">Flow intensity</string>
+    <string name="cycle_flow_light">Light</string>
+    <string name="cycle_flow_medium">Medium</string>
+    <string name="cycle_flow_heavy">Heavy</string>
+    <string name="cycle_dialog_notes">Notes</string>
+    <string name="cycle_dialog_error_end_before_start">End date must be after start date</string>
+
     <!-- Common -->
     <string name="common_delete_short">Delete</string>
     <string name="common_time">Time</string>
@@ -451,5 +465,7 @@
     <string name="analytics_alert_weight_change">Weight changed by %1$s kg over 30 days</string>
     <string name="analytics_alert_cholesterol">Cholesterol above target: %1$s mmol/L</string>
     <string name="analytics_alert_uric">Uric acid above target: %1$s %2$s</string>
-</resources>
+    <string name="common_cancel">Cancel</string>\n</resources>
+
+
 

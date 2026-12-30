@@ -133,4 +133,28 @@ class CycleTrackerViewModel @Inject constructor(
             }
         }
     }
+
+    fun updateCycleRecord(record: CycleRecord) {
+        viewModelScope.launch {
+            repository.updateCycleRecord(record)
+            loadRecords()
+            recomputeForecast()
+        }
+    }
+
+    fun insertCycleRecord(record: CycleRecord) {
+        viewModelScope.launch {
+            repository.insertCycleRecord(record)
+            loadRecords()
+            recomputeForecast()
+        }
+    }
+
+    fun deleteCycleRecord(record: CycleRecord) {
+        viewModelScope.launch {
+            repository.deleteCycleRecord(record)
+            loadRecords()
+            recomputeForecast()
+        }
+    }
 }

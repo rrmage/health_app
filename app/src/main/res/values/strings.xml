@@ -471,7 +471,8 @@
     <string name="analytics_alert_weight_change">Weight changed by %1$s kg over 30 days</string>
     <string name="analytics_alert_cholesterol">Cholesterol above target: %1$s mmol/L</string>
     <string name="analytics_alert_uric">Uric acid above target: %1$s %2$s</string>
-    <string name="common_cancel">Cancel</string>\n</resources>
+    <string name="common_cancel">Cancel</string>
+</resources>
 
 
 

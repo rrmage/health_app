@@ -190,26 +190,8 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
 
 val MIGRATION_15_16 = object : Migration(15, 16) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        // Ensure app_settings table exists before adding column
-        db.execSQL("""
-            CREATE TABLE IF NOT EXISTS app_settings (
-                id INTEGER PRIMARY KEY NOT NULL,
-                bpReminderEnabled INTEGER NOT NULL DEFAULT 1,
-                bpReminderTimes TEXT NOT NULL DEFAULT '08:00',
-                bpMeasurementsPerDay INTEGER NOT NULL DEFAULT 1,
-                lowStockAlertEnabled INTEGER NOT NULL DEFAULT 1,
-                purchaseReminderEnabled INTEGER NOT NULL DEFAULT 1,
-                themeMode TEXT NOT NULL DEFAULT 'SYSTEM',
-                backgroundMode TEXT NOT NULL DEFAULT 'GRADIENT_BLUE_PURPLE',
-                languageCode TEXT NOT NULL DEFAULT 'system',
-                notificationSoundUri TEXT NOT NULL DEFAULT 'default',
-                sugarReminderEnabled INTEGER NOT NULL DEFAULT 1,
-                sugarReminderTimes TEXT NOT NULL DEFAULT '08:00',
-                sugarMeasurementsPerDay INTEGER NOT NULL DEFAULT 1,
-                cycleTrackerEnabled INTEGER NOT NULL DEFAULT 0
-            )
-        """)
-        db.addColumnIfNotExists("app_settings", "cycleTrackerEnabled", "INTEGER NOT NULL DEFAULT 0")
+        // Add cycleTrackerEnabled column to settings table (idempotent)
+        db.addColumnIfNotExists("settings", "cycleTrackerEnabled", "INTEGER NOT NULL DEFAULT 0")
     }
 }
 

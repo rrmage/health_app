@@ -83,7 +83,10 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     if (!isUnlocked && AppLockPreferences.isLockEnabled(this)) {
-                        AppLockScreen(onUnlocked = { isUnlocked = true })
+                        AppLockScreen(
+                            onUnlocked = { isUnlocked = true },
+                            onForgotPin = { isUnlocked = true }
+                        )
                     } else {
                         val navController = rememberNavController()
                         LaunchedEffect(pendingStartRoute) {

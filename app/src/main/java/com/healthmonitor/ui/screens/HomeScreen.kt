@@ -55,7 +55,14 @@ fun HomeScreen(
     onNavigateToCholesterol: () -> Unit,
     onNavigateToAnalytics: () -> Unit,
     viewModel: HomeViewModel,
-    onNavigateToCycleTracker: () -> Unit = {}
+    onNavigateToCycleTracker: () -> Unit = {},
+    onAddBpClick: () -> Unit = {},
+    onAddSugarClick: () -> Unit = {},
+    onAddUricAcidClick: () -> Unit = {},
+    onAddWeightClick: () -> Unit = {},
+    onAddTemperatureClick: () -> Unit = {},
+    onAddBloodOxygenClick: () -> Unit = {},
+    onAddCholesterolClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val cycleTrackerEnabled by viewModel.cycleTrackerEnabled.collectAsState()
@@ -134,7 +141,14 @@ fun HomeScreen(
                     onWeightClick = onNavigateToWeight,
                     onTemperatureClick = onNavigateToTemperature,
                     onBloodOxygenClick = onNavigateToBloodOxygen,
-                    onCholesterolClick = onNavigateToCholesterol
+                    onCholesterolClick = onNavigateToCholesterol,
+                    onAddBpClick = onAddBpClick,
+                    onAddSugarClick = onAddSugarClick,
+                    onAddUricAcidClick = onAddUricAcidClick,
+                    onAddWeightClick = onAddWeightClick,
+                    onAddTemperatureClick = onAddTemperatureClick,
+                    onAddBloodOxygenClick = onAddBloodOxygenClick,
+                    onAddCholesterolClick = onAddCholesterolClick
                 )
             }
 
@@ -229,7 +243,14 @@ private fun MetricsGridSection(
     onWeightClick: () -> Unit,
     onTemperatureClick: () -> Unit,
     onBloodOxygenClick: () -> Unit,
-    onCholesterolClick: () -> Unit
+    onCholesterolClick: () -> Unit,
+    onAddBpClick: () -> Unit = {},
+    onAddSugarClick: () -> Unit = {},
+    onAddUricAcidClick: () -> Unit = {},
+    onAddWeightClick: () -> Unit = {},
+    onAddTemperatureClick: () -> Unit = {},
+    onAddBloodOxygenClick: () -> Unit = {},
+    onAddCholesterolClick: () -> Unit = {}
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -246,17 +267,18 @@ private fun MetricsGridSection(
                 lastBp.systolic < 140 && lastBp.diastolic < 90 -> WarningColor
                 else -> BloodPressureColor
             }
-            MetricTileCard(
-                title = stringResource(R.string.home_last_bp),
-                value = if (lastBp != null) "${lastBp.systolic}/${lastBp.diastolic}" else "—",
-                subtitle = if (lastBp != null) "mmHg • ${lastBp.pulse} bpm" else stringResource(R.string.home_no_measurements),
-                dateText = lastBp?.let { DateUtils.formatShortDate(it.timestamp) },
-                icon = Icons.Default.Favorite,
-                accentColor = BloodPressureColor,
-                statusColor = bpStatusColor,
-                onClick = onBpClick,
-                modifier = Modifier.weight(1f)
-            )
+                MetricTileCard(
+                    title = stringResource(R.string.home_last_bp),
+                    value = if (lastBp != null) "${lastBp.systolic}/${lastBp.diastolic}" else "—",
+                    subtitle = if (lastBp != null) "mmHg • ${lastBp.pulse} bpm" else stringResource(R.string.home_no_measurements),
+                    dateText = lastBp?.let { DateUtils.formatShortDate(it.timestamp) },
+                    icon = Icons.Default.Favorite,
+                    accentColor = BloodPressureColor,
+                    statusColor = bpStatusColor,
+                    onClick = onBpClick,
+                    onAddClick = onAddBpClick,
+                    modifier = Modifier.weight(1f)
+                )
 
             val sugarStatusColor = when {
                 lastSugar == null -> null
@@ -273,17 +295,18 @@ private fun MetricsGridSection(
                     else -> it.measurementType
                 }
             }
-            MetricTileCard(
-                title = stringResource(R.string.home_last_sugar),
-                value = if (lastSugar != null) String.format(Locale.US, "%.1f", lastSugar.glucoseLevel) else "—",
-                subtitle = if (lastSugar != null) "${stringResource(R.string.bs_glucose_unit)} • $sugarTypeLabel" else stringResource(R.string.home_no_measurements),
-                dateText = lastSugar?.let { DateUtils.formatShortDate(it.timestamp) },
-                icon = Icons.Default.Bloodtype,
-                accentColor = BloodSugarColor,
-                statusColor = sugarStatusColor,
-                onClick = onSugarClick,
-                modifier = Modifier.weight(1f)
-            )
+                MetricTileCard(
+                    title = stringResource(R.string.home_last_sugar),
+                    value = if (lastSugar != null) String.format(Locale.US, "%.1f", lastSugar.glucoseLevel) else "—",
+                    subtitle = if (lastSugar != null) "${stringResource(R.string.bs_glucose_unit)} • $sugarTypeLabel" else stringResource(R.string.home_no_measurements),
+                    dateText = lastSugar?.let { DateUtils.formatShortDate(it.timestamp) },
+                    icon = Icons.Default.Bloodtype,
+                    accentColor = BloodSugarColor,
+                    statusColor = sugarStatusColor,
+                    onClick = onSugarClick,
+                    onAddClick = onAddSugarClick,
+                    modifier = Modifier.weight(1f)
+                )
         }
 
         Row(
@@ -305,6 +328,7 @@ private fun MetricsGridSection(
                 accentColor = UricAcidColor,
                 statusColor = uaStatusColor,
                 onClick = onUricAcidClick,
+                onAddClick = onAddUricAcidClick,
                 modifier = Modifier.weight(1f)
             )
 
@@ -327,6 +351,7 @@ private fun MetricsGridSection(
                 accentColor = WeightColor,
                 statusColor = bmiStatusColor,
                 onClick = onWeightClick,
+                onAddClick = onAddWeightClick,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -354,6 +379,7 @@ private fun MetricsGridSection(
                 accentColor = TemperatureColor,
                 statusColor = temperatureStatusColor,
                 onClick = onTemperatureClick,
+                onAddClick = onAddTemperatureClick,
                 modifier = Modifier.weight(1f)
             )
 
@@ -378,6 +404,7 @@ private fun MetricsGridSection(
                 accentColor = BloodOxygenColor,
                 statusColor = oxygenStatusColor,
                 onClick = onBloodOxygenClick,
+                onAddClick = onAddBloodOxygenClick,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -405,7 +432,8 @@ private fun MetricsGridSection(
             icon = Icons.Default.WaterDrop,
             accentColor = CholesterolColor,
             statusColor = cholesterolStatusColor,
-            onClick = onCholesterolClick
+            onClick = onCholesterolClick,
+            onAddClick = onAddCholesterolClick
         )
     }
 }
@@ -420,6 +448,7 @@ private fun MetricTileCard(
     accentColor: Color,
     statusColor: Color?,
     onClick: () -> Unit,
+    onAddClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -452,6 +481,17 @@ private fun MetricTileCard(
                             .size(9.dp)
                             .clip(CircleShape)
                             .background(statusColor)
+                    )
+                }
+                IconButton(
+                    onClick = onAddClick,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }

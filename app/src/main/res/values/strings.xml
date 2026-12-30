@@ -344,6 +344,8 @@
     <string name="lock_screen_title">Health Monitor Locked</string>
     <string name="lock_enter_pin">Enter 4-digit PIN</string>
     <string name="lock_wrong_pin">Incorrect PIN. Try again.</string>
+    <string name="lock_forgot_pin">Forgot PIN?</string>
+    <string name="lock_reset_success">PIN cleared. Set a new PIN in Settings.</string>
     <string name="lock_use_biometric">Use biometric unlock</string>
     <string name="lock_biometric_subtitle">Verify your identity to unlock</string>
     <string name="widget_add_bp">+ BP</string>

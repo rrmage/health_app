@@ -43,3 +43,25 @@
    - Проверить размер release-APK после R8.
 ## ✅ Выполнено (сессия 2026-12-30 — локализация)
 - **Локализация циклов**: добавлены переводы cycle_records_list_title, cycle_show_records_list, cycle_hide_records_list, cycle_record_range, cycle_records_list_empty во все 4 локали (ru, uk, ko, zh). Пустое состояние списка реализовано (текст + кнопка). Компиляция и тесты проходят.
+
+## Выполнено (сессия 2026-12-30 - UX и тесты)
+- EmptyState компонент: создан ui/components/EmptyState.kt - переиспользуемый компонент для пустых состояний (заголовок, подзаголовок, кнопка действия).
+- Тесты AppLockPreferences: добавлен AppLockPreferencesHashTest (5 тестов: детерминированность, разные PIN, разные соли, base64-формат, пустой PIN). Компиляция и тесты проходят.
+
+## Выполнено (сессия 2026-12-30 - PIN reset)
+- Добавлена кнопка 'Forgot PIN?' на AppLockScreen (только при включённой биометрии). При успешной биометрии PIN очищается (AppLockPreferences.clearPin) и приложение разблокируется. Добавлены строки lock_forgot_pin и lock_reset_success.
+
+## Выполнено (сессия 2026-12-30 - Виджет)
+- Добавлено время последнего замера (widget_last_updated) в виджет. Вычисляется как max(timestamp) среди BP, сахара и веса. Формат dd.MM HH:mm.
+
+## Выполнено (сессия 2026-12-30 - Автобэкап)
+- Автобэкап уже содержит ротацию (MAX_BACKUPS = 7) и сохранение timestamp последнего бэкапа. Статус отображается в ExportImportScreen.
+
+## Выполнено (сессия 2026-12-30 - Быстрый + на плитках)
+- Добавлена кнопка '+' на каждой плитке метрики на HomeScreen (MetricTileCard). Переданы колбэки onAdd* через HomeScreen -> MetricsGridSection -> MetricTileCard. Навигация в AppNavGraph подключена (add_blood_pressure, add_blood_sugar, add_weight, add_body_temperature, add_blood_oxygen, add_cholesterol, add_uric_acid).
+
+## Замечание по API миграции (item 5)
+- Замена PullToRefreshContainer на PullToRefreshBox и обновление Compose BOM (2023.10.01 -> 2024.10.01) НЕ выполнена: недоступны свежие артефакты compose.material3 (в кэше только 1.1.2-1.3.1, новые версии не скачиваются). Повторить при наличии сети/доступа к Maven.
+
+## Выполнено (сессия 2026-12-30 - Тесты AutoBackupPreferences)
+- Добавлен AutoBackupPreferencesTest (10 тестов): enable/dee-начальное значение, setFolderUri/null-пусто, getLastBackupTimestamp/default 0, verify через Mockito SharedPreferences. Все тесты проходят.

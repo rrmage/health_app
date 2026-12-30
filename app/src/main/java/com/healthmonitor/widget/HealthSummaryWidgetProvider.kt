@@ -51,11 +51,20 @@ class HealthSummaryWidgetProvider : AppWidgetProvider() {
                 val sugarText = if (lastSugar != null) String.format(Locale.US, "%.1f", lastSugar.glucoseLevel) else "—"
                 val weightText = if (lastWeight != null) "${String.format(Locale.US, "%.1f", lastWeight.weightKg)} kg" else "—"
 
+                val lastUpdatedMs = listOfNotNull(lastBp?.timestamp, lastSugar?.timestamp, lastWeight?.timestamp).maxOrNull()
+                val lastUpdatedText = if (lastUpdatedMs != null) {
+                    val sdf = java.text.SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+                    sdf.format(java.util.Date(lastUpdatedMs))
+                } else {
+                    "—"
+                }
+
                 for (widgetId in appWidgetIds) {
                     val views = RemoteViews(context.packageName, R.layout.widget_health_summary)
                     views.setTextViewText(R.id.widget_bp_value, bpText)
                     views.setTextViewText(R.id.widget_sugar_value, sugarText)
                     views.setTextViewText(R.id.widget_weight_value, weightText)
+                    views.setTextViewText(R.id.widget_last_updated, lastUpdatedText)
 
                     views.setOnClickPendingIntent(
                         R.id.widget_root,

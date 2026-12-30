@@ -25,7 +25,8 @@ import com.healthmonitor.security.AppLockPreferences
 
 @Composable
 fun AppLockScreen(
-    onUnlocked: () -> Unit
+    onUnlocked: () -> Unit,
+    onForgotPin: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var enteredPin by remember { mutableStateOf("") }
@@ -42,6 +43,21 @@ fun AppLockScreen(
                 subtitle = context.getString(R.string.lock_biometric_subtitle),
                 cancelText = context.getString(R.string.settings_cancel),
                 onSuccess = onUnlocked
+            )
+        }
+    }
+
+    fun triggerBiometricReset() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            showFrameworkBiometricPrompt(
+                context = context,
+                title = context.getString(R.string.lock_screen_title),
+                subtitle = context.getString(R.string.lock_biometric_subtitle),
+                cancelText = context.getString(R.string.settings_cancel),
+                onSuccess = {
+                    AppLockPreferences.clearPin(context)
+                    onForgotPin()
+                }
             )
         }
     }
@@ -102,6 +118,15 @@ fun AppLockScreen(
             }
 
             Spacer(Modifier.height(32.dp))
+
+            if (biometricEnabled) {
+                TextButton(onClick = {
+                    triggerBiometricReset()
+                }) {
+                    Text(stringResource(R.string.lock_forgot_pin))
+                }
+                Spacer(Modifier.height(16.dp))
+            }
 
             val rows = listOf(
                 listOf("1", "2", "3"),

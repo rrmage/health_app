@@ -45,6 +45,13 @@ fun AppNavGraph(
                 onNavigateToCholesterol = { navController.navigate("cholesterol") },
                 onNavigateToAnalytics = { navController.navigate("analytics") },
                 onNavigateToCycleTracker = { navController.navigate("cycle_tracker") },
+                onAddBpClick = { navController.navigate("add_blood_pressure") },
+                onAddSugarClick = { navController.navigate("add_blood_sugar") },
+                onAddUricAcidClick = { navController.navigate("add_uric_acid") },
+                onAddWeightClick = { navController.navigate("add_weight") },
+                onAddTemperatureClick = { navController.navigate("add_body_temperature") },
+                onAddBloodOxygenClick = { navController.navigate("add_blood_oxygen") },
+                onAddCholesterolClick = { navController.navigate("add_cholesterol") },
                 viewModel = viewModel
             )
         }

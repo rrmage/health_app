@@ -8,12 +8,14 @@
     <string name="nav_blood_sugar">Цукор</string>
     <string name="nav_medications">Ліки</string>
     <string name="nav_today">Сьогодні</string>
-    <string name="nav_settings">Налаштування</string>
+    <string name="nav_settings">Параметри</string>
     
     <!-- Home Screen -->
     <string name="home_quick_stats">Швидка статистика</string>
     <string name="home_last_bp">Останнє вимірювання</string>
     <string name="home_pulse">Пульс</string>
+    <string name="home_label_bp">Тиск</string>
+    <string name="home_label_meds">Ліки</string>
     <string name="home_medications">Ліки</string>
     <string name="home_low_stock">мало</string>
     <string name="home_quick_actions">Швидкі дії</string>
@@ -386,4 +388,5 @@
     <string name="analytics_alert_weight_change">Вага змінилася на %1$s кг за 30 днів</string>
     <string name="analytics_alert_cholesterol">Холестерин вище цілі: %1$s ммоль/л</string>
     <string name="analytics_alert_uric">Сечова кислота вище норми: %1$s %2$s</string>
+    <string name="ua_last">Сечова кислота</string>
 </resources>

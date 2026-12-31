@@ -86,9 +86,9 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = { IconButton(onClick = onBackClick) { Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) } },
                 actions = {
-                    IconButton(onClick = {
-                        viewModel.saveSettings(context)
-                    }) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.common_save)) }
+                    TextButton(onClick = { viewModel.saveSettings(context) }) {
+                        Text(stringResource(R.string.common_save))
+                    }
                 }
             )
         }
@@ -136,7 +136,7 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(8.dp))
                 val langOption = LanguageOptions.find { it.code == languageCode }
-                val langName = langOption?.name ?: languageCode
+                val langName = langOption?.nativeName ?: languageCode
                 Button(onClick = { showLanguageDialog = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(langName)
                 }

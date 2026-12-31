@@ -14,6 +14,8 @@
     <string name="home_quick_stats">Быстрая статистика</string>
     <string name="home_last_bp">Последнее измерение</string>
     <string name="home_pulse">Пульс</string>
+    <string name="home_label_bp">Давление</string>
+    <string name="home_label_meds">Лекарства</string>
     <string name="home_medications">Лекарства</string>
     <string name="home_low_stock">мало</string>
     <string name="home_quick_actions">Быстрые действия</string>
@@ -386,4 +388,5 @@
     <string name="analytics_alert_weight_change">Вес изменился на %1$s кг за 30 дней</string>
     <string name="analytics_alert_cholesterol">Холестерин выше цели: %1$s ммоль/л</string>
     <string name="analytics_alert_uric">Мочевая кислота выше нормы: %1$s %2$s</string>
+    <string name="ua_last">Мочевая кислота</string>
 </resources>

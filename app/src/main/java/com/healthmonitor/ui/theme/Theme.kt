@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -82,7 +80,7 @@ val LanguageOptions = listOf(
 @Composable
 fun HealthMonitorTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    backgroundMode: String = "GRADIENT_BLUE_PURPLE",
+    backgroundMode: String = "SOLID_WARM",
     languageCode: String = "system",
     content: @Composable () -> Unit
 ) {
@@ -121,14 +119,7 @@ fun HealthMonitorTheme(
         ThemeMode.DARK -> true
     }
     
-    val dynamicColor = themeMode == ThemeMode.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    
-    val colorScheme = when {
-        dynamicColor && darkTheme -> dynamicDarkColorScheme(LocalContext.current)
-        dynamicColor && !darkTheme -> dynamicLightColorScheme(LocalContext.current)
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     
     val view = LocalView.current
     if (!view.isInEditMode) {

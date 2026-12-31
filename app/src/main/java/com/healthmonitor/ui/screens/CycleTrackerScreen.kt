@@ -14,13 +14,14 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -79,7 +80,6 @@ fun CycleTrackerScreen(
     var editEndDate by remember { mutableStateOf<LocalDate?>(null) }
     var editFlowIntensity by remember { mutableStateOf<String?>(null) }
     var editNotes by remember { mutableStateOf("") }
-    var showRecordsList by remember { mutableStateOf(false) }
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
 
@@ -133,7 +133,12 @@ fun CycleTrackerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(innerPadding)
+                    .padding(
+                        start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                        top = 8.dp,
+                        end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
+                        bottom = innerPadding.calculateBottomPadding()
+                    )
                     .verticalScroll(rememberScrollState())
             ) {
                 Row(
@@ -158,22 +163,7 @@ fun CycleTrackerScreen(
                     }
                 }
 
-TextButton(
-    onClick = {
-        showRecordsList = !showRecordsList
-        if (showRecordsList) {
-            viewModel.loadAllRecords()
-        }
-    }
-) {
-    Icon(Icons.Default.List, contentDescription = null)
-    Spacer(Modifier.width(8.dp))
-    Text(
-        text = if (showRecordsList) stringResource(R.string.cycle_hide_records_list) else stringResource(R.string.cycle_show_records_list)
-    )
-}
-
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     repeat(7) { i ->
@@ -366,28 +356,49 @@ val weeks = (daysInMonth + 6) / 7
                 }
 
                 // --- All records list ---
-                if (showRecordsList) {
-                    Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = stringResource(R.string.cycle_records_list_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "${cycleRecords.size}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
                     if (allCycleRecords.isEmpty()) {
                         Text(
                             text = stringResource(R.string.cycle_records_list_empty),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(24.dp)
                         )
                     } else {
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            allCycleRecords.forEach { record ->
+                            allCycleRecords.forEachIndexed { index, record ->
                                 RecordItem(
                                     record = record,
                                     onEdit = { openEditDialog(record, LocalDate.ofEpochDay(record.startEpochDay)) },
                                     onDelete = { viewModel.deleteCycleRecord(record) }
                                 )
+                                if (index < allCycleRecords.lastIndex) {
+                                    Divider(modifier = Modifier.fillMaxWidth())
+                                }
                             }
                         }
                     }
@@ -632,81 +643,66 @@ private fun RecordItem(
     onDelete: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onEdit)
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        val startDateText = LocalDate.ofEpochDay(record.startEpochDay)
+            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
+        val endText = record.endEpochDay?.let {
+            LocalDate.ofEpochDay(it)
+                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
+        } ?: stringResource(R.string.cycle_dialog_open)
+        Text(
+            text = stringResource(R.string.cycle_record_range, startDateText, endText),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        val durationText = record.endEpochDay?.let {
+            val days = it - record.startEpochDay + 1
+            "$days ${stringResource(R.string.cycle_forecast_days)}"
+        }
+        val intensityText = when (record.flowIntensity) {
+            "LIGHT" -> stringResource(R.string.cycle_flow_light)
+            "MEDIUM" -> stringResource(R.string.cycle_flow_medium)
+            "HEAVY" -> stringResource(R.string.cycle_flow_heavy)
+            else -> record.flowIntensity
+        }
+        val detail = buildList {
+            if (!durationText.isNullOrEmpty()) add(durationText)
+            if (!intensityText.isNullOrEmpty()) add(intensityText)
+        }
+        if (detail.isNotEmpty()) {
+            Text(
+                text = detail.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = LocalDate.ofEpochDay(record.startEpochDay)
-                        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault())),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                val endText = record.endEpochDay?.let {
-                    LocalDate.ofEpochDay(it)
-                        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault()))
-                } ?: stringResource(R.string.cycle_dialog_open)
-                Text(
-                    text = stringResource(R.string.cycle_record_range,
-                        LocalDate.ofEpochDay(record.startEpochDay)
-                            .format(DateTimeFormatter.ofPattern("dd.MM", Locale.getDefault())),
-                        endText
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (record.flowIntensity != null) {
-                    Text(
-                        text = when (record.flowIntensity) {
-                            "LIGHT" -> stringResource(R.string.cycle_flow_light)
-                            "MEDIUM" -> stringResource(R.string.cycle_flow_medium)
-                            "HEAVY" -> stringResource(R.string.cycle_flow_heavy)
-                            else -> record.flowIntensity
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                if (record.notes != null && record.notes.isNotEmpty()) {
-                    Text(
-                        text = record.notes,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        maxLines = 2
-                    )
+            if (record.endEpochDay == null) {
+                TextButton(onClick = onEdit) {
+                    Text(stringResource(R.string.cycle_action_set_end_date))
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.common_edit))
+            }
+            IconButton(
+                onClick = onDelete,
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
             ) {
-                if (record.endEpochDay == null) {
-                    TextButton(onClick = onEdit) {
-                        Text(stringResource(R.string.cycle_action_set_end_date))
-                    }
-                }
-                TextButton(
-                    onClick = onEdit,
-                ) {
-                    Text(stringResource(R.string.common_edit))
-                }
-                IconButton(
-                    onClick = onDelete,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = "")
-                }
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete))
             }
         }
-        Divider(modifier = Modifier.fillMaxWidth())
     }
 }
 

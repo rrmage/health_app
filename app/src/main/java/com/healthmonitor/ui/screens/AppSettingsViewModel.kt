@@ -19,7 +19,7 @@ class AppSettingsViewModel @Inject constructor(
     private val _themeMode = MutableStateFlow(ThemeMode.SYSTEM)
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
-    private val _backgroundMode = MutableStateFlow("GRADIENT_BLUE_PURPLE")
+    private val _backgroundMode = MutableStateFlow("SOLID_WARM")
     val backgroundMode: StateFlow<String> = _backgroundMode.asStateFlow()
 
     private val _languageCode = MutableStateFlow("system")
@@ -58,7 +58,7 @@ class AppSettingsViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _themeMode.value = ThemeMode.SYSTEM
-                _backgroundMode.value = "GRADIENT_BLUE_PURPLE"
+                _backgroundMode.value = "SOLID_WARM"
                 _languageCode.value = getSystemLanguageCode()
             }
         }

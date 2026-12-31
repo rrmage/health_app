@@ -1,0 +1,51 @@
+[85,223][148,286] | text='' desc='Back' id='' cls=android.view.View click=false
+[190,218][509,289] | text='Cycle Tracker' desc='' id='' cls=android.widget.TextView click=false
+[98,359][119,364] | text='8' desc='' id='' cls=android.widget.TextView click=false
+[241,359][262,364] | text='9' desc='' id='' cls=android.widget.TextView click=false
+[375,359][416,364] | text='10' desc='' id='' cls=android.widget.TextView click=false
+[519,359][560,364] | text='11' desc='' id='' cls=android.widget.TextView click=false
+[663,359][704,364] | text='12' desc='' id='' cls=android.widget.TextView click=false
+[807,359][848,364] | text='13' desc='' id='' cls=android.widget.TextView click=false
+[951,359][992,364] | text='14' desc='' id='' cls=android.widget.TextView click=false
+[88,461][129,508] | text='15' desc='' id='' cls=android.widget.TextView click=false
+[231,461][272,508] | text='16' desc='' id='' cls=android.widget.TextView click=false
+[375,461][416,508] | text='17' desc='' id='' cls=android.widget.TextView click=false
+[519,461][560,508] | text='18' desc='' id='' cls=android.widget.TextView click=false
+[663,461][704,508] | text='19' desc='' id='' cls=android.widget.TextView click=false
+[807,461][848,508] | text='20' desc='' id='' cls=android.widget.TextView click=false
+[951,461][992,508] | text='21' desc='' id='' cls=android.widget.TextView click=false
+[88,597][129,644] | text='22' desc='' id='' cls=android.widget.TextView click=false
+[231,605][272,652] | text='23' desc='' id='' cls=android.widget.TextView click=false
+[375,605][416,652] | text='24' desc='' id='' cls=android.widget.TextView click=false
+[519,605][560,652] | text='25' desc='' id='' cls=android.widget.TextView click=false
+[663,605][704,652] | text='26' desc='' id='' cls=android.widget.TextView click=false
+[807,605][848,652] | text='27' desc='' id='' cls=android.widget.TextView click=false
+[951,605][992,652] | text='28' desc='' id='' cls=android.widget.TextView click=false
+[88,749][129,796] | text='29' desc='' id='' cls=android.widget.TextView click=false
+[231,749][272,796] | text='30' desc='' id='' cls=android.widget.TextView click=false
+[375,749][416,796] | text='31' desc='' id='' cls=android.widget.TextView click=false
+[211,921][418,968] | text='Started today' desc='' id='' cls=android.widget.TextView click=false
+[728,921][918,968] | text='Ended today' desc='' id='' cls=android.widget.TextView click=false
+[84,1091][253,1148] | text='Forecast' desc='' id='' cls=android.widget.TextView click=false
+[749,1098][996,1141] | text='Confidence: Low' desc='' id='' cls=android.widget.TextView click=false
+[99,1169][247,1212] | text='Next start' desc='' id='' cls=android.widget.TextView click=false
+[84,1217][261,1264] | text='10.01.2027' desc='' id='' cls=android.widget.TextView click=false
+[303,1169][485,1212] | text='Cycle length' desc='' id='' cls=android.widget.TextView click=false
+[374,1217][415,1264] | text='19' desc='' id='' cls=android.widget.TextView click=false
+[527,1169][725,1212] | text='Period length' desc='' id='' cls=android.widget.TextView click=false
+[616,1217][637,1264] | text='5' desc='' id='' cls=android.widget.TextView click=false
+[102,1285][244,1328] | text='Ovulation' desc='' id='' cls=android.widget.TextView click=false
+[84,1333][261,1380] | text='27.12.2026' desc='' id='' cls=android.widget.TextView click=false
+[347,1285][563,1328] | text='Fertile window' desc='' id='' cls=android.widget.TextView click=false
+[303,1333][607,1380] | text='23.12 – 28.12.2026' desc='' id='' cls=android.widget.TextView click=false
+[84,1443][880,1486] | text='Estimated calculation, not intended for contraception.' desc='' id='' cls=android.widget.TextView click=false
+[42,1570][361,1627] | text='All cycle records' desc='' id='' cls=android.widget.TextView click=false
+[1012,1570][1038,1627] | text='2' desc='' id='' cls=android.widget.TextView click=false
+[84,1690][476,1737] | text='22.12.2026 – 25.12.2026' desc='' id='' cls=android.widget.TextView click=false
+[84,1748][327,1791] | text='4 days · Medium' desc='' id='' cls=android.widget.TextView click=false
+[776,1834][839,1897] | text='' desc='Edit' id='' cls=android.view.View click=false
+[902,1834][965,1897] | text='' desc='Delete' id='' cls=android.view.View click=false
+[84,2015][476,2062] | text='03.12.2026 – 07.12.2026' desc='' id='' cls=android.widget.TextView click=false
+[84,2073][327,2116] | text='5 days · Medium' desc='' id='' cls=android.widget.TextView click=false
+[776,2159][839,2222] | text='' desc='Edit' id='' cls=android.view.View click=false
+[902,2159][965,2222] | text='' desc='Delete' id='' cls=android.view.View click=false
